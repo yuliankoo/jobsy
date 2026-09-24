@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app.html
+Disallow: /archiv/
+Disallow: /emaily/
+Sitemap: https://jobsy.sk/sitemap.xml
