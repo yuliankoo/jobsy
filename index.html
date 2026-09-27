@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jobsy.sk — práca, brigády a stáže na Slovensku</title>
-<meta name="description" content="Plné úväzky, brigády, stáže aj práca z domu po celom Slovensku. Pri každej ponuke hneď vidíš mzdu. Profil máš za tri minúty.">
+<title>Ponuky práce a brigády | Jobsy.sk</title>
+<meta name="description" content="Voľné pracovné miesta, brigády a stáže po celom Slovensku. Pri každej ponuke vidíš mzdu. Registrácia zadarmo.">
 <link rel="canonical" href="https://jobsy.sk/">
 <link rel="alternate" hreflang="sk" href="https://jobsy.sk/">
 <link rel="alternate" hreflang="en" href="https://jobsy.sk/index-en.html">
@@ -13,8 +13,8 @@
 <meta property="og:locale" content="sk_SK">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jobsy.sk/">
-<meta property="og:title" content="Práca na plný úväzok, víkend aj z domu — Jobsy.sk">
-<meta property="og:description" content="Pri každej ponuke hneď vidíš mzdu. Profil máš za tri minúty.">
+<meta property="og:title" content="Ponuky práce a brigády — Jobsy.sk">
+<meta property="og:description" content="Voľné pracovné miesta po celom Slovensku. Mzda pri každej ponuke.">
 <meta property="og:image" content="https://jobsy.sk/og/jobsy-og.jpg?v=5">
 <meta property="og:image:secure_url" content="https://jobsy.sk/og/jobsy-og.jpg?v=5">
 <meta property="og:image:type" content="image/jpeg">
@@ -22,12 +22,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Jobsy.sk — práca na Slovensku">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Práca na plný úväzok, víkend aj z domu — Jobsy.sk">
-<meta name="twitter:description" content="Pri každej ponuke hneď vidíš mzdu. Profil máš za tri minúty.">
+<meta name="twitter:title" content="Ponuky práce a brigády — Jobsy.sk">
+<meta name="twitter:description" content="Voľné pracovné miesta po celom Slovensku. Mzda pri každej ponuke.">
 <meta name="twitter:image" content="https://jobsy.sk/og/jobsy-og.jpg?v=5">
 <meta name="theme-color" content="#090813">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFC531'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%236B4BFF'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%2315141F'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -418,8 +421,7 @@ footer{background:var(--soft);border-top:1px solid var(--edge);margin-top:10vh;o
   .peek{height:auto;perspective:none;margin-top:1.8rem;
     display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;
     scrollbar-width:none;-ms-overflow-style:none;
-    padding:.3rem calc(var(--pad)) .6rem 0;
-    margin-left:calc(var(--pad) * -1);padding-left:var(--pad);
+    padding:.3rem 0 .6rem;
     -webkit-mask:linear-gradient(90deg,#000 88%,transparent);
     mask:linear-gradient(90deg,#000 88%,transparent)}
   .peek::-webkit-scrollbar{display:none}
@@ -490,7 +492,6 @@ footer{background:var(--soft);border-top:1px solid var(--edge);margin-top:10vh;o
   .foot,.fbar{font-size:.78rem}
 }
 @media (max-width:400px){
-  .tgl{display:none}
   .cta{padding:.55rem .8rem}
   .logo{font-size:1.02rem}
   .jc{padding:1.15rem 1.2rem}
@@ -504,6 +505,16 @@ footer{background:var(--soft);border-top:1px solid var(--edge);margin-top:10vh;o
   .mask>span{transform:none}
   .rv{opacity:1;transform:none;transition:none}
   #curtain{transition:none}
+}
+html{overflow-x:clip}
+body{overflow-x:clip;overflow-wrap:break-word}
+*{min-width:0}
+img,svg,video,canvas{max-width:100%}
+@media (max-width:420px){
+  .tgl{width:32px;height:32px}
+  .tgl svg{width:14px;height:14px}
+  .nav{gap:.35rem}
+  .lang a{padding:.3rem .42rem}
 }
 </style>
 </head>
@@ -586,7 +597,7 @@ footer{background:var(--soft);border-top:1px solid var(--edge);margin-top:10vh;o
       <div class="deck-top">
         <div>
           <div class="kicker rv">Čo je teraz voľné</div>
-          <h2 class="rv" data-d="1">Pozri sa, čo je voľné.</h2>
+          <h2 class="rv" data-d="1">Aktuálne ponuky práce a brigád.</h2>
         </div>
         <a class="deck-more rv" data-d="2" href="ponuky.html">Všetky ponuky →</a>
       </div>
@@ -697,7 +708,7 @@ footer{background:var(--soft);border-top:1px solid var(--edge);margin-top:10vh;o
     <h3>Tri minúty a máš profil, ktorý platí všade.</h3>
     <div class="col">
       <b>Hľadám prácu</b>
-      <a href="ponuky.html">Prezrieť ponuky</a>
+      <a href="ponuky.html">Voľné pracovné miesta</a>
       <a href="app.html">Vytvoriť profil</a>
       <a href="#preco">Prečo Jobsy</a>
     </div>

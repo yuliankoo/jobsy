@@ -3,4 +3,13 @@ Allow: /
 Disallow: /app.html
 Disallow: /archiv/
 Disallow: /emaily/
+
+User-agent: Googlebot-Image
+Allow: /favicon.ico
+Allow: /icon-96.png
+Allow: /icon-192.png
+Allow: /icon-512.png
+Allow: /apple-touch-icon.png
+Allow: /og/
+
 Sitemap: https://jobsy.sk/sitemap.xml

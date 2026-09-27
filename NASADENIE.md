@@ -68,3 +68,73 @@ s väzbami `hreflang`.
 - **Pás pod hero** sa skladá z kategórií a miest reálnych ponúk. Keď ich je
   menej ako štyri, zobrazia sa len vlastnosti platformy.
 - **Rotujúce slovo v nadpise** si samo prispôsobí veľkosť, aby sa nikdy neorezalo.
+
+---
+
+## 7. SEO a favicon (aktualizované)
+
+### Prečo Google ukazoval glóbus namiesto loga
+Favicon bol zapísaný ako `data:image/svg+xml`. Google **SVG ako favicon nepodporuje**
+a data URI nevie stiahnuť, takže dosadil vlastný glóbus. Teraz sú v koreni skutočné
+súbory, ktoré Google podporuje:
+
+```
+favicon.ico          16 / 32 / 48 / 64 / 96 / 256 px v jednom súbore
+icon-96.png          pre prehliadače
+icon-192.png         pre Android
+icon-512.png         pre inštaláciu na plochu
+apple-touch-icon.png 180 px pre iOS (bez priehľadnosti)
+site.webmanifest
+```
+
+Na to, aby sa objavil vo výsledkoch:
+1. Súbory musia byť **v koreni domény** (`https://jobsy.sk/favicon.ico`).
+2. `robots.txt` púšťa `Googlebot-Image` k ikonám — už je nastavené.
+3. Google číta favicon **len z domovskej stránky**, preto je `<link rel="icon">` v `index.html`.
+4. Po nasadení daj v Search Console **Požiadať o indexovanie** na `https://jobsy.sk/`.
+   Google favicon prekresľuje pri prehľadávaní domovskej stránky — trvá to niekoľko
+   dní až týždňov.
+
+### Titulky a popisy
+Prepísané podľa toho, ako sa na Slovensku hľadá práca. Najsilnejšie výrazy sú
+*práca*, *ponuky práce*, *voľné pracovné miesta*, *brigády*, *práca + mesto*,
+*práca z domu*.
+
+| Stránka | Titulok | Znakov |
+|---|---|---|
+| index.html | Ponuky práce a brigády \| Jobsy.sk | 33 |
+| ponuky.html | Voľné pracovné miesta a brigády \| Jobsy.sk | 42 |
+| index-en.html | Jobs and part-time work in Slovakia \| Jobsy.sk | 46 |
+| ponuky-en.html | Job openings and part-time work \| Jobsy.sk | 42 |
+
+Titulky sú krátke zámerne — Google ich do ~60 znakov nekráti a kratší titulok
+s kľúčovým slovom hneď na začiatku má vyššiu mieru preklikov. Popisy sú do 110
+znakov bez marketingových omáčok.
+
+Kľúčové slová nie sú len v meta značkách, ale aj vo viditeľnom texte — `<h1>` na
+stránke ponúk je teraz „Ponuky práce" a nadpis sekcie na úvodnej „Aktuálne ponuky
+práce a brigád".
+
+### Google Jobs (najväčšia príležitosť)
+Do detailu ponuky sa teraz vkladá štruktúrovaný záznam `JobPosting` — to je formát,
+z ktorého Google skladá modrý panel s ponukami práce nad výsledkami.
+
+**Zatiaľ to však stačiť nebude.** Google vyžaduje, aby mala **každá ponuka vlastnú
+URL** (napr. `/praca/skladnik-trnava-12`), ktorá sa dá samostatne prehľadať. Jobsy má
+teraz všetky ponuky pod `ponuky.html#job-12` a `#fragment` Google berie ako tú istú
+stránku.
+
+Čo treba na spustenie v Google Jobs:
+1. Presunúť web na Vercel (GitHub Pages to nevie) a vygenerovať stránku pre každú
+   ponuku — `/praca/[slug]` s dátami zo Supabase.
+2. Do sitemapy pridať URL všetkých aktívnych ponúk a pri vypnutí ponuky vrátiť 404
+   alebo 410 — Google na to dosť tlačí.
+3. Overiť cez Rich Results Test a v Search Console sledovať zostavu „Pracovné ponuky".
+
+Až potom sa ponuky môžu zobrazovať priamo vo vyhľadávaní. Je to najväčší zdroj
+návštevnosti, aký pracovný portál môže mať.
+
+### Ďalší krok, ktorý sa oplatí
+Stránky pre mestá — `/praca-bratislava`, `/praca-kosice`, `/brigady-zilina`.
+Slováci hľadajú prácu takmer vždy s mestom a takéto stránky sa umiestňujú oveľa
+lepšie než jedna spoločná stránka s filtrami.
