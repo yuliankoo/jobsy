@@ -516,6 +516,18 @@ img,svg,video,canvas{max-width:100%}
   .nav{gap:.35rem}
   .lang a{padding:.3rem .42rem}
 }
+
+/* prihlásený návštevník — hlavička o ňom vie */
+.acc{display:inline-flex;align-items:center;gap:.4rem}
+.acc .who{display:inline-flex;align-items:center;gap:.45rem;background:var(--sun);color:var(--onSun);
+  padding:.7rem 1.1rem;border-radius:100px;font-size:.85rem;font-weight:600;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s;max-width:42vw;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc .who:hover{transform:translateY(-2px);box-shadow:0 14px 32px -12px var(--sun)}
+.acc .out{border:1px solid var(--edge);color:var(--mute);background:transparent;cursor:pointer;
+  border-radius:100px;padding:.62rem .9rem;font-size:.8rem;transition:color .25s,border-color .25s}
+.acc .out:hover{color:var(--ink);border-color:var(--ink)}
+@media (max-width:560px){.acc .out{padding:.55rem .7rem;font-size:.75rem}}
 </style>
 </head>
 <body>
@@ -748,6 +760,46 @@ img,svg,video,canvas{max-width:100%}
 <script>
 (function(){
 'use strict';
+/* Poistka pre staré prehliadače: bez IntersectionObserver by spadol celý skript
+   a stránka by ostala prázdna. Namiesto toho všetko rovno zobrazíme. */
+if(typeof IntersectionObserver==='undefined'){
+  window.IntersectionObserver=function(cb){
+    this.observe=function(el){try{cb([{isIntersecting:true,intersectionRatio:1,target:el}],this);}catch(e){}};
+    this.unobserve=function(){};this.disconnect=function(){};this.takeRecords=function(){return[];};
+  };
+}
+
+
+/* ---------- hlavička pozná prihláseného používateľa ----------
+   Session je spoločná pre celý web (localStorage), takže po prihlásení
+   v app.html o tebe vie aj úvodná stránka a zoznam ponúk. */
+function klient(){
+  if(window.__sb)return window.__sb;
+  if(typeof supabase==='undefined'||!window.SB_URL)return null;
+  window.__sb=supabase.createClient(window.SB_URL,window.SB_KEY);
+  return window.__sb;
+}
+(function(){
+  var sbx=klient(); if(!sbx)return;
+  var cta=document.querySelector('.nav .cta'); if(!cta)return;
+  sbx.auth.getSession().then(function(r){
+    var u=r&&r.data&&r.data.session&&r.data.session.user;
+    if(!u)return;
+    sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
+      var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'My account';
+      var box=document.createElement('span');box.className='acc';
+      var a=document.createElement('a');a.className='who';a.href='app.html';
+      a.title='My account';a.textContent='Hi, '+meno;
+      var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Sign out';
+      b.addEventListener('click',function(){
+        sbx.auth.signOut().then(function(){location.reload();});
+      });
+      box.appendChild(a);box.appendChild(b);
+      cta.replaceWith(box);
+    },function(){});
+  },function(){});
+})();
+
 
 window.SB_URL='https://hcxocjediijwpxfnwfbt.supabase.co';
 window.SB_KEY='sb_publishable_-wRV4wAE8HMljOzp3ZXBSA_Tk9VS3ZB';
@@ -1281,7 +1333,7 @@ function statistiky(sb,pocetPonuk){
   setTimeout(function(){fin(null);},4000);
   try{
     if(typeof supabase==='undefined'||!window.SB_URL){fin(null);return;}
-    var sb=supabase.createClient(window.SB_URL,window.SB_KEY);
+    var sb=klient(); if(!sb){fin(null);return;}
     sb.from('jobs').select('*').eq('active',true)
       .order('created_at',{ascending:false}).limit(MAX_KARIET)
       .then(function(res){fin(res&&!res.error?res.data:null);},function(){fin(null);});

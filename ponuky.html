@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="sk" data-theme="dark">
 <head>
-     <script src="https://lingora-delta.vercel.app/widget.js" data-key="pk_5b1c8825316248e4a5efb67a748014fd" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voľné pracovné miesta a brigády | Jobsy.sk</title>
@@ -327,6 +326,18 @@ img,svg,video,canvas{max-width:100%}
   .nav{gap:.35rem}
   .lang a{padding:.3rem .42rem}
 }
+
+/* prihlásený návštevník — hlavička o ňom vie */
+.acc{display:inline-flex;align-items:center;gap:.4rem}
+.acc .who{display:inline-flex;align-items:center;gap:.45rem;background:var(--sun);color:var(--onSun);
+  padding:.7rem 1.1rem;border-radius:100px;font-size:.85rem;font-weight:600;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s;max-width:42vw;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc .who:hover{transform:translateY(-2px);box-shadow:0 14px 32px -12px var(--sun)}
+.acc .out{border:1px solid var(--edge);color:var(--mute);background:transparent;cursor:pointer;
+  border-radius:100px;padding:.62rem .9rem;font-size:.8rem;transition:color .25s,border-color .25s}
+.acc .out:hover{color:var(--ink);border-color:var(--ink)}
+@media (max-width:560px){.acc .out{padding:.55rem .7rem;font-size:.75rem}}
 </style>
 </head>
 <body>
@@ -398,6 +409,37 @@ img,svg,video,canvas{max-width:100%}
 <script>
 (function(){
 'use strict';
+
+/* ---------- hlavička pozná prihláseného používateľa ----------
+   Session je spoločná pre celý web (localStorage), takže po prihlásení
+   v app.html o tebe vie aj úvodná stránka a zoznam ponúk. */
+function klient(){
+  if(window.__sb)return window.__sb;
+  if(typeof supabase==='undefined'||!window.SB_URL)return null;
+  window.__sb=supabase.createClient(window.SB_URL,window.SB_KEY);
+  return window.__sb;
+}
+(function(){
+  var sbx=klient(); if(!sbx)return;
+  var cta=document.querySelector('.nav .cta'); if(!cta)return;
+  sbx.auth.getSession().then(function(r){
+    var u=r&&r.data&&r.data.session&&r.data.session.user;
+    if(!u)return;
+    sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
+      var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'Môj účet';
+      var box=document.createElement('span');box.className='acc';
+      var a=document.createElement('a');a.className='who';a.href='app.html';
+      a.title='Môj účet';a.textContent='Ahoj, '+meno;
+      var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Odhlásiť sa';
+      b.addEventListener('click',function(){
+        sbx.auth.signOut().then(function(){location.reload();});
+      });
+      box.appendChild(a);box.appendChild(b);
+      cta.replaceWith(box);
+    },function(){});
+  },function(){});
+})();
+
 
 window.SB_URL='https://hcxocjediijwpxfnwfbt.supabase.co';
 window.SB_KEY='sb_publishable_-wRV4wAE8HMljOzp3ZXBSA_Tk9VS3ZB';
@@ -764,7 +806,7 @@ kostra(6);
   setTimeout(function(){if(!done){done=true;hotovo(null);}},5000);
   try{
     if(typeof supabase==='undefined'||!window.SB_URL){done=true;hotovo(null);return;}
-    var sb=supabase.createClient(window.SB_URL,window.SB_KEY);
+    var sb=klient(); if(!sb){done=true;hotovo(null);return;}
     sb.from('jobs').select('*').eq('active',true).order('created_at',{ascending:false})
       .then(function(res){if(done)return;done=true;hotovo(res&&!res.error?res.data:null);},
             function(){if(done)return;done=true;hotovo(null);});

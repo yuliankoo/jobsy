@@ -13,7 +13,7 @@ sukromie.html         ochrana súkromia
 og/                   obrázky pre náhľad odkazu
 emaily/               Supabase šablóny e-mailov (nenahrávajú sa na web)
 archiv/               pôvodný index — záloha, Google ho neindexuje
-supabase-statistiky.sql
+supabase-nastavenie.sql
 CNAME  .nojekyll  robots.txt  sitemap.xml
 ```
 
@@ -33,7 +33,7 @@ a firmy (`profiles.role = 'company'`). Rátajú sa naživo pri každom načítan
 Neprihlásený návštevník ale do `profiles` pravdepodobne nevidí (RLS), takže bez
 ďalšieho kroku by sa ukázal len počet ponúk.
 
-**Riešenie:** otvor Supabase → SQL Editor a spusti `supabase-statistiky.sql`.
+**Riešenie:** otvor Supabase → SQL Editor a spusti `supabase-nastavenie.sql`.
 Vytvorí funkciu `jobsy_stats()`, ktorá vráti iba tri čísla — žiadne mená ani
 e-maily. Stránka ju zavolá ako prvú; ak neexistuje, skúsi priame dotazy; ak
 ani tie neprejdú, údaj sa skryje. Vymyslené číslo sa nikdy nezobrazí.
@@ -138,3 +138,19 @@ návštevnosti, aký pracovný portál môže mať.
 Stránky pre mestá — `/praca-bratislava`, `/praca-kosice`, `/brigady-zilina`.
 Slováci hľadajú prácu takmer vždy s mestom a takéto stránky sa umiestňujú oveľa
 lepšie než jedna spoločná stránka s filtrami.
+
+---
+
+## 8. Čo treba spustiť v Supabase (dôležité)
+
+V súbore `supabase-nastavenie.sql` sú tri veci. Spusti ho raz v SQL Editore:
+
+1. **funkcia `jobsy_stats()`** — čísla na úvodnej stránke,
+2. **unikátny index na prihlášky** — jeden uchádzač sa na tú istú ponuku
+   neprihlási dvakrát,
+3. **predvolené hodnoty** `applications.status = 'wait'` a `jobs.active = true`.
+
+Bod 2 a 3 vyšli z testovania: aplikácia predtým ukladala novú ponuku bez `active`
+a prihlášku bez `status`. Ak stĺpce nemajú v databáze predvolenú hodnotu, ponuka
+sa nezobrazí nikomu a prihláška ostane bez stavu. V kóde je to už doplnené, SQL
+je poistka pre riadky vytvorené inými cestami.

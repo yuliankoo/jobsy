@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="sk" data-theme="dark">
 <head>
-     <script src="https://lingora-delta.vercel.app/widget.js" data-key="pk_5b1c8825316248e4a5efb67a748014fd" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jobsy.sk — Aplikácia</title>
@@ -774,7 +773,10 @@ window.act={
   filt(){f.city=$('#f-city').value;f.q=$('#f-q').value;render();},
   async apply(jobId){
     if(me.real){
-      const {error}=await sb.from('applications').insert({job_id:jobId,worker_id:me.id});
+      /* poistka proti dvojitej prihláške aj keď v databáze chýba unikátny index */
+      if((R.apps||[]).some(a=>String(a.jobId)===String(jobId)&&a.workerId===me.id))return;
+      const {error}=await sb.from('applications')
+        .insert({job_id:jobId,worker_id:me.id,status:'wait'});
       if(error&&!/duplicate|unique/i.test(error.message)){alert('Prihlásenie zlyhalo: '+error.message);return;}
       await loadRealData();render();return;
     }
@@ -823,6 +825,7 @@ window.act={
         type:extra.type,when_txt:extra.when,start_txt:extra.start,spots:extra.spots,
         tasks:extra.tasks,req:extra.reqs,perks:extra.perks,
         company_id:me.id,company_name:me.name};
+      if(!modal.job)rec.active=true;        /* nová ponuka je rovno viditeľná */
       const q=modal.job?sb.from('jobs').update(rec).eq('id',modal.job.id):sb.from('jobs').insert(rec);
       const {error}=await q;
       if(error){alert('Uloženie zlyhalo: '+error.message);return;}
