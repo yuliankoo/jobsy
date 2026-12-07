@@ -231,7 +231,8 @@ main,header,footer{position:relative;z-index:2}
   font-family:var(--display);font-weight:700;font-size:.82rem;color:var(--onSun)}
 .peek .t{font-family:var(--display);font-weight:600;font-size:.98rem;letter-spacing:-.015em}
 .peek .s{font-size:.8rem;color:var(--mute)}
-.peek .pay{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.04em;margin-top:1.1rem}
+.peek .pay{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.04em;margin-top:1.1rem;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .peek .tg{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.9rem}
 .peek .tg span{font-size:.72rem;color:var(--mute);border:1px solid var(--edge);border-radius:100px;padding:.25rem .65rem}
 
@@ -296,8 +297,8 @@ main,header,footer{position:relative;z-index:2}
 .jc h3{font-size:clamp(1.3rem,2.4vw,1.95rem)}
 .jc .firm{font-size:.86rem;color:var(--mute)}
 .jc p{color:var(--mute);font-size:.93rem;line-height:1.6}
-.jc .pay{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.95;
-  font-size:clamp(1.8rem,3.8vw,2.7rem)}
+.jc .pay{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:1.02;
+  font-size:clamp(1.8rem,3.8vw,2.7rem);overflow-wrap:anywhere;max-width:100%}
 .jc .pay em{display:block;font-family:var(--body);font-style:normal;font-weight:400;font-size:.76rem;
   color:var(--mute);letter-spacing:0;margin-top:.55rem}
 .jc .facts{display:flex;flex-direction:column;gap:.45rem;font-size:.82rem;color:var(--mute)}
@@ -760,6 +761,99 @@ img,svg,video,canvas{max-width:100%}
 <script>
 (function(){
 'use strict';
+/* ===== MZDA — v kartách vždy krátko: suma + jednotka, nikdy dlhý text =====
+   Rozoberie aj staré voľné zápisy („8 Eur / Hodina + Provizia“, „Od 85 € za každý deň“,
+   „1000-2000€“, „2500“) a ukáže ich jednotne. Keď suma v texte nie je, zobrazí sa
+   krátke zhrnutie a celý pôvodný text až v detaile ponuky. */
+var MZDA=(function(){
+  var EN=String(document.documentElement.lang||'').slice(0,2)==='en';
+  var J=EN?{mes:'€ / mo',h:'€ / h',den:'€ / day',jedn:'€ one-off'}
+          :{mes:'€ / mes',h:'€ / h',den:'€ / deň',jedn:'€ jednorazovo'};
+  var N='(\\d(?:[\\d.,]|\\s(?=\\d))*)';
+  var EUR='(?:€|eur(?:o|a|ov|um|s)?(?![a-z]))';
+  var RE_RNG=new RegExp(N+'\\s*'+EUR+'?\\s*(?:-|–|—|až|do|to)\\s*'+N+'\\s*'+EUR,'i');
+  var RE_ONE=new RegExp(N+'\\s*'+EUR,'i');
+  var RE_PRE=new RegExp(EUR+'\\s*'+N,'i');
+  var RE_HOLE=/^\s*(od|from)?\s*(\d(?:[\d.,]|\s(?=\d))*)\s*(?:(?:-|–|—|až|do)\s*(\d(?:[\d.,]|\s(?=\d))*))?\s*((?:\/|za |na |per ).*)?$/i;
+  var KONIEC='(?=[\\s,.;:)!+]|$)';
+  var RE_H=new RegExp('\\/\\s*h'+KONIEC+'|(?:^|[\\s\\/])(?:h|hod\\.?|hodin\\S*|hour\\S*|hr)'+KONIEC,'i');
+  var RE_D=new RegExp('\\/\\s*d'+KONIEC+'|(?:^|[\\s\\/])(?:de[nň]|denne|day|daily|smenu|zmenu|shift)'+KONIEC,'i');
+  var RE_M=new RegExp('\\/\\s*m'+KONIEC+'|(?:^|[\\s\\/])(?:mes\\.?|mesiac\\S*|mesa[cč]\\S*|month\\S*|mo)'+KONIEC,'i');
+  var RE_X=/jednoraz|za projekt|one-off|one off|fixn/i;
+  var SLOVA=EN?{provizia:'commission','provízia':'commission',provizie:'commission','provízie':'commission',
+      priplatky:'bonuses','príplatky':'bonuses',bonus:'bonus',bonusy:'bonuses','prémie':'bonuses',premie:'bonuses',
+      tringelty:'tips',dyskreccie:'tips'}
+    :{provizia:'provízia',provizie:'provízie',priplatky:'príplatky',premie:'prémie',odmeny:'odmeny'};
+  function cislo(s){
+    s=String(s==null?'':s).replace(/[\s ]/g,'');
+    if(!s)return null;
+    if(/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s))s=s.replace(/\./g,'');
+    else if(/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');
+    s=s.replace(',','.');
+    if(!/^\d+(\.\d+)?$/.test(s))return null;
+    var n=parseFloat(s);return isFinite(n)&&n>0?n:null;
+  }
+  function pekne(n){
+    if(n==null)return '';
+    var c=Math.floor(n+1e-9),d=Math.round((n-c)*100);
+    if(d>=100){c++;d=0;}
+    var s=String(c).replace(/\B(?=(\d{3})+(?!\d))/g,EN?',':' ');
+    return d?s+(EN?'.':',')+(d<10?'0':'')+d:s;
+  }
+  function jednotka(t){
+    t=String(t||'');
+    if(RE_X.test(t))return 'jedn';
+    if(RE_H.test(t))return 'h';
+    if(RE_D.test(t))return 'den';
+    if(RE_M.test(t))return 'mes';
+    return '';
+  }
+  function doplnok(t){
+    var m=String(t||'').match(/\+\s*([^\s+,;.()]{3,14})/);
+    if(!m)return '';
+    var w=m[1].toLowerCase();
+    return SLOVA[w]||w;
+  }
+  function rozober(p){
+    var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
+    if(!t)return null;
+    var m,a=null,b=null,i=0,len=0,odp=false;
+    if((m=t.match(RE_RNG))){a=cislo(m[1]);b=cislo(m[2]);i=m.index;len=m[0].length;}
+    else if((m=t.match(RE_ONE))||(m=t.match(RE_PRE))){a=cislo(m[1]);i=m.index;len=m[0].length;}
+    else if((m=t.match(RE_HOLE))){a=cislo(m[2]);b=m[3]?cislo(m[3]):null;odp=!!m[1];
+      i=0;len=t.length-(m[4]||'').length;}
+    if(!a)return null;
+    if(b&&b<=a)b=null;
+    var pred=t.slice(0,i).toLowerCase(),po=t.slice(i+len,i+len+44);
+    if(!b&&/(^|\s)(od|from|min\.?|minim\S*)\s*$/.test(pred))odp=true;
+    var j=jednotka(po)||(t.length<=44?jednotka(t):'');
+    return {od:a,do:b,j:j,dop:doplnok(t),odp:odp&&!b};
+  }
+  function zloz(x){
+    var s=(x.odp?(EN?'from ':'od '):'')+pekne(x.od)+(x.do?' – '+pekne(x.do):'')+' '+(x.j?J[x.j]:'€');
+    if(x.dop)s+=' + '+String(x.dop).slice(0,14);
+    return s;
+  }
+  function kratko(p){
+    var x=rozober(p);
+    if(x)return zloz(x);
+    var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
+    if(!t)return '';
+    if(/z[áa]kon|tar[íi]f|stupnic|nariaden|tabu[lľ]|pay scale/i.test(t))
+      return EN?'per public pay scale':'podľa platových tabuliek';
+    if(t.length<=24)return t;
+    return t.slice(0,23).replace(/[\s,.;:–-]+\S*$/,'')+'…';
+  }
+  /* celý pôvodný text — len keď hovorí viac než krátky zápis */
+  function plne(p){
+    var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
+    return t.length>30&&t!==kratko(t)?t:'';
+  }
+  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,J:J};
+})();
+/* kategórie: oprava hodnôt, ktoré uložil automatický prekladač prehliadača */
+var KAT_OPRAVA={'Nəqliyyat və logistika':'Doprava a logistika'};
+function kat(c){c=String(c==null?'':c).trim();return KAT_OPRAVA[c]||c;}
 /* Poistka pre staré prehliadače: bez IntersectionObserver by spadol celý skript
    a stránka by ostala prázdna. Namiesto toho všetko rovno zobrazíme. */
 if(typeof IntersectionObserver==='undefined'){
@@ -1063,7 +1157,7 @@ function karta(j,i){
       (j.descr?'<p>'+esc(String(j.descr).replace(/\s+/g,' ').trim().slice(0,215))+'…</p>':'')+
     '</div>'+
     '<div class="R">'+
-      (j.pay?'<div class="pay">'+esc(j.pay)+'<em>toľko dostaneš</em></div>':'')+
+      (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'<em>toľko dostaneš</em></div>':'')+
       '<div class="facts">'+fakty+'</div>'+
       '<a class="go" href="ponuky.html#job-'+esc(j.id)+'">Pozrieť ponuku '+SIP+'</a>'+
     '</div>';
@@ -1088,7 +1182,7 @@ function nakukni(rows){
     el.innerHTML='<div class="r1"><div class="av" style="background:'+FARBY[i%FARBY.length]+'">'+
       esc(inicialy(j.company_name||j.title))+'</div><div><div class="t">'+esc(j.title)+'</div>'+
       '<div class="s">'+esc(j.company_name||'')+(j.city?' · '+esc(j.city):'')+'</div></div></div>'+
-      (j.pay?'<div class="pay">'+esc(j.pay)+'</div>':'')+
+      (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
       '<div class="tg"><span>'+esc(j.type||'ponuka')+'</span>'+
       (j.when_txt?'<span>'+esc(j.when_txt)+'</span>':'')+'</div>';
     peek.appendChild(el);
@@ -1313,6 +1407,7 @@ function statistiky(sb,pocetPonuk){
   var done=false;
   var fin=function(rows){
     if(done)return;done=true;
+    if(rows)rows.forEach(function(r){r.cat=kat(r.cat);});
     vykresli(rows);
     var c=document.getElementById('liveCount'),w=document.getElementById('liveWord');
     var n=rows?rows.length:0;
