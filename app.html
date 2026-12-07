@@ -483,7 +483,8 @@ img,svg,video,canvas{max-width:100%}
 .pay-prev b{color:var(--sun);font-weight:600;white-space:nowrap}
 .pay-prev .warn{color:var(--bad)}
 @media(max-width:560px){.payrow{grid-template-columns:1fr 1fr}.payrow select{grid-column:1/-1}}
-.jcard .pay,.tbl td{overflow-wrap:anywhere}
+.jcard .pay{overflow-wrap:anywhere}
+.tbl td{overflow-wrap:break-word}
 
 /* ================= MOBIL: záložky dole ako v appke — všetko vidno, jeden ťuk ================= */
 @media(max-width:760px){
@@ -530,6 +531,119 @@ img,svg,video,canvas{max-width:100%}
 :root[data-theme="light"] .top{background:rgba(247,244,237,.9);border-bottom-color:rgba(21,20,31,.1)}
 :root[data-theme="light"] .jcard .pay,:root[data-theme="light"] .panel .pay{color:#8A5A00!important}
 :root[data-theme="light"] .pay-prev b{color:#8A5A00}
+
+/* ================= ADMIN PRO ================= */
+.tab .lbs{display:none}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:none}
+@media(min-width:761px){
+  .tbl .ib{width:34px;height:34px;padding:0;justify-content:center}
+  .tbl .ib svg{display:block}
+  .tbl .ib .t{display:none}
+  .tbl td.acts{white-space:nowrap}
+}
+.tbl .tag{white-space:nowrap}
+.cmd-in input,.cmd-in input:focus,.cmd-in input:focus-visible{border:0;outline:none;box-shadow:none}
+.cmd-in:focus-within{background:color-mix(in srgb,var(--vio) 6%,transparent)}
+.cmd-in kbd{white-space:nowrap}
+
+.srch-b svg{fill:none}
+.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:-.4rem 0 1.4rem}
+.quick kbd,.cmd-in kbd{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;border:1px solid var(--rule);
+  border-radius:6px;padding:.1rem .35rem;color:var(--mute);margin-left:.4rem}
+.lnk-b{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;
+  text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.lnk-b:hover{text-decoration-color:var(--sun)}
+.lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:.86rem;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;padding:.3rem .2rem}
+.lnk:hover{color:var(--paper)}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .9rem;min-height:36px}
+.bulk.on{position:sticky;top:64px;z-index:6;padding:.6rem .8rem;border-radius:14px;
+  background:color-mix(in srgb,var(--panel) 92%,var(--vio));border:1px solid var(--vio);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.bulk b{font-family:var(--display);font-size:.92rem;margin-right:.4rem}
+.bulk .btn.p.s{margin-left:auto}
+.pick{display:inline-flex;vertical-align:middle;margin-right:.55rem}
+.pick input{width:18px;height:18px;accent-color:var(--vio);cursor:pointer}
+.adm-firma{border:1px dashed var(--vio);border-radius:14px;padding:.4rem 1rem 1rem;margin:.6rem 0 .4rem;
+  background:color-mix(in srgb,var(--vio) 6%,transparent)}
+.adm-firma-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--vio);margin-top:.6rem}
+.adm-firma input{margin-top:.5rem}
+.modal.drawer{width:min(96vw,640px);padding:1.5rem 1.6rem 1.8rem}
+.dr-h{display:flex;gap:.9rem;align-items:center;margin-bottom:1.1rem}
+.dr-av,.cmd-av{flex:0 0 auto;display:grid;place-items:center;border-radius:14px;font-family:var(--display);
+  font-weight:700;color:#fff;background:var(--vio)}
+.dr-av{width:52px;height:52px;font-size:1rem}
+.dr-av.company,.cmd-av.company{background:var(--cyan)}
+.dr-av.admin,.cmd-av.admin{background:var(--sun);color:#15141F}
+.dr-t{flex:1;min-width:0}
+.dr-t h3{margin:0 0 .35rem;overflow-wrap:anywhere}
+.dr-tags{display:flex;gap:.35rem;flex-wrap:wrap}
+.dr-x{align-self:flex-start;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:none;
+  color:var(--paper);cursor:pointer;font-size:.9rem}
+.dr-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);
+  border-radius:14px;overflow:hidden;margin-bottom:1rem}
+.dr-facts>div{background:var(--panel);padding:.7rem .85rem;min-width:0}
+.dr-facts span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.dr-facts b{display:block;font-weight:500;font-size:.88rem;margin-top:.2rem;overflow-wrap:anywhere}
+.dr-facts a{color:var(--paper)}
+.dr-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.dr-form .btn{margin-top:1rem}
+.dr-acts{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.1rem 0 .4rem;padding-top:1rem;border-top:1px solid var(--rule)}
+.dr-sec{margin-top:1.2rem}
+.dr-sec-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.dr-sec-h b{font-family:var(--display);font-size:.95rem}
+.dr-sec-h span{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.dr-sec-h .btn{margin-left:auto}
+.dr-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.dr-list li{display:flex;align-items:center;gap:.6rem;padding:.6rem .7rem;border:1px solid var(--rule);border-radius:12px}
+.dr-list li>div{flex:1;min-width:0}
+.dr-list b{display:block;font-weight:500;font-size:.9rem;overflow-wrap:anywhere}
+.dr-list small{color:var(--mute);font-size:.78rem}
+.chk{display:flex;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-family:var(--body);font-size:.9rem;color:var(--paper)}
+.chk input{width:18px;height:18px;accent-color:var(--vio)}
+.modal-bg.cmd-bg{align-items:start;padding-top:12vh}
+.modal.cmd{width:min(94vw,600px);padding:0;overflow:hidden}
+.cmd-in{display:flex;align-items:center;gap:.6rem;padding:.4rem 1rem;border-bottom:1px solid var(--rule);margin:0;
+  text-transform:none;letter-spacing:0}
+.cmd-in svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;flex:0 0 auto}
+.cmd-in input{border:0;background:none;padding:.8rem 0;font-size:16px}
+.cmd-in input:focus{border:0}
+.cmd-list{max-height:min(60vh,480px);overflow-y:auto;padding:.4rem}
+.cmd-g{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:.7rem .7rem .3rem}
+.cmd-i{display:flex;align-items:center;gap:.7rem;width:100%;padding:.55rem .7rem;border-radius:12px;border:0;
+  background:none;color:var(--paper);text-align:left;cursor:pointer;font:inherit}
+.cmd-i:hover,.cmd-i:focus-visible{background:color-mix(in srgb,var(--vio) 16%,transparent)}
+.cmd-i b{display:block;font-weight:500;font-size:.92rem}
+.cmd-i small{color:var(--mute);font-size:.78rem}
+.cmd-av{width:34px;height:34px;font-size:.75rem;border-radius:10px}
+.cmd-av.job{background:var(--panel2);color:var(--paper);border:1px solid var(--rule)}
+.cmd-av.act{background:none;color:var(--sun);border:1px solid var(--rule)}
+.adm-grid.tools textarea{min-height:64px}
+.tool-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 .6rem}
+.zdravie{list-style:none;display:flex;flex-direction:column;gap:.35rem;margin:.3rem 0}
+.zdravie li{display:flex;align-items:center;gap:.6rem;font-size:.9rem}
+.zdravie i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;flex:0 0 auto}
+.zdravie li.ok i{background:rgba(99,215,166,.16);color:var(--ok)}
+.zdravie li.bad i{background:rgba(255,122,133,.16);color:var(--bad)}
+.feed.log b{font-weight:500}
+.panel.oznam-app{margin-bottom:1.2rem;border-color:rgba(123,92,255,.45);background:linear-gradient(90deg,rgba(123,92,255,.12),transparent)}
+.panel.oznam-app.oz-pozor{border-color:rgba(255,210,74,.5);background:linear-gradient(90deg,rgba(255,210,74,.12),transparent)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:120;
+  background:var(--paper);color:var(--bg);font-weight:500;font-size:.9rem;padding:.7rem 1.1rem;border-radius:100px;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--bad);color:#fff}
+@media(max-width:760px){
+  .bnav .tab .lb{display:none}
+  .bnav .tab .lbs{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
+  .bnav .tab .ti{width:44px}
+  .bulk.on{top:58px}
+  .dr-facts,.dr-row{grid-template-columns:1fr}
+  .modal.drawer{padding:1.2rem 1.1rem 1.4rem;width:calc(100vw - 24px)}
+  .modal-bg{padding:12px}
+  .modal-bg.cmd-bg{padding-top:8vh}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .quick .btn{flex:1 1 auto;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -694,6 +808,10 @@ async function loadRealData(){
     try{await sb.rpc('jobsy_auto_close');}catch(e){}
   }
   try{
+    const {data:oz,error:oe}=await sb.from('site_settings').select('value').eq('key','oznam');
+    R.oznam=!oe&&oz&&oz[0]?oz[0].value:null;
+  }catch(e){R.oznam=null;}
+  try{
     const {data:jobs}=await sb.from('jobs')
       .select('*, company:profiles!jobs_company_id_fkey(name)')
       .order('created_at',{ascending:false});
@@ -767,6 +885,7 @@ async function loadAdminData(){
       blocked:R.users.filter(u=>u.blocked).length,
       jobs:R.alljobs.length,activeJobs:R.alljobs.filter(j=>j.active).length,
       apps:apps||0,msgs:msgs||0};
+    await loadAdminExtra();
   }catch(e){console.error('loadAdminData',e);}
 }
 let chatSubbed=false;
@@ -966,7 +1085,7 @@ window.act={
     await loadRealProfile(data.user);
   },
   logout(){if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
-  tab(t){tab=t;render();},
+  tab(t){tab=t;if(typeof ADM!=='undefined')ADM.sel.clear();if(modal&&modal.type==='cmd')modal=null;render();},
   filtCat(c){f.cat=c;render();},
   filt(){f.city=$('#f-city').value;f.q=$('#f-q').value;render();},
   async apply(jobId){
@@ -1006,7 +1125,7 @@ window.act={
         :`Ďakujeme za prihlášku na „${j.title}", tentokrát sme vybrali niekoho iného. Skús ďalšie ponuky!`});
     render();
   },
-  openJobForm(job){modal={type:'job',job:job||null};render();},
+  openJobForm(job){const spat=modal&&modal.type==='user'?modal:null;modal={type:'job',job:job||null,spat};render();},
   payPrev(){
     const box=$('#j-pay-prev');if(!box)return;
     const v=payZ();
@@ -1031,14 +1150,33 @@ window.act={
       const rec={title:t,descr:d,pay:p,cat:$('#j-cat').value,city:$('#j-city').value,
         type:extra.type,when_txt:extra.when,start_txt:extra.start,spots:extra.spots,
         tasks:extra.tasks,req:extra.reqs,perks:extra.perks};
-      /* nová ponuka je rovno viditeľná; pri úprave firmu neprepisujeme */
-      if(!modal.job){rec.company_id=me.id;rec.company_name=me.name;rec.active=true;}
-      const q=modal.job?sb.from('jobs').update(rec).eq('id',modal.job.id).select('id'):sb.from('jobs').insert(rec);
+      const uprava=!!(modal.job&&modal.job.id&&!modal.kopia);
+      if(me.role==='admin'){
+        /* admin: firma z výberu alebo „iná firma“ spravovaná Jobsy, stav podľa výberu */
+        const fv=($('#j-firm')||{}).value||'';
+        if(fv==='__jobsy'){
+          const nm=(($('#j-firm-name')||{}).value||'').trim();
+          if(!nm){toast('Doplň názov firmy.',true);const x=$('#j-firm-name');if(x)x.focus();return;}
+          rec.company_id=me.id;rec.company_name=nm;
+        }else if(fv&&fv!=='__keep'){
+          const f=(R.users||[]).find(u=>u.id===fv);
+          rec.company_id=fv;rec.company_name=f?f.name:'';
+        }
+        rec.active=(($('#j-active')||{}).value||'1')==='1';
+      }else if(!uprava){
+        /* nová ponuka je rovno viditeľná; pri úprave firmu neprepisujeme */
+        rec.company_id=me.id;rec.company_name=me.name;rec.active=true;
+      }
+      const q=uprava?sb.from('jobs').update(rec).eq('id',modal.job.id).select('id'):sb.from('jobs').insert(rec);
       const {data:ulozene,error}=await q;
       if(error){alert('Uloženie zlyhalo: '+error.message);return;}
       /* databáza (RLS) môže úpravu potichu odmietnuť — vtedy nevráti žiadny riadok */
-      if(modal.job&&Array.isArray(ulozene)&&!ulozene.length){alert('Zmenu databáza neuložila — tento účet nemá oprávnenie upraviť túto ponuku.');return;}
-      modal=null;await loadRealData();if(me.role==='admin')await loadAdminData();render();return;
+      if(uprava&&Array.isArray(ulozene)&&!ulozene.length){alert('Zmenu databáza neuložila — tento účet nemá oprávnenie upraviť túto ponuku.'+(me.role==='admin'?' Spusti supabase-nastavenie.sql (časť 7).':''));return;}
+      if(me.role==='admin')logA(uprava?'ponuka.uprava':'ponuka.nova',t,{firma:rec.company_name||''});
+      const spat=modal.spat;
+      modal=null;await loadRealData();if(me.role==='admin')await loadAdminData();
+      if(spat)modal=spat;
+      render();if(me.role==='admin')toast(uprava?'Ponuka uložená':'Ponuka zverejnená');return;
     }
     if(modal.job){
       Object.assign(modal.job,{title:t,desc:d,pay:p,cat:$('#j-cat').value,city:$('#j-city').value},extra);
@@ -1052,6 +1190,7 @@ window.act={
     if(me.real){
       const j=R.jobs.find(j=>j.id===id)||R.alljobs.find(j=>j.id===id);if(!j)return;
       await sb.from('jobs').update({active:!j.active}).eq('id',id);
+      if(me.role==='admin')logA('ponuka.stav',j.title,{active:!j.active});
       await loadRealData();if(me.role==='admin')await loadAdminData();render();return;
     }
     const j=DB.jobs.find(j=>j.id===id);if(j)j.active=!j.active;render();
@@ -1059,7 +1198,11 @@ window.act={
   async delJob(id){
     if(me.real){
       if(!confirm('Naozaj zmazať inzerát? Zmiznú aj prihlášky naň.'))return;
-      await sb.from('jobs').delete().eq('id',id);
+      const zj=(R.alljobs||[]).find(x=>x.id===id)||(R.jobs||[]).find(x=>x.id===id);
+      await sb.from('applications').delete().eq('job_id',id);
+      const {error}=await sb.from('jobs').delete().eq('id',id);
+      if(error){alert('Zmazanie zlyhalo: '+error.message);return;}
+      if(me.role==='admin'){logA('ponuka.zmazana',zj?zj.title:id);ADM.sel.delete(String(id));}
       await loadRealData();if(me.role==='admin')await loadAdminData();render();return;
     }
     DB.jobs=DB.jobs.filter(j=>j.id!==id);
@@ -1133,17 +1276,27 @@ window.act={
   async block(id){
     if(me.real){
       const u=R.users.find(u=>u.id===id);if(!u||u.role==='admin')return;
-      await sb.from('profiles').update({blocked:!u.blocked}).eq('id',id);
-      await loadAdminData();render();return;
+      const {data,error}=await sb.from('profiles').update({blocked:!u.blocked}).eq('id',id).select('id');
+      if(error){toast(error.message,true);return;}
+      if(Array.isArray(data)&&!data.length){toast('Databáza zmenu nepovolila — spusti SQL (časť 7).',true);return;}
+      logA('pouzivatel.blok',u.name,{blocked:!u.blocked});
+      await loadAdminData();render();toast(u.blocked?'Odblokovaný':'Zablokovaný');return;
     }
     const u=U(id);if(u&&u.role!=='admin')u.blocked=!u.blocked;render();
   },
   async delUser(id){
     if(me.real){
       const u=R.users.find(u=>u.id===id);if(!u||u.role==='admin')return;
-      if(!confirm('Naozaj zmazať používateľa? Zmiznú aj jeho inzeráty, prihlášky a správy.'))return;
-      await sb.from('profiles').delete().eq('id',id);
-      await loadAdminData();await loadRealChat();render();return;
+      if(!confirm(`Naozaj zmazať účet „${u.name}“? Zmiznú aj jeho ponuky, prihlášky, správy a prihlasovací účet. Nedá sa to vrátiť.`))return;
+      let {error}=await sb.rpc('jobsy_admin_delete_user',{uid:id});
+      if(error&&chybaFn(error)){
+        /* starší stav databázy bez funkcie — zmaže aspoň profil */
+        ({error}=await sb.from('profiles').delete().eq('id',id));
+      }
+      if(error){toast('Zmazanie zlyhalo: '+error.message,true);return;}
+      logA('pouzivatel.zmazany',u.name);
+      if(modal&&modal.type==='user')modal=null;
+      await loadAdminData();await loadRealChat();render();toast('Účet zmazaný');return;
     }
     const u=U(id);if(!u||u.role==='admin')return;
     DB.users=DB.users.filter(x=>x.id!==id);
@@ -1522,7 +1675,7 @@ function admUsers(){
 function admJobs(){
   return (R.alljobs||[]).filter(j=>
     hlada(j.title+' '+j.companyName+' '+j.city+' '+j.cat,jq.q)&&
-    (!jq.st||(jq.st==='active'?j.active:jq.st==='pay'?zlaMzda(j):!j.active)));
+    (!jq.st||(jq.st==='active'?j.active:jq.st==='pay'?zlaMzda(j):jq.st==='old'?stara(j):!j.active)));
 }
 function admApps(){
   return (R.appsAll||[]).filter(a=>
@@ -1586,6 +1739,7 @@ function pozornost(){
   const blok=(R.users||[]).filter(u=>u.blocked);
   const poz=(R.alljobs||[]).filter(j=>!j.active);
   const mz=(R.alljobs||[]).filter(j=>j.active&&zlaMzda(j));
+  const stareJ=(R.alljobs||[]).filter(stara);
   const riadok=(n,txt,go)=>`<li class="${n?'':'ok'}"><b>${n}</b><span>${txt}</span>${n&&go?`<button onclick="${go}">Zobraziť</button>`:''}</li>`;
   return `<div class="panel">
     <div class="adm-h"><b>Treba riešiť</b><span>na čo sa pozrieť</span></div>
@@ -1594,6 +1748,7 @@ function pozornost(){
       ${riadok(bezOdp.length,'prihlášok za posledný mesiac ostalo bez odpovede firmy (uzavreté po 7 dňoch)',"act.af('p','st','exp');act.tab('apps')")}
       ${riadok(bez.length,'aktívnych ponúk zatiaľ bez jedinej prihlášky',"act.af('j','st','active');act.tab('jobs')")}
       ${riadok(mz.length,'aktívnych ponúk má mzdu bez jasnej sumy alebo príliš dlhú',"act.af('j','st','pay');act.tab('jobs')")}
+      ${riadok(stareJ.length,'aktívnych ponúk je starších ako 60 dní — sú ešte aktuálne?',"act.af('j','st','old');act.tab('jobs')")}
       ${riadok(poz.length,'pozastavených ponúk',"act.af('j','st','paused');act.tab('jobs')")}
       ${riadok(blok.length,'zablokovaných používateľov',"act.af('u','st','blocked');act.tab('users')")}
     </ul>
@@ -1618,12 +1773,19 @@ function hlavickaAdmin(nadpis,pod){
 
 function viewAdmin(){
   if(me.real&&tab!=='chat'){
+    if(tab==='tools')return viewTools();
     const U_=R.users||[],J_=R.alljobs||[],A_=R.appsAll||[];
     const s=R.stats||{users:0,workers:0,companies:0,blocked:0,jobs:0,activeJobs:0,apps:0,msgs:0};
 
     if(tab==='overview'){
       const wN=nove(U_.filter(u=>u.role==='worker'),uTs,7),cN=nove(U_.filter(u=>u.role==='company'),uTs,7);
       return `${hlavickaAdmin('Prehľad','Čo sa deje na Jobsy — živé dáta zo Supabase.')}
+      <div class="quick">
+        <button class="btn p s" onclick="act.admNewJob()">+ Pridať ponuku</button>
+        <button class="btn g s" onclick="act.cmd()">Hľadať všade <kbd>Ctrl K</kbd></button>
+        <button class="btn g s" onclick="act.tab('tools')">Oznam na webe</button>
+        <button class="btn g s" onclick="act.tab('tools')">Hromadná správa</button>
+      </div>
       <div class="kpis">
         ${kpi('Uchádzači',s.workers,'',wN)}
         ${kpi('Firmy',s.companies,'',cN)}
@@ -1649,16 +1811,16 @@ function viewAdmin(){
       <div class="panel rt">
         <table class="tbl"><thead><tr><th>Meno</th><th>Rola</th><th>Mesto</th><th>Aktivita</th><th>Registrácia</th><th>Stav</th><th></th></tr></thead><tbody>
         ${zoz.map(u=>`<tr>
-          <td data-l="Meno"><b>${esc(u.name)}</b></td>
+          <td data-l="Meno"><button class="lnk-b" onclick="act.admUser('${u.id}')"><b>${esc(u.name)}</b></button>${mailOf(u.id)?`<small class="dim">${esc(mailOf(u.id))}</small>`:''}</td>
           <td data-l="Rola"><span class="tag ${u.role}">${roleName(u.role)}</span></td>
           <td data-l="Mesto">${esc(u.city||'—')}</td>
-          <td data-l="Aktivita">${u.role==='company'?jobsOf(u.id)+' ponúk':u.role==='worker'?appsOf(u.id)+' prihlášok':'—'}</td>
+          <td data-l="Aktivita">${u.role==='company'?pl(jobsOf(u.id),'ponuka','ponuky','ponúk'):u.role==='worker'?pl(appsOf(u.id),'prihláška','prihlášky','prihlášok'):'—'}</td>
           <td data-l="Registrácia">${kedy(uTs(u))}</td>
           <td data-l="Stav"><span class="tag ${u.blocked?'off':'act'}">${u.blocked?'blokovaný':'aktívny'}</span></td>
-          <td class="acts">${u.role!=='admin'?`
-            <button class="btn g s" onclick="act.chat('${u.id}')">Chat</button>
-            <button class="btn g s" onclick="act.block('${u.id}')">${u.blocked?'Odblokovať':'Blokovať'}</button>
-            <button class="btn no s" onclick="act.delUser('${u.id}')">Zmazať</button>`:'<span class="me">to si ty</span>'}</td>
+          <td class="acts"><button class="btn g s" onclick="act.admUser('${u.id}')">Detail</button>${u.role!=='admin'?`
+            ${ib('chat','Napísať správu',`act.chat('${u.id}')`)}
+            ${ib(u.blocked?'ok':'block',u.blocked?'Odblokovať':'Zablokovať',`act.block('${u.id}')`)}
+            ${ib('trash','Zmazať účet',`act.delUser('${u.id}')`,'no')}`:u.id===me.id?'<span class="me">to si ty</span>':''}</td>
         </tr>`).join('')||'<tr><td colspan="7" class="adm-empty">Nikto nezodpovedá filtru.</td></tr>'}
         </tbody></table>
       </div>`;
@@ -1667,22 +1829,32 @@ function viewAdmin(){
     if(tab==='jobs'){
       const zoz=admJobs();
       return `${hlavickaAdmin('Ponuky',zoz.length+' z '+J_.length+' ponúk na platforme')}
-      ${toolbar('j',jq,chip('j','st','',jq.st,'Všetky')+chip('j','st','active',jq.st,'Aktívne')+chip('j','st','paused',jq.st,'Pozastavené')+chip('j','st','pay',jq.st,'Uprav mzdu'),'jobs')}
+      ${toolbar('j',jq,chip('j','st','',jq.st,'Všetky')+chip('j','st','active',jq.st,'Aktívne')+chip('j','st','paused',jq.st,'Pozastavené')+chip('j','st','pay',jq.st,'Uprav mzdu')+chip('j','st','old',jq.st,'Staré (60+ dní)'),'jobs')}
+      <div class="bulk${ADM.sel.size?' on':''}">
+        ${ADM.sel.size?`<b>Vybrané: ${ADM.sel.size}</b>
+          <button class="btn g s" onclick="act.admBulk('on')">Aktivovať</button>
+          <button class="btn g s" onclick="act.admBulk('off')">Pozastaviť</button>
+          <button class="btn no s" onclick="act.admBulk('del')">Zmazať</button>
+          <button class="lnk" onclick="act.admPickAll(false)">Zrušiť výber</button>`
+          :`<button class="lnk" onclick="act.admPickAll(true)">Vybrať všetky (${zoz.length})</button>
+          <button class="btn p s" onclick="act.admNewJob()">+ Pridať ponuku</button>`}
+      </div>
       <div class="panel rt">
         <table class="tbl"><thead><tr><th>Ponuka</th><th>Firma</th><th>Mesto</th><th>Odmena</th><th>Prihlášky</th><th>Pridaná</th><th>Stav</th><th></th></tr></thead><tbody>
         ${zoz.map(j=>`<tr>
-          <td data-l="Ponuka"><b>${esc(j.title)}</b><small class="dim">${esc(j.cat||'')}</small></td>
-          <td data-l="Firma">${esc(j.companyName)}</td>
+          <td data-l="Ponuka"><label class="pick"><input type="checkbox" aria-label="Vybrať" ${ADM.sel.has(String(j.id))?'checked':''} onchange="act.admPick('${j.id}',this.checked)"></label><b>${esc(j.title)}</b><small class="dim">${esc(j.cat||'')}${stara(j)?' · <span style="color:var(--sun)">stará</span>':''}</small></td>
+          <td data-l="Firma">${(R.users||[]).some(u=>u.id===j.companyId&&u.role==='company')?`<button class="lnk-b" onclick="act.admUser('${j.companyId}')">${esc(j.companyName)}</button>`:esc(j.companyName)}</td>
           <td data-l="Mesto">${esc(j.city||'—')}</td>
           <td data-l="Odmena">${j.pay?esc(MZDA.kratko(j.pay)):'—'}${zlaMzda(j)?'<small class="dim" style="color:var(--bad)">dlhý zápis — uprav</small>':''}</td>
-          <td data-l="Prihlášky"><b>${appsFor(j.id)}</b></td>
+          <td data-l="Prihlášky">${appsFor(j.id)?`<button class="lnk-b" onclick="act.admAppsFor(${esc(JSON.stringify(j.title))})"><b>${appsFor(j.id)}</b> zobraziť</button>`:'<b>0</b>'}</td>
           <td data-l="Pridaná">${kedy(j.ts)}</td>
           <td data-l="Stav"><span class="tag ${j.active?'act':'off'}">${j.active?'aktívna':'pozastavená'}</span></td>
           <td class="acts">
-            <a class="btn g s" href="ponuky.html#job-${j.id}" target="_blank" rel="noopener">Zobraziť</a>
             <button class="btn g s" onclick="act.editJob(${j.id})">Upraviť</button>
-            <button class="btn g s" onclick="act.toggleJob(${j.id})">${j.active?'Pozastaviť':'Aktivovať'}</button>
-            <button class="btn no s" onclick="act.delJob(${j.id})">Zmazať</button></td>
+            ${ib('eye','Zobraziť na webe',`window.open('ponuky.html#job-${j.id}','_blank','noopener')`)}
+            ${ib('copy','Duplikovať',`act.dupJob(${j.id})`)}
+            ${ib(j.active?'pause':'play',j.active?'Pozastaviť':'Aktivovať',`act.toggleJob(${j.id})`)}
+            ${ib('trash','Zmazať',`act.delJob(${j.id})`,'no')}</td>
         </tr>`).join('')||'<tr><td colspan="8" class="adm-empty">Žiadna ponuka nezodpovedá filtru.</td></tr>'}
         </tbody></table>
       </div>`;
@@ -1695,12 +1867,12 @@ function viewAdmin(){
       <div class="panel rt">
         <table class="tbl"><thead><tr><th>Uchádzač</th><th>Ponuka</th><th>Firma</th><th>Kedy</th><th>Stav</th><th></th></tr></thead><tbody>
         ${zoz.map(a=>`<tr>
-          <td data-l="Uchádzač"><b>${esc(a.workerName)}</b><small class="dim">${esc(a.workerCity)}</small></td>
+          <td data-l="Uchádzač"><button class="lnk-b" onclick="act.admUser('${a.workerId}')"><b>${esc(a.workerName)}</b></button><small class="dim">${esc(a.workerCity)}</small></td>
           <td data-l="Ponuka">${esc(a.jobTitle)}</td>
           <td data-l="Firma">${esc(a.companyName)}</td>
           <td data-l="Kedy">${kedy(a.ts)}${a.status==='wait'&&Date.now()-a.ts>3*DEN?' <span class="tag off">dlho</span>':''}</td>
           <td data-l="Stav"><span class="tag ${stCls(stavP(a))}">${stName(stavP(a))}</span></td>
-          <td class="acts"><button class="btn g s" onclick="act.chat('${a.workerId}')">Chat s uchádzačom</button></td>
+          <td class="acts">${stavP(a)!=='ok'?`<button class="btn ok s" onclick="act.admApp('${a.id}','ok')">Prijať</button>`:''}${stavP(a)!=='no'?`<button class="btn no s" onclick="act.admApp('${a.id}','no')">Zamietnuť</button>`:''}${ib('chat','Napísať uchádzačovi',`act.chat('${a.workerId}')`)}${ib('trash','Zmazať prihlášku',`act.admApp('${a.id}','del')`,'no')}</td>
         </tr>`).join('')||'<tr><td colspan="6" class="adm-empty">Žiadne prihlášky.</td></tr>'}
         </tbody></table>
       </div>`;
@@ -1785,12 +1957,15 @@ function payPrevHtml(j,pz){
 }
 function viewModal(){
   if(!modal)return'';
+  if(modal.type==='user')return viewUserDrawer();
+  if(modal.type==='cmd')return viewCmd();
   const j=modal.job;
   const pz=j?MZDA.rozober(j.pay):null;
   return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()">
     <div class="modal">
-      <h3>${j?'Upraviť ponuku':'Nová ponuka'}</h3>
+      <h3>${modal.kopia?'Kópia ponuky':j?'Upraviť ponuku':'Nová ponuka'}</h3>
       <form onsubmit="act.saveJob(event)">
+        ${me.role==='admin'?admFirmaPole(j):''}
         <label>Názov pozície</label><input id="j-title" value="${j?esc(j.title):''}" placeholder="napr. Skladník, Junior účtovník, Barista">
         <label>Kategória</label>
         <select id="j-cat" translate="no">${CATS.map(c=>`<option value="${c}" ${j&&j.cat===c?'selected':''}>${c}</option>`).join('')}</select>
@@ -1814,7 +1989,7 @@ function viewModal(){
         <label>Čo potrebuje (nepovinné)</label><textarea id="j-req">${j&&j.reqs?esc(j.reqs):''}</textarea>
         <label>Benefity (nepovinné)</label><textarea id="j-perks">${j&&j.perks?esc(j.perks):''}</textarea>
         <div style="margin-top:1.3rem;display:flex;gap:.7rem">
-          <button class="btn p" type="submit">${j?'Uložiť':'Zverejniť'} →</button>
+          <button class="btn p" type="submit">${j&&!modal.kopia?'Uložiť':'Zverejniť'} →</button>
           <button class="btn g" type="button" onclick="act.closeModal()">Zrušiť</button>
         </div>
       </form>
@@ -1822,18 +1997,374 @@ function viewModal(){
   </div>`;
 }
 
+/* ================= ADMIN PRO =================
+   Úprava čohokoľvek, detail človeka, hromadné akcie, nástroje platformy,
+   rýchle hľadanie (Ctrl/⌘ K) a záznam zmien. Práva overuje databáza
+   (supabase-nastavenie.sql, časť 7) — tu je len rozhranie. */
+const ADM={sel:new Set(),emails:{},oznam:null,log:[],zdravie:null,cmdQ:'',busy:false};
+const STARA_DNI=60;
+const pl=(n,a,b,c)=>n+' '+(n===1?a:n>=2&&n<=4?b:c);
+const IK={
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  chat:'<path d="M20 11.6a7.9 7.9 0 0 1-11.5 7l-4.5 1.3 1.3-4.2A7.9 7.9 0 1 1 20 11.6z"/>',
+  block:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7"/>'
+};
+/* tlačidlo: na počítači ikonka s popisom pri nabehnutí, na mobile text */
+const ib=(ik,txt,on,cls)=>`<button class="btn ${cls||'g'} s ib" onclick="${on}" title="${txt}" aria-label="${txt}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[ik]}</svg><span class="t">${txt}</span></button>`;
+const AKCIE={
+  'ponuka.nova':'Pridal ponuku','ponuka.uprava':'Upravil ponuku','ponuka.stav':'Zmenil stav ponuky',
+  'ponuka.zmazana':'Zmazal ponuku','ponuky.hromadne':'Hromadná zmena ponúk',
+  'pouzivatel.uprava':'Upravil používateľa','pouzivatel.blok':'Zablokoval / odblokoval',
+  'pouzivatel.zmazany':'Zmazal účet','prihlaska.stav':'Zmenil stav prihlášky',
+  'prihlaska.zmazana':'Zmazal prihlášku','oznam':'Upravil oznam na webe','hromadna':'Poslal hromadnú správu'
+};
+const firmyZoznam=()=>(R.users||[]).filter(u=>u.role==='company')
+  .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'sk'));
+const mailOf=id=>(ADM.emails[id]||{}).email||'';
+const inic=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const datumPlny=t=>{if(!t)return '—';const d=new Date(t);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();};
+const stara=j=>j.active&&j.ts&&Date.now()-j.ts>STARA_DNI*DEN;
+const chybaFn=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/function .* does not exist|Could not find the function/i.test(e.message||''));
+
+function toast(m,zle){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=m;t.className='on'+(zle?' bad':'');
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className='';},2800);
+}
+async function logA(akcia,ciel,detail){
+  if(!sb||!me||!me.real||me.role!=='admin')return;
+  try{
+    const {error}=await sb.from('admin_log').insert({action:akcia,target:ciel==null?null:String(ciel),detail:detail||null});
+    if(!error)ADM.log.unshift({at:new Date().toISOString(),action:akcia,target:ciel,detail:detail||null});
+  }catch(e){}
+}
+async function loadAdminExtra(){
+  if(!me||me.role!=='admin'||!me.real||!sb)return;
+  const tichy=p=>p.then(r=>r,()=>({error:{message:'sieť'}}));
+  const [em,oz,lg,fs]=await Promise.all([
+    tichy(sb.rpc('jobsy_admin_users')),
+    tichy(sb.from('site_settings').select('*').eq('key','oznam')),
+    tichy(sb.from('admin_log').select('*').order('at',{ascending:false}).limit(100)),
+    tichy(sb.rpc('jobsy_firm_stats'))
+  ]);
+  ADM.zdravie={emaily:!em.error,oznam:!oz.error,zaznam:!lg.error,garancia:!fs.error,pocty:!!R.stats};
+  if(!em.error&&Array.isArray(em.data)){ADM.emails={};em.data.forEach(x=>{if(x&&x.id)ADM.emails[x.id]=x;});}
+  if(!oz.error)ADM.oznam=(oz.data&&oz.data[0]&&oz.data[0].value)||null;
+  if(!lg.error)ADM.log=lg.data||[];
+}
+
+/* ---------- formulár ponuky: firma a stav (len admin) ---------- */
+function admFirmaPole(j){
+  const firmy=firmyZoznam();
+  const cid=(j&&j.companyId)||modal.firma||'';
+  const znama=firmy.some(f=>f.id===cid);
+  /* ponuka firmy, ktorá už nemá účet: necháme ju tak, kým admin nevyberie inú */
+  const bezUctu=!!(j&&!znama&&j.companyId&&!(R.users||[]).some(u=>u.id===j.companyId));
+  const val=znama?cid:bezUctu?'__keep':(j?'__jobsy':(firmy[0]?firmy[0].id:'__jobsy'));
+  return `<div class="adm-firma">
+    <div class="adm-firma-h">Spravuješ ako admin</div>
+    <label for="j-firm">Firma</label>
+    <select id="j-firm" translate="no" onchange="document.getElementById('j-firm-x').hidden=this.value!=='__jobsy'">
+      ${firmy.map(f=>`<option value="${f.id}" ${val===f.id?'selected':''}>${esc(f.name||'—')}</option>`).join('')}
+      ${bezUctu?`<option value="__keep" selected>${esc(j.companyName||'—')} (bez účtu)</option>`:''}
+      <option value="__jobsy" ${val==='__jobsy'?'selected':''}>Iná firma — inzerát spravuje Jobsy</option>
+    </select>
+    <div id="j-firm-x" ${val==='__jobsy'?'':'hidden'}>
+      <input id="j-firm-name" maxlength="80" placeholder="Názov firmy, ako sa zobrazí v inzeráte" value="${val==='__jobsy'&&j?esc(j.companyName||''):''}">
+      <div class="hint">Firma nemusí mať účet. Prihlášky prídu tebe ako adminovi a firmu kontaktuješ sám.</div>
+    </div>
+    <label for="j-active">Stav</label>
+    <select id="j-active"><option value="1" ${!j||j.active!==false?'selected':''}>Aktívna — vidno ju na webe</option>
+      <option value="0" ${j&&j.active===false?'selected':''}>Pozastavená</option></select>
+  </div>`;
+}
+
+/* ---------- detail používateľa ---------- */
+function viewUserDrawer(){
+  const u=(R.users||[]).find(x=>x.id===modal.id);
+  if(!u)return '';
+  const e=ADM.emails[u.id]||null;
+  const ja=me.id===u.id;
+  const jobs=(R.alljobs||[]).filter(j=>j.companyId===u.id);
+  const apps=(R.appsAll||[]).filter(a=>a.workerId===u.id);
+  const mesta=CITIES.indexOf(u.city)<0&&u.city?CITIES.concat([u.city]):CITIES;
+  const sekciaPonuky=`<div class="dr-sec"><div class="dr-sec-h"><b>Ponuky firmy</b><span>${jobs.length}</span>
+      <button class="btn g s" onclick="act.admNewJob('${u.id}')">+ Pridať ponuku</button></div>
+    ${jobs.length?`<ul class="dr-list">${jobs.map(j=>`<li><div><b>${esc(j.title)}</b>
+      <small>${esc(MZDA.kratko(j.pay))} · ${pl(appsFor(j.id),'prihláška','prihlášky','prihlášok')} · ${kedy(j.ts)}</small></div>
+      <span class="tag ${j.active?'act':'off'}">${j.active?'aktívna':'pozastavená'}</span>
+      <button class="btn g s" onclick="act.editJob(${j.id})">Upraviť</button></li>`).join('')}</ul>`
+      :'<p class="adm-empty">Zatiaľ žiadne ponuky.</p>'}</div>`;
+  const sekciaPrihlasky=`<div class="dr-sec"><div class="dr-sec-h"><b>Prihlášky</b><span>${apps.length}</span></div>
+    ${apps.length?`<ul class="dr-list">${apps.map(a=>`<li><div><b>${esc(a.jobTitle)}</b>
+      <small>${esc(a.companyName)} · ${kedy(a.ts)}</small></div>
+      <span class="tag ${stCls(stavP(a))}">${stName(stavP(a))}</span></li>`).join('')}</ul>`
+      :'<p class="adm-empty">Zatiaľ sa nikam neprihlásil.</p>'}</div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()">
+   <div class="modal drawer" role="dialog" aria-label="Detail používateľa">
+    <div class="dr-h">
+      <div class="dr-av ${u.role}">${esc(inic(u.name))}</div>
+      <div class="dr-t"><h3>${esc(u.name||'—')}</h3>
+        <div class="dr-tags"><span class="tag ${u.role}">${roleName(u.role)}</span>
+          ${u.blocked?'<span class="tag off">zablokovaný</span>':'<span class="tag act">aktívny</span>'}
+          ${e&&!e.confirmed?'<span class="tag wait">e-mail nepotvrdený</span>':''}</div></div>
+      <button class="dr-x" onclick="act.closeModal()" aria-label="Zavrieť">✕</button>
+    </div>
+    <div class="dr-facts">
+      <div><span>E-mail</span><b>${e?`<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>`:'<i>uvidíš po spustení SQL</i>'}</b></div>
+      <div><span>Registrácia</span><b>${datumPlny(uTs(u))}</b></div>
+      <div><span>Posledné prihlásenie</span><b>${e&&e.last?kedy(new Date(e.last).getTime()):'—'}</b></div>
+      <div><span>Aktivita</span><b>${u.role==='company'?pl(jobs.length,'ponuka','ponuky','ponúk'):u.role==='worker'?pl(apps.length,'prihláška','prihlášky','prihlášok'):'správca'}</b></div>
+    </div>
+    <form class="dr-form" onsubmit="act.admSaveUser(event,'${u.id}')">
+      <label for="u-name">${u.role==='company'?'Názov firmy':'Meno a priezvisko'}</label>
+      <input id="u-name" value="${esc(u.name||'')}" maxlength="80" required>
+      <div class="dr-row">
+        <div><label for="u-city">Mesto</label>
+          <select id="u-city" translate="no"><option value="">—</option>${mesta.map(c=>`<option value="${esc(c)}" ${u.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+        <div><label for="u-role">Rola</label>
+          <select id="u-role" translate="no" ${ja?'disabled':''}>
+            ${[['worker','uchádzač'],['company','firma'],['admin','admin']].map(([v,l])=>`<option value="${v}" ${u.role===v?'selected':''}>${l}</option>`).join('')}
+          </select></div>
+      </div>
+      <button class="btn p" type="submit">Uložiť zmeny</button>
+    </form>
+    ${ja?'<p class="adm-empty" style="text-align:left">Toto je tvoj účet.</p>':`<div class="dr-acts">
+      <button class="btn g s" onclick="act.chat('${u.id}')">Napísať správu</button>
+      ${e?`<a class="btn g s" href="mailto:${esc(e.email)}">Poslať e-mail</a>`:''}
+      <button class="btn g s" onclick="act.block('${u.id}')">${u.blocked?'Odblokovať':'Zablokovať'}</button>
+      <button class="btn no s" onclick="act.delUser('${u.id}')">Zmazať účet</button>
+    </div>`}
+    ${u.role==='company'||jobs.length?sekciaPonuky:''}
+    ${u.role==='worker'||apps.length?sekciaPrihlasky:''}
+   </div></div>`;
+}
+
+/* ---------- rýchle hľadanie (Ctrl/⌘ K) ---------- */
+function viewCmd(){
+  const q=ADM.cmdQ.trim().toLowerCase();
+  const sedi=t=>!q||t.toLowerCase().includes(q);
+  const U_=(R.users||[]).filter(u=>sedi((u.name||'')+' '+(u.city||'')+' '+mailOf(u.id)+' '+roleName(u.role))).slice(0,6);
+  const J_=(R.alljobs||[]).filter(j=>sedi(j.title+' '+j.companyName+' '+(j.city||'')+' '+(j.cat||''))).slice(0,6);
+  const A_=[['+ Pridať ponuku','act.admNewJob()'],['Oznam na webe',"act.closeModal();act.tab('tools')"],
+    ['Hromadná správa',"act.closeModal();act.tab('tools')"],['Záznam zmien',"act.closeModal();act.tab('tools')"],
+    ['Prihlášky bez odpovede',"act.closeModal();act.af('p','st','exp');act.tab('apps')"],
+    ['Ponuky staršie ako 60 dní',"act.closeModal();act.af('j','st','old');act.tab('jobs')"]].filter(a=>sedi(a[0]));
+  return `<div class="modal-bg cmd-bg" onclick="if(event.target===this)act.closeModal()">
+   <div class="modal cmd" role="dialog" aria-label="Hľadať">
+    <label class="cmd-in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cmd-q" placeholder="Ľudia, ponuky, akcie…" value="${esc(ADM.cmdQ)}" autocomplete="off"
+        oninput="act.cmdQ(this.value)" onkeydown="act.cmdKey(event)"><kbd>Esc</kbd></label>
+    <div class="cmd-list">
+      ${U_.length?'<div class="cmd-g">Ľudia</div>'+U_.map(u=>`<button class="cmd-i" onclick="act.admUser('${u.id}')">
+        <span class="cmd-av ${u.role}">${esc(inic(u.name))}</span><span><b>${esc(u.name||'—')}</b>
+        <small>${roleName(u.role)}${u.city?' · '+esc(u.city):''}${mailOf(u.id)?' · '+esc(mailOf(u.id)):''}</small></span></button>`).join(''):''}
+      ${J_.length?'<div class="cmd-g">Ponuky</div>'+J_.map(j=>`<button class="cmd-i" onclick="act.editJob(${j.id})">
+        <span class="cmd-av job">${esc(inic(j.companyName))}</span><span><b>${esc(j.title)}</b>
+        <small>${esc(j.companyName)} · ${esc(MZDA.kratko(j.pay))}${j.active?'':' · pozastavená'}</small></span></button>`).join(''):''}
+      ${A_.length?'<div class="cmd-g">Akcie</div>'+A_.map(a=>`<button class="cmd-i" onclick="${a[1]}"><span class="cmd-av act">→</span><span><b>${a[0]}</b></span></button>`).join(''):''}
+      ${!U_.length&&!J_.length&&!A_.length?'<p class="adm-empty">Nič sa nenašlo.</p>':''}
+    </div>
+   </div></div>`;
+}
+
+/* ---------- Nástroje ---------- */
+function viewTools(){
+  const o=ADM.oznam||{};
+  const z=ADM.zdravie||{};
+  const nW=(R.users||[]).filter(u=>u.role==='worker'&&!u.blocked).length;
+  const nC=(R.users||[]).filter(u=>u.role==='company'&&!u.blocked).length;
+  const riadok=(ok,txt)=>`<li class="${ok?'ok':'bad'}"><i>${ok?'✓':'✕'}</i><span>${txt}</span></li>`;
+  const sqlOk=z.emaily&&z.oznam&&z.zaznam&&z.garancia;
+  return `${hlavickaAdmin('Nástroje','Oznam na webe, hromadné správy, export a záznam zmien.')}
+  <div class="adm-grid tools">
+    <div class="panel">
+      <div class="adm-h"><b>Oznam na webe</b><span class="tag ${o.on?'act':'off'}">${o.on?'zobrazuje sa':'vypnutý'}</span></div>
+      <form onsubmit="act.admOznam(event)">
+        <label for="oz-sk">Text</label>
+        <textarea id="oz-sk" maxlength="180" rows="3" placeholder="napr. Cez sviatky odpovedáme na správy pomalšie.">${esc(o.sk||'')}</textarea>
+        <label for="oz-en">Text po anglicky (nepovinné)</label>
+        <input id="oz-en" maxlength="180" value="${esc(o.en||'')}" placeholder="Na anglickej verzii sa inak ukáže slovenský text">
+        <div class="dr-row">
+          <div><label for="oz-typ">Vzhľad</label><select id="oz-typ">
+            <option value="info" ${o.typ!=='pozor'?'selected':''}>Informácia</option>
+            <option value="pozor" ${o.typ==='pozor'?'selected':''}>Upozornenie</option></select></div>
+          <div><label for="oz-do">Zobrazovať do</label><input id="oz-do" type="date" value="${esc(o.do||'')}"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="oz-on" ${o.on?'checked':''}> Zobraziť na webe aj v aplikácii</label>
+        <div class="hint">Ukáže sa na úvodnej stránke, v ponukách aj prihláseným uchádzačom a firmám. Návštevník ho môže zavrieť.</div>
+        <button class="btn p" type="submit">Uložiť oznam</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="adm-h"><b>Hromadná správa</b><span>do Správ v aplikácii</span></div>
+      <form onsubmit="act.admBroadcast(event)">
+        <label for="bc-to">Komu</label>
+        <select id="bc-to"><option value="worker">Všetkým uchádzačom (${nW})</option>
+          <option value="company">Všetkým firmám (${nC})</option>
+          <option value="all">Všetkým (${nW+nC})</option></select>
+        <label for="bc-text">Správa</label>
+        <textarea id="bc-text" maxlength="1000" rows="4" placeholder="Ahoj, …"></textarea>
+        <div class="hint">Príde od teba ako admina a odpovede uvidíš v Správach. Zablokovaným sa nepošle.</div>
+        <button class="btn p" type="submit" ${ADM.busy?'disabled':''}>${ADM.busy?'Odosielam…':'Odoslať'}</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="adm-h"><b>Export do Excelu</b><span>CSV</span></div>
+      <div class="tool-btns">
+        <button class="btn g" onclick="act.exportCSV('users')">Používatelia</button>
+        <button class="btn g" onclick="act.exportCSV('jobs')">Ponuky</button>
+        <button class="btn g" onclick="act.exportCSV('apps')">Prihlášky</button>
+      </div>
+      <div class="hint">Exportuje sa to, čo je práve vo filtri danej sekcie.</div>
+      <div class="adm-h" style="margin-top:1.4rem"><b>Stav nastavenia</b><span>${sqlOk?'všetko beží':'treba spustiť SQL'}</span></div>
+      <ul class="zdravie">
+        ${riadok(z.pocty,'Počty a štatistiky')}
+        ${riadok(z.garancia,'Garancia odpovede a štatistika firiem')}
+        ${riadok(z.emaily,'E-maily a posledné prihlásenie')}
+        ${riadok(z.oznam,'Oznam na webe')}
+        ${riadok(z.zaznam,'Záznam zmien')}
+      </ul>
+      ${sqlOk?'':'<div class="hint">V Supabase → SQL Editor spusti súbor supabase-nastavenie.sql.</div>'}
+    </div>
+
+    <div class="panel">
+      <div class="adm-h"><b>Záznam zmien</b><span>posledných ${Math.min(ADM.log.length,50)}</span></div>
+      ${ADM.log.length?`<ul class="feed log">${ADM.log.slice(0,50).map(l=>`<li><i class="ic job"></i><div>
+        <b>${esc(AKCIE[l.action]||l.action)}</b>${l.target?' — '+esc(l.target):''}
+        <small>${kedy(new Date(l.at).getTime())}</small></div></li>`).join('')}</ul>`
+        :`<p class="adm-empty">${z.zaznam===false?'Záznam sa začne ukladať po spustení SQL.':'Zatiaľ žiadne zmeny.'}</p>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- akcie ---------- */
+Object.assign(window.act,{
+  cmd(){if(!me||me.role!=='admin')return;ADM.cmdQ='';modal={type:'cmd'};render();
+    setTimeout(()=>{const i=document.getElementById('cmd-q');if(i)i.focus();},0);},
+  cmdQ(v){ADM.cmdQ=v;render();},
+  cmdKey(e){
+    if(e.key==='Escape'){e.preventDefault();act.closeModal();return;}
+    if(e.key==='Enter'){e.preventDefault();const b=document.querySelector('.cmd-list .cmd-i');if(b)b.click();}
+  },
+  admUser(id){modal={type:'user',id};render();},
+  admNewJob(firma){modal={type:'job',job:null,firma:firma||''};render();},
+  dupJob(id){
+    const j=(R.jobs||[]).find(x=>String(x.id)===String(id));if(!j)return;
+    modal={type:'job',job:Object.assign({},j,{title:j.title+' (kópia)',active:false}),kopia:true};render();
+  },
+  admPick(id,on){id=String(id);if(on)ADM.sel.add(id);else ADM.sel.delete(id);render();},
+  admPickAll(on){ADM.sel.clear();if(on)admJobs().forEach(j=>ADM.sel.add(String(j.id)));render();},
+  async admBulk(op){
+    const ids=[...ADM.sel];if(!ids.length)return;
+    const nazov=op==='del'?'zmazať':op==='on'?'aktivovať':'pozastaviť';
+    if(!confirm(`Naozaj ${nazov} ${ids.length} ${ids.length===1?'ponuku':ids.length<5?'ponuky':'ponúk'}?`))return;
+    let r;
+    if(op==='del'){
+      await sb.from('applications').delete().in('job_id',ids);
+      r=await sb.from('jobs').delete().in('id',ids);
+    }else r=await sb.from('jobs').update({active:op==='on'}).in('id',ids);
+    if(r&&r.error){toast('Nepodarilo sa: '+r.error.message,true);return;}
+    logA('ponuky.hromadne',ids.length+' ponúk',{op});
+    ADM.sel.clear();await loadRealData();await loadAdminData();render();toast('Hotovo — '+ids.length+' ponúk');
+  },
+  async admSaveUser(e,id){
+    e.preventDefault();
+    const u=(R.users||[]).find(x=>x.id===id);if(!u)return;
+    const zmena={name:$('#u-name').value.trim(),city:$('#u-city').value||null};
+    const rs=$('#u-role');
+    if(rs&&!rs.disabled&&rs.value!==u.role){
+      if(rs.value==='admin'&&!confirm(`Urobiť z „${u.name}“ admina? Uvidí a môže meniť všetko.`))return;
+      zmena.role=rs.value;
+    }
+    if(!zmena.name){toast('Meno nesmie byť prázdne.',true);return;}
+    const {data,error}=await sb.from('profiles').update(zmena).eq('id',id).select('id');
+    if(error){toast('Neuložené: '+error.message,true);return;}
+    if(Array.isArray(data)&&!data.length){toast('Databáza zmenu nepovolila — spusti SQL (časť 7).',true);return;}
+    if(zmena.name!==u.name&&u.role==='company'){
+      await sb.from('jobs').update({company_name:zmena.name}).eq('company_id',id);
+    }
+    logA('pouzivatel.uprava',zmena.name,zmena);
+    await loadAdminData();await loadRealData();render();toast('Uložené');
+  },
+  async admApp(id,st){
+    const a=(R.appsAll||[]).find(x=>String(x.id)===String(id));
+    if(st==='del'){
+      if(!confirm('Zmazať prihlášku?'))return;
+      const {error}=await sb.from('applications').delete().eq('id',id);
+      if(error){toast(error.message,true);return;}
+      logA('prihlaska.zmazana',a?a.workerName+' → '+a.jobTitle:id);
+    }else{
+      const z={status:st};if(a&&a.autoClosed)z.auto_closed=false;
+      const {data,error}=await sb.from('applications').update(z).eq('id',id).select('id');
+      if(error){toast(error.message,true);return;}
+      if(Array.isArray(data)&&!data.length){toast('Databáza zmenu nepovolila — spusti SQL (časť 7).',true);return;}
+      logA('prihlaska.stav',a?a.workerName+' → '+a.jobTitle:id,{status:st});
+    }
+    await loadAdminData();render();toast('Uložené');
+  },
+  admAppsFor(title){pq.q=title;pq.st='';tab='apps';ADM.sel.clear();render();},
+  async admOznam(e){
+    e.preventDefault();
+    const v={sk:$('#oz-sk').value.trim(),en:$('#oz-en').value.trim(),typ:$('#oz-typ').value,
+      do:$('#oz-do').value||'',on:$('#oz-on').checked};
+    if(v.on&&!v.sk){toast('Napíš text oznamu.',true);return;}
+    const {error}=await sb.from('site_settings').upsert({key:'oznam',value:v,updated_at:new Date().toISOString()});
+    if(error){toast(chybaFn(error)||/site_settings/.test(error.message)?'Najprv spusti SQL (časť 7).':'Neuložené: '+error.message,true);return;}
+    ADM.oznam=v;logA('oznam',v.on?v.sk:'vypnutý');render();toast(v.on?'Oznam je na webe':'Oznam je vypnutý');
+  },
+  async admBroadcast(e){
+    e.preventDefault();
+    const txt=$('#bc-text').value.trim(),komu=$('#bc-to').value;
+    if(!txt){toast('Napíš správu.',true);return;}
+    const ciel=(R.users||[]).filter(u=>!u.blocked&&u.id!==me.id&&u.role!=='admin'&&(komu==='all'||u.role===komu));
+    if(!ciel.length){toast('Nie je komu poslať.',true);return;}
+    if(!confirm(`Poslať správu ${ciel.length} ľuďom?`))return;
+    ADM.busy=true;render();
+    let ok=0,chyba=null;
+    for(let i=0;i<ciel.length;i+=200){
+      const {error}=await sb.from('messages').insert(ciel.slice(i,i+200).map(u=>({sender_id:me.id,receiver_id:u.id,body:txt})));
+      if(error){chyba=error;break;}ok+=Math.min(200,ciel.length-i);
+    }
+    ADM.busy=false;
+    if(chyba){render();toast('Odoslané '+ok+' z '+ciel.length+': '+chyba.message,true);return;}
+    logA('hromadna',ok+' príjemcov',{komu,text:txt.slice(0,120)});
+    const t=document.getElementById('bc-text');if(t)t.value='';
+    await loadRealChat();render();toast('Odoslané '+ok+' ľuďom');
+  }
+});
+
+/* Ctrl/⌘ K otvorí hľadanie */
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'&&me&&me.role==='admin'){e.preventDefault();act.cmd();}
+});
+
+function oznamApp(){
+  const o=R.oznam;
+  if(!o||!o.on||!o.sk)return '';
+  if(o.do&&new Date(o.do+'T23:59:59')<new Date())return '';
+  return `<div class="panel oznam-app oz-${o.typ==='pozor'?'pozor':'info'}" role="status">${esc(o.sk)}</div>`;
+}
 /* ================= SHELL ================= */
+const KRATKE={users:'Ľudia',tools:'Nástroje'};
 const IKONY={
   overview:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.9-3.3 3.3-5 6.2-5s5.3 1.7 6.2 5"/><path d="M15.8 4.9a3.2 3.2 0 0 1 0 6.2M17.6 14.6c1.8.7 2.9 2.3 3.4 4.9"/></svg>',
   jobs:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.6"/><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7M3 12.6h18"/></svg>',
   apps:'<svg viewBox="0 0 24 24"><path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8z"/><path d="M14 3v5h5M9 14.4l2.1 2.1 4-4.1"/></svg>',
-  chat:'<svg viewBox="0 0 24 24"><path d="M20 11.6a7.9 7.9 0 0 1-11.5 7l-4.5 1.3 1.3-4.2A7.9 7.9 0 1 1 20 11.6z"/></svg>'
+  chat:'<svg viewBox="0 0 24 24"><path d="M20 11.6a7.9 7.9 0 0 1-11.5 7l-4.5 1.3 1.3-4.2A7.9 7.9 0 1 1 20 11.6z"/></svg>',
+  tools:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>'
 };
 const TABS={
   worker:[['overview','Prehľad'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy']],
   company:[['overview','Prehľad'],['jobs','Moje ponuky'],['chat','Správy']],
-  admin:[['overview','Prehľad'],['users','Používatelia'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy']]
+  admin:[['overview','Prehľad'],['users','Používatelia'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy'],['tools','Nástroje']]
 };
 function render(){
   const app=$('#app');
@@ -1851,7 +2382,7 @@ function render(){
   if(!me){app.innerHTML=viewAuth();obnov();return;}
   const tabs=TABS[me.role];
   const mc=msgCount();
-  const tabBtns=tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" ${tab===k?'aria-current="page"':''} onclick="act.tab('${k}')"><span class="ti" aria-hidden="true">${IKONY[k]||''}</span><span class="lb">${l}</span>${k==='chat'&&mc?`<span class="bdg">${mc}</span>`:''}</button>`).join('');
+  const tabBtns=tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" ${tab===k?'aria-current="page"':''} onclick="act.tab('${k}')"><span class="ti" aria-hidden="true">${IKONY[k]||''}</span><span class="lb">${l}</span><span class="lbs">${KRATKE[k]||l}</span>${k==='chat'&&mc?`<span class="bdg">${mc}</span>`:''}</button>`).join('');
   app.innerHTML=`
     ${me.real
   ?''
@@ -1859,6 +2390,7 @@ function render(){
     <div class="top">
       <a class="logo" href="index.html">jobsy<b>.</b>sk</a>
       <nav class="tabs" aria-label="Sekcie">${tabBtns}</nav>
+      ${me.role==='admin'&&me.real?`<button class="tgl srch-b" onclick="act.cmd()" aria-label="Hľadať (Ctrl K)" title="Hľadať všade (Ctrl K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>`:''}
       <button class="tgl" onclick="act.theme()" aria-label="Prepnúť svetlý a tmavý režim">
         <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
@@ -1870,7 +2402,7 @@ function render(){
       </div>
     </div>
     <div class="page">
-      ${me.role==='worker'?viewWorker():me.role==='company'?viewCompany():viewAdmin()}
+      ${me.role!=='admin'?oznamApp():''}${me.role==='worker'?viewWorker():me.role==='company'?viewCompany():viewAdmin()}
     </div>
     <nav class="bnav" style="--n:${tabs.length}" aria-label="Sekcie">${tabBtns}</nav>
     ${viewModal()}`;

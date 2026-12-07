@@ -529,6 +529,24 @@ img,svg,video,canvas{max-width:100%}
   border-radius:100px;padding:.62rem .9rem;font-size:.8rem;transition:color .25s,border-color .25s}
 .acc .out:hover{color:var(--ink);border-color:var(--ink)}
 @media (max-width:560px){.acc .out{padding:.55rem .7rem;font-size:.75rem}}
+
+/* ---------- oznam z administrácie ---------- */
+.oznam{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:110;
+  transform:translate(-50%,24px);opacity:0;transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1);
+  width:max-content;max-width:min(620px,calc(100vw - 24px));display:flex;align-items:center;gap:.8rem;
+  padding:.7rem .55rem .7rem 1.05rem;border-radius:16px;font-size:.9rem;line-height:1.45;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  backdrop-filter:blur(14px) saturate(1.3);border:1px solid color-mix(in srgb,var(--vio) 55%,var(--edge));
+  box-shadow:0 18px 50px -18px rgba(0,0,0,.6)}
+.oznam.on{opacity:1;transform:translate(-50%,0)}
+.oznam::before{content:'';flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--vio);box-shadow:0 0 12px var(--vio)}
+.oznam.oz-pozor{border-color:color-mix(in srgb,var(--sun) 60%,var(--edge))}
+.oznam.oz-pozor::before{background:var(--sun);box-shadow:0 0 12px var(--sun)}
+.oznam span{flex:1 1 auto}
+.oznam button{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--mute);
+  cursor:pointer;font-size:.85rem}
+.oznam button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#panel.on ~ .oznam{display:none}
 </style>
 </head>
 <body>
@@ -911,6 +929,39 @@ function klient(){
   window.__sb=supabase.createClient(window.SB_URL,window.SB_KEY);
   return window.__sb;
 }
+
+/* ---------- oznam z administrácie (site_settings → „oznam“) ---------- */
+setTimeout(function(){
+  var sbo=klient(); if(!sbo)return;
+  sbo.from('site_settings').select('value').eq('key','oznam').then(function(r){
+    var o=r&&!r.error&&r.data&&r.data[0]&&r.data[0].value;
+    if(!o||!o.on)return;
+    var en=String(document.documentElement.lang||'').slice(0,2)==='en';
+    var txt=String((en&&o.en)?o.en:(o.sk||'')).trim();
+    if(!txt)return;
+    if(o.do&&new Date(o.do+'T23:59:59')<new Date())return;
+    var key='jobsy_oznam_'+txt.length+'_'+txt.slice(0,32);
+    try{if(localStorage.getItem(key))return;}catch(e){}
+    function ukaz(){
+      var el=document.createElement('div');
+      el.className='oznam'+(o.typ==='pozor'?' oz-pozor':'');
+      el.setAttribute('role','status');
+      el.innerHTML='<span></span><button type="button" aria-label="'+(en?'Close':'Zavrieť')+'">✕</button>';
+      el.querySelector('span').textContent=txt;
+      el.querySelector('button').addEventListener('click',function(){
+        el.classList.remove('on');setTimeout(function(){el.remove();},400);
+        try{localStorage.setItem(key,'1');}catch(e){}
+      });
+      document.body.appendChild(el);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
+    }
+    var cc=document.getElementById('cc');
+    if(cc&&!cc.hidden){
+      var mo=new MutationObserver(function(){if(cc.hidden){mo.disconnect();setTimeout(ukaz,300);}});
+      mo.observe(cc,{attributes:true,attributeFilter:['hidden']});
+    }else setTimeout(ukaz,900);
+  },function(){});
+},0);
 (function(){
   var sbx=klient(); if(!sbx)return;
   var cta=document.querySelector('.nav .cta'); if(!cta)return;
