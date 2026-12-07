@@ -253,7 +253,36 @@ main{position:relative;z-index:2;padding:calc(140px + env(safe-area-inset-top,0p
 #panel .pfirm{color:var(--mute);font-size:.92rem}
 #panel .ppay{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,5vw,2.6rem);
   letter-spacing:-.04em;color:var(--sun);margin:1.4rem 0 .2rem;line-height:1}
+.jc .tags{flex-wrap:wrap}
+.jc .tags .tag{white-space:nowrap;flex:0 0 auto}
 #panel .ppay{overflow-wrap:anywhere}
+/* ---------- radenie, garancia odpovede, čistá mzda ---------- */
+.tag.fast{display:inline-flex;align-items:center;gap:.3rem;background:color-mix(in srgb,var(--ok,#63D7A6) 16%,transparent);color:var(--ok,#63D7A6)}
+.tag.fast svg{width:11px;height:11px;fill:currentColor}
+#panel .garant{display:flex;gap:.8rem;align-items:flex-start;margin-top:1.8rem;padding:1rem 1.1rem;
+  border:1px solid color-mix(in srgb,var(--ok,#63D7A6) 40%,var(--edge));border-radius:16px;
+  background:color-mix(in srgb,var(--ok,#63D7A6) 7%,transparent)}
+#panel .garant svg{width:22px;height:22px;flex:0 0 auto;stroke:var(--ok,#63D7A6);fill:none;stroke-width:1.8;stroke-linecap:round;margin-top:.1rem}
+#panel .garant b{display:block;font-family:var(--display);font-size:.98rem;letter-spacing:-.01em;margin-bottom:.25rem}
+#panel .garant p{color:var(--mute);font-size:.86rem;line-height:1.55;margin:0}
+#panel .garant p.gs{color:var(--ink);margin-top:.45rem;font-weight:500}
+#panel .netto{margin-top:1.1rem;padding:1rem 1.1rem 1.05rem;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
+#panel .nt-h{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.75rem}
+#panel .nt-h b{font-family:var(--display);font-size:.95rem;letter-spacing:-.01em}
+#panel .nt-h span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#panel .nt-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:100px;border:1px solid var(--edge)}
+#panel .nt-seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:.84rem;padding:.5rem .6rem;
+  border-radius:100px;cursor:pointer;transition:background .2s,color .2s}
+#panel .nt-seg button.on{background:var(--sun);color:var(--onSun,#15141F);font-weight:600}
+#panel .nt-n{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.75rem;font-size:.86rem;color:var(--mute)}
+#panel .nt-n input{width:92px;text-align:right;border:1px solid var(--edge);background:transparent;color:var(--ink);
+  border-radius:10px;padding:.45rem .6rem;font:inherit;font-size:16px}
+#panel .nt-out{margin-top:.85rem;line-height:1.35}
+#panel .nt-out b{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:-.03em;color:var(--sun);white-space:nowrap}
+#panel .nt-out span{color:var(--ink);font-size:.9rem}
+#panel .nt-out small{display:block;color:var(--mute);font-size:.8rem;margin-top:.15rem}
+#panel .nt-note{color:var(--mute);font-size:.76rem;line-height:1.55;margin:.7rem 0 0}
+
 #panel .pnote{font-size:.84rem;line-height:1.55;color:var(--mute);margin:.9rem 0 0;
   padding:.75rem .9rem;border:1px solid var(--edge);border-radius:12px}
 #panel .pnote b{color:var(--ink);font-weight:600}
@@ -385,6 +414,7 @@ img,svg,video,canvas{max-width:100%}
     <div class="row2">
       <div class="sel"><select id="fCity" aria-label="Mesto"></select></div>
       <div class="sel"><select id="fType" aria-label="Typ úväzku"></select></div>
+      <div class="sel"><select id="fSort" aria-label="Zoradiť"><option value="">Najnovšie</option><option value="mzda">Najvyššia mzda</option></select></div>
       <button class="clear" id="clear" type="button" hidden>Zrušiť filtre</button>
       <label class="srch">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -501,7 +531,45 @@ var MZDA=(function(){
     var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
     return t.length>30&&t!==kratko(t)?t:'';
   }
-  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,J:J};
+  /* hodinový ekvivalent — na radenie ponúk podľa mzdy (mesiac ≈ 173,3 h, deň = 8 h) */
+  function naHodinu(p){
+    var x=rozober(p);
+    if(!x||x.j==='jedn')return -1;
+    var v=x.do?(x.od+x.do)/2:x.od,j=x.j||(v<40?'h':v<300?'den':'mes');
+    return j==='h'?v:j==='den'?v/8:v/173.3;
+  }
+  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,naHodinu:naHodinu,J:J};
+})();
+
+/* ===== NETTO — orientačná čistá mzda (SR) =====
+   Zamestnanec: sociálne 9,4 % + zdravotné 5 %, daň 19/25/30/35 % po odpočítaní NČZD.
+   Študent na dohodu o brigádnickej práci: 7 % (starobné 4 + invalidné 3) zo sumy nad
+   odvodovú úľavu, zdravotné platí štát, daň po odpočítaní NČZD.
+   Zdroje: Finančná správa SR (NČZD 2026), zák. 461/2003, 580/2004, 595/2003, Sociálna poisťovňa. */
+var NETTO=(function(){
+  var P={
+    2026:{zm:284.13,nczd:497.23,hr:26083.13,k:14661.11,oop:200},
+    2027:{zm:295.22,nczd:516.64,hr:27101.20,k:15233.35,oop:300}
+  };
+  function rok(){var y=new Date().getFullYear();return P[y]?y:(y<2026?2026:2027);}
+  function r2(x){return Math.round(x*100)/100;}
+  function dan(zd,p){
+    var b1=154.8*p.zm/12,b2=212.4*p.zm/12,b3=264*p.zm/12,t=0.19*Math.min(zd,b1);
+    if(zd>b1)t+=0.25*(Math.min(zd,b2)-b1);
+    if(zd>b2)t+=0.30*(Math.min(zd,b3)-b2);
+    if(zd>b3)t+=0.35*(zd-b3);
+    return Math.floor(t*100)/100;
+  }
+  function nczd(zd,p){return zd*12<=p.hr?p.nczd:Math.max(0,(p.k-zd*12/3)/12);}
+  function zamestnanec(g){
+    var p=P[rok()],sp=r2(g*0.094),zp=r2(g*0.05),zd=g-sp-zp,t=dan(Math.max(0,zd-nczd(zd,p)),p);
+    return {cista:r2(g-sp-zp-t),odvody:r2(sp+zp),dan:t};
+  }
+  function student(g){
+    var p=P[rok()],sp=r2(Math.max(0,g-p.oop)*0.07),zd=g-sp,t=dan(Math.max(0,zd-nczd(zd,p)),p);
+    return {cista:r2(g-sp-t),odvody:sp,dan:t};
+  }
+  return {zamestnanec:zamestnanec,student:student,rok:rok,par:function(){return P[rok()];}};
 })();
 /* kategórie: oprava hodnôt, ktoré uložil automatický prekladač prehliadača */
 var KAT_OPRAVA={'Nəqliyyat və logistika':'Doprava a logistika'};
@@ -665,11 +733,11 @@ addEventListener('scroll',function(){hdr.classList.toggle('solid',scrollY>20);},
 })();
 
 /* ================= dáta ================= */
-var JOBS=[],F={cat:'',city:'',type:'',q:''};
+var JOBS=[],F={cat:'',city:'',type:'',q:''},PORADIE='',FIRMY={};
 var list=document.getElementById('list');
 
 function mapRow(r){
-  return {id:r.id,title:r.title,company:r.company_name||'—',cat:kat(r.cat),city:r.city||'',
+  return {id:r.id,companyId:r.company_id,title:r.title,company:r.company_name||'—',cat:kat(r.cat),city:r.city||'',
     type:r.type||'',pay:r.pay||'',when:r.when_txt||'',start:r.start_txt||'',
     spots:parseInt(r.spots,10)||0,created:r.created_at,descr:r.descr||'',
     tasks:L(r.tasks),req:L(r.req),perks:L(r.perks)};
@@ -734,7 +802,10 @@ function vyber(){
     if(F.type&&j.type!==F.type)return false;
     if(q&&(j.title+' '+j.company+' '+j.city+' '+j.cat+' '+j.descr).toLowerCase().indexOf(q)<0)return false;
     return true;
-  });
+  }).map(function(j,i){return {j:j,i:i};}).sort(function(a,b){
+    if(PORADIE!=='mzda')return a.i-b.i;
+    return (MZDA.naHodinu(b.j.pay)-MZDA.naHodinu(a.j.pay))||(a.i-b.i);
+  }).map(function(x){return x.j;});
 }
 
 function kresli(){
@@ -761,6 +832,7 @@ function kresli(){
         (dni(j.created)!==null&&dni(j.created)<=2?'<span class="tag new">nové</span>':'')+
         (j.cat?'<span class="tag acc">'+esc(j.cat)+'</span>':'')+
         (j.city?'<span class="tag">'+esc(j.city)+'</span>':'')+
+        (rychla(j)?'<span class="tag fast"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3 5 13.5h6L10 21l8-10.5h-6z\"/></svg>'+(rychla(j).h<=24?TX.fast1:TX.fast2)+'</span>':'')+
         '</div>'+
       '<div class="who"><div class="av">'+esc(inicialy(j.company))+'</div>'+
         '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+'</div></div></div>'+
@@ -777,6 +849,65 @@ function kresli(){
     if(REDUCED)el.classList.add('in');
     else setTimeout(function(){el.classList.add('in');},Math.min(i,10)*45);
   });
+}
+
+/* ================= garancia odpovede a čistá mzda ================= */
+var TX={najnovsie:'Najnovšie',najvyssia:'Najvyššia mzda',zoradit:'Zoradiť',fast1:'odpovedá do 1 dňa',fast2:'odpovedá do 2 dní',gTitle:'Odpoveď do 7 dní',gText:'Firma má na odpoveď 7 dní. Ak sa neozve, prihlášku uzavrieme — v prehľade prihlášok hneď uvidíš, ako to dopadlo.',gStat:'Táto firma zvyčajne odpovedá do {t} · {p}',gDen:'1 dňa',gDni:'{n} dní',gVsetky:'na všetky prihlášky',gZ:'na {y} z 10 prihlášok',ntTitle:'Koľko dostaneš na ruku',ntSub:'orientačne · rok {r}',tpp:'Zamestnanec',stu:'Študent na dohodu',hodin:'Hodín za mesiac',dni:'Dní za mesiac',mes:'v čistom za mesiac',jedn:'v čistom',zHrubej:'z {g} v hrubom',noteTpp:'Odvody 14,4 % (sociálne 9,4 % a zdravotné 5 %) a daň 19 % (pri vyšších príjmoch viac) po odpočítaní nezdaniteľnej časti {nczd} € mesačne. Bez daňového bonusu na deti a iných úľav — presnú sumu ti povie zamestnávateľ.',noteStu:'Pri dohode o brigádnickej práci študentov platíš 7 % len zo sumy nad {oop} € mesačne (odvodová úľava, uplatníš ju u jedného zamestnávateľa) a zdravotné poistenie za teba platí štát. Daň 19 % po odpočítaní nezdaniteľnej časti {nczd} € mesačne, ak si ju u zamestnávateľa uplatníš.',limit:'Na študentskú dohodu môžeš pracovať priemerne najviac 20 hodín týždenne.',zivnost:'Pri spolupráci na živnosť si dane a odvody platíš sám — suma je pred zdanením.',segAria:'Spôsob zamestnania'};
+function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
+function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
+function odpovedTxt(s){
+  var t=s.h==null?'':(s.h<=24?TX.gDen:TX.gDni.replace('{n}',Math.ceil(s.h/24)));
+  var y=Math.round(s.p*10),pp=y>=10?TX.gVsetky:TX.gZ.replace('{y}',y);
+  return t?TX.gStat.replace('{t}',t).replace('{p}',pp):pp.charAt(0).toUpperCase()+pp.slice(1);
+}
+function garantHtml(j){
+  var s=firma(j);
+  return '<div class="garant"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg><div><b>'+TX.gTitle+'</b><p>'+TX.gText+'</p>'+
+    (s?'<p class="gs">'+esc(odpovedTxt(s))+'</p>':'')+'</div></div>';
+}
+function nettoHtml(j){
+  if(/živnos|contractor/i.test(j.type||''))return '<p class="pnote">'+TX.zivnost+'</p>';
+  var x=MZDA.rozober(j.pay);
+  if(!x)return '';
+  var jed=x.j||(x.od>=300?'mes':'');
+  if(!jed)return '';
+  var typ=String(j.type||''),stu=/brig/i.test(typ);
+  var n=jed==='h'?(/plný/i.test(typ)?168:/skrát/i.test(typ)?100:80):(/plný/i.test(typ)?21:8);
+  return '<div class="netto" data-od="'+x.od+'" data-do="'+(x.do||'')+'" data-j="'+jed+'">'+
+    '<div class="nt-h"><b>'+TX.ntTitle+'</b><span>'+TX.ntSub.replace('{r}',NETTO.rok())+'</span></div>'+
+    '<div class="nt-seg" role="group" aria-label="'+TX.segAria+'">'+
+      '<button type="button" data-m="tpp"'+(stu?'':' class="on" aria-pressed="true"')+'>'+TX.tpp+'</button>'+
+      '<button type="button" data-m="stu"'+(stu?' class="on" aria-pressed="true"':'')+'>'+TX.stu+'</button></div>'+
+    (jed==='h'||jed==='den'?'<label class="nt-n">'+(jed==='h'?TX.hodin:TX.dni)+
+      '<input type="number" inputmode="numeric" min="1" max="'+(jed==='h'?250:31)+'" value="'+n+'"></label>':'')+
+    '<div class="nt-out" aria-live="polite"></div><p class="nt-note"></p></div>';
+}
+function nettoPrepocet(box){
+  if(!box)return;
+  var od=+box.dataset.od,dd=box.dataset.do?+box.dataset.do:null,jed=box.dataset.j;
+  var m=box.querySelector('.nt-seg .on').dataset.m;
+  var inp=box.querySelector('.nt-n input');
+  var n=inp?Math.max(1,Math.min(+inp.max,parseFloat(String(inp.value).replace(',','.'))||1)):1;
+  var f=m==='stu'?NETTO.student:NETTO.zamestnanec;
+  var a=f(od*n),b=dd?f(dd*n):null;
+  var e=function(v){return MZDA.pekne(Math.round(v))+'\u00a0€';};
+  box.querySelector('.nt-out').innerHTML='<b>≈ '+e(a.cista)+(b?' – '+e(b.cista):'')+'</b> <span>'+
+    (jed==='jedn'?TX.jedn:TX.mes)+'</span><small>'+TX.zHrubej.replace('{g}',e(od*n)+(dd?' – '+e(dd*n):''))+'</small>';
+  var p=NETTO.par();
+  var note=(m==='stu'?TX.noteStu.replace('{oop}',p.oop):TX.noteTpp).replace('{nczd}',MZDA.pekne(p.nczd));
+  if(m==='stu'&&jed==='h'&&n>87)note=TX.limit+' '+note;
+  box.querySelector('.nt-note').textContent=note;
+}
+function nettoNapoj(){
+  var box=panel.querySelector('.netto');if(!box)return;
+  [].forEach.call(box.querySelectorAll('.nt-seg button'),function(b){
+    b.addEventListener('click',function(){
+      [].forEach.call(box.querySelectorAll('.nt-seg button'),function(x){x.classList.remove('on');x.removeAttribute('aria-pressed');});
+      b.classList.add('on');b.setAttribute('aria-pressed','true');nettoPrepocet(box);});
+  });
+  var inp=box.querySelector('.nt-n input');
+  if(inp)inp.addEventListener('input',function(){nettoPrepocet(box);});
+  nettoPrepocet(box);
 }
 
 /* ================= detail ================= */
@@ -842,7 +973,8 @@ function otvor(id,push){
     '<div class="ptags">'+(j.cat?'<span class="tag acc" style="font-size:.73rem;border-radius:100px;padding:.26rem .66rem;background:color-mix(in srgb,'+acc+' 16%,transparent);color:'+acc+';font-weight:600">'+esc(j.cat)+'</span>':'')+'</div>'+
     '<h2>'+esc(j.title)+'</h2>'+
     '<div class="pfirm">'+esc(j.company)+(j.city?' · '+esc(j.city):'')+'</div>'+
-    (j.pay?'<div class="ppay">'+esc(MZDA.kratko(j.pay))+'<em>toľko dostaneš</em></div>'+(MZDA.plne(j.pay)?'<p class="pnote"><b>Mzda podľa firmy:</b> '+esc(MZDA.plne(j.pay))+'</p>':''):'')+
+    (j.pay?'<div class="ppay">'+esc(MZDA.kratko(j.pay))+'<em>v hrubom</em></div>'+(MZDA.plne(j.pay)?'<p class="pnote"><b>Mzda podľa firmy:</b> '+esc(MZDA.plne(j.pay))+'</p>':''):'')+
+    (j.pay?nettoHtml(j):'')+
     '<div class="facts">'+
       '<div><div class="k">Typ</div><div class="v">'+esc(j.type||'—')+'</div></div>'+
       '<div><div class="k">Kedy</div><div class="v">'+esc(j.when||'—')+'</div></div>'+
@@ -854,8 +986,10 @@ function otvor(id,push){
     zoznam('Čo budeš robiť',j.tasks)+
     zoznam('Čo potrebuješ',j.req)+
     zoznam('Čo z toho máš',j.perks)+
+    garantHtml(j)+
     '<div class="apply"><a href="app.html">Mám záujem '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
+  nettoNapoj();
   ldZapis(j);
   ov.classList.add('on');panel.classList.add('on');
   document.body.style.overflow='hidden';
@@ -879,6 +1013,7 @@ addEventListener('popstate',function(){
 /* ================= filtre — ovládanie ================= */
 document.getElementById('fCity').addEventListener('change',function(){F.city=this.value;kresli();});
 document.getElementById('fType').addEventListener('change',function(){F.type=this.value;kresli();});
+document.getElementById('fSort').addEventListener('change',function(){PORADIE=this.value;kresli();});
 document.getElementById('clear').addEventListener('click',function(){
   F={cat:'',city:'',type:'',q:''};document.getElementById('q').value='';filtre();kresli();});
 var qt;
@@ -902,6 +1037,11 @@ kostra(6);
   try{
     if(typeof supabase==='undefined'||!window.SB_URL){done=true;hotovo(null);return;}
     var sb=klient(); if(!sb){done=true;hotovo(null);return;}
+    sb.rpc('jobsy_firm_stats').then(function(r){
+      if(!r||r.error||!Array.isArray(r.data))return;
+      r.data.forEach(function(x){if(x&&x.c)FIRMY[x.c]=x;});
+      if(JOBS.length)kresli();
+    },function(){});
     sb.from('jobs').select('*').eq('active',true).order('created_at',{ascending:false})
       .then(function(res){if(done)return;done=true;hotovo(res&&!res.error?res.data:null);},
             function(){if(done)return;done=true;hotovo(null);});

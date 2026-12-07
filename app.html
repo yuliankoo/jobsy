@@ -117,6 +117,16 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .tag.wait{background:rgba(238,240,255,.08);color:var(--mute)}
 .tag.ok{background:rgba(74,222,128,.14);color:var(--ok)}
 .tag.no{background:rgba(255,107,107,.12);color:var(--bad)}
+.tag.exp{background:rgba(238,240,255,.06);color:var(--mute);border:1px dashed var(--rule)}
+.tag.wait.urg{background:rgba(255,122,133,.14);color:var(--bad)}
+.grid.st2{}
+@media(max-width:760px){.grid.g3.st2{grid-template-columns:1fr 1fr}.grid.st2 .stat .v{font-size:1.45rem}}
+.panel.lehota{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-bottom:1.4rem;
+  border-color:rgba(255,210,74,.35);background:linear-gradient(90deg,rgba(255,210,74,.08),transparent)}
+.panel.lehota.urg{border-color:rgba(255,122,133,.4);background:linear-gradient(90deg,rgba(255,122,133,.1),transparent)}
+.panel.lehota b{font-family:var(--display);font-weight:600;font-size:1rem;flex:1 1 100%}
+.panel.lehota span{color:var(--mute);font-size:.88rem;line-height:1.5;flex:1 1 320px}
+
 .tag.off{background:rgba(255,107,107,.12);color:var(--bad)}
 .tag.act{background:rgba(74,222,128,.14);color:var(--ok)}
 
@@ -306,9 +316,9 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
   .bars{height:120px;gap:4px}
   .bar small{font-size:8px}
   .adm-search{max-width:none;flex-basis:100%}
-  .adm-chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;width:100%}
+  .adm-chips{overflow:visible;flex-wrap:wrap;width:100%}
   .adm-chips::-webkit-scrollbar{display:none}
-  .adm-chip{white-space:nowrap}
+  .adm-chip{white-space:nowrap;flex:0 0 auto}
   /* tabuľky sa na mobile menia na karty */
   .rt{padding:0;background:none;border:0;overflow:visible}
   .rt .tbl{min-width:0;font-size:.9rem}
@@ -623,7 +633,45 @@ var MZDA=(function(){
     var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
     return t.length>30&&t!==kratko(t)?t:'';
   }
-  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,J:J};
+  /* hodinový ekvivalent — na radenie ponúk podľa mzdy (mesiac ≈ 173,3 h, deň = 8 h) */
+  function naHodinu(p){
+    var x=rozober(p);
+    if(!x||x.j==='jedn')return -1;
+    var v=x.do?(x.od+x.do)/2:x.od,j=x.j||(v<40?'h':v<300?'den':'mes');
+    return j==='h'?v:j==='den'?v/8:v/173.3;
+  }
+  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,naHodinu:naHodinu,J:J};
+})();
+
+/* ===== NETTO — orientačná čistá mzda (SR) =====
+   Zamestnanec: sociálne 9,4 % + zdravotné 5 %, daň 19/25/30/35 % po odpočítaní NČZD.
+   Študent na dohodu o brigádnickej práci: 7 % (starobné 4 + invalidné 3) zo sumy nad
+   odvodovú úľavu, zdravotné platí štát, daň po odpočítaní NČZD.
+   Zdroje: Finančná správa SR (NČZD 2026), zák. 461/2003, 580/2004, 595/2003, Sociálna poisťovňa. */
+var NETTO=(function(){
+  var P={
+    2026:{zm:284.13,nczd:497.23,hr:26083.13,k:14661.11,oop:200},
+    2027:{zm:295.22,nczd:516.64,hr:27101.20,k:15233.35,oop:300}
+  };
+  function rok(){var y=new Date().getFullYear();return P[y]?y:(y<2026?2026:2027);}
+  function r2(x){return Math.round(x*100)/100;}
+  function dan(zd,p){
+    var b1=154.8*p.zm/12,b2=212.4*p.zm/12,b3=264*p.zm/12,t=0.19*Math.min(zd,b1);
+    if(zd>b1)t+=0.25*(Math.min(zd,b2)-b1);
+    if(zd>b2)t+=0.30*(Math.min(zd,b3)-b2);
+    if(zd>b3)t+=0.35*(zd-b3);
+    return Math.floor(t*100)/100;
+  }
+  function nczd(zd,p){return zd*12<=p.hr?p.nczd:Math.max(0,(p.k-zd*12/3)/12);}
+  function zamestnanec(g){
+    var p=P[rok()],sp=r2(g*0.094),zp=r2(g*0.05),zd=g-sp-zp,t=dan(Math.max(0,zd-nczd(zd,p)),p);
+    return {cista:r2(g-sp-zp-t),odvody:r2(sp+zp),dan:t};
+  }
+  function student(g){
+    var p=P[rok()],sp=r2(Math.max(0,g-p.oop)*0.07),zd=g-sp,t=dan(Math.max(0,zd-nczd(zd,p)),p);
+    return {cista:r2(g-sp-t),odvody:sp,dan:t};
+  }
+  return {zamestnanec:zamestnanec,student:student,rok:rok,par:function(){return P[rok()];}};
 })();
 /* kategórie: oprava hodnôt, ktoré uložil automatický prekladač prehliadača */
 var KAT_OPRAVA={'Nəqliyyat və logistika':'Doprava a logistika'};
@@ -641,6 +689,10 @@ function njob(r){return{id:r.id,companyId:r.company_id,title:r.title,cat:kat(r.c
   tasks:r.tasks||'',reqs:r.req||'',perks:r.perks||''}}
 async function loadRealData(){
   if(!me||!me.real||!sb)return;
+  if(!R.zavreteAt||Date.now()-R.zavreteAt>3e5){
+    R.zavreteAt=Date.now();
+    try{await sb.rpc('jobsy_auto_close');}catch(e){}
+  }
   try{
     const {data:jobs}=await sb.from('jobs')
       .select('*, company:profiles!jobs_company_id_fkey(name)')
@@ -651,7 +703,8 @@ async function loadRealData(){
         .select('*, job:jobs(id,title,company_id,company_name)')
         .eq('worker_id',me.id).order('created_at',{ascending:false});
       R.apps=(apps||[]).map(a=>({id:a.id,jobId:a.job_id,workerId:a.worker_id,status:a.status,
-        ts:new Date(a.created_at).getTime(),
+        ts:new Date(a.created_at).getTime(),autoClosed:!!a.auto_closed,
+        decidedAt:a.decided_at?new Date(a.decided_at).getTime():null,
         jobTitle:a.job?a.job.title:'—',
         companyId:a.job?a.job.company_id:null,
         companyName:a.job?(a.job.company_name||'—'):'—'}));
@@ -662,6 +715,7 @@ async function loadRealData(){
       R.apps=(apps||[]).filter(a=>a.job&&a.job.company_id===me.id)
         .map(a=>({id:a.id,jobId:a.job_id,workerId:a.worker_id,status:a.status,
           ts:new Date(a.created_at).getTime(),jobTitle:a.job?a.job.title:'—',
+          autoClosed:!!a.auto_closed,decidedAt:a.decided_at?new Date(a.decided_at).getTime():null,
           workerName:a.worker?a.worker.name:'—',workerCity:a.worker?(a.worker.city||'—'):'—'}));
     }
   }catch(e){console.error('loadRealData',e);}
@@ -695,14 +749,14 @@ async function loadAdminData(){
       sb.from('applications').select('*',{count:'exact',head:true}),
       sb.from('messages').select('*',{count:'exact',head:true}),
       sb.from('applications')
-        .select('id,status,created_at,job_id,worker_id, worker:profiles!applications_worker_id_fkey(name,city), job:jobs(id,title,company_name)')
+        .select('*, worker:profiles!applications_worker_id_fkey(name,city), job:jobs(id,title,company_name)')
         .order('created_at',{ascending:false}).limit(500)
     ]);
     R.users=users||[];
     R.alljobs=(jobs||[]).map(j=>({id:j.id,companyId:j.company_id,companyName:j.company_name||'—',
       title:j.title,cat:kat(j.cat),city:j.city,active:j.active,pay:j.pay||'',
       ts:j.created_at?new Date(j.created_at).getTime():0}));
-    R.appsAll=(appl||[]).map(a=>({id:a.id,status:a.status||'wait',jobId:a.job_id,workerId:a.worker_id,
+    R.appsAll=(appl||[]).map(a=>({id:a.id,status:a.status||'wait',jobId:a.job_id,workerId:a.worker_id,autoClosed:!!a.auto_closed,
       ts:a.created_at?new Date(a.created_at).getTime():0,
       workerName:a.worker?a.worker.name:'—',workerCity:a.worker?(a.worker.city||'—'):'—',
       jobTitle:a.job?a.job.title:'—',companyName:a.job?(a.job.company_name||'—'):'—'}));
@@ -931,7 +985,9 @@ window.act={
   async decide(appId,st){
     if(me.real){
       const a=R.apps.find(a=>a.id===appId);
-      const {error}=await sb.from('applications').update({status:st}).eq('id',appId);
+      const zmena={status:st};
+      if(a&&a.autoClosed)zmena.auto_closed=false;   /* firma sa ozvala aj po lehote */
+      const {error}=await sb.from('applications').update(zmena).eq('id',appId);
       if(error){alert('Nepodarilo sa uložiť: '+error.message);return;}
       if(a){
         const txt=st==='ok'
@@ -1066,7 +1122,7 @@ window.act={
       admJobs().forEach(j=>rows.push([j.title,j.companyName,j.cat,j.city,j.pay,appsFor(j.id),j.active?'aktívna':'pozastavená',dt(j.ts)]));
     }else{
       rows.push(['Uchádzač','Mesto','Ponuka','Firma','Stav','Dátum']);
-      admApps().forEach(a=>rows.push([a.workerName,a.workerCity,a.jobTitle,a.companyName,stName(a.status),dt(a.ts)]));
+      admApps().forEach(a=>rows.push([a.workerName,a.workerCity,a.jobTitle,a.companyName,stName(stavP(a)),dt(a.ts)]));
     }
     const csv='\ufeff'+rows.map(r=>r.map(d).join(';')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -1314,20 +1370,22 @@ function viewWorker(){
   if(tab==='apps'){
     return `
     <h1 class="h-page">Moje prihlášky</h1>
-    <div class="sub">Stav uvidíš hneď, ako firma rozhodne.</div>
-    <div class="panel" style="padding:.4rem 0;overflow-x:auto">
-      <table class="tbl"><tr><th>Ponuka</th><th>Firma</th><th>Podaná</th><th>Stav</th><th></th></tr>
+    <div class="sub">Každá firma ti odpovie do 7 dní. Ak sa neozve, prihlášku uzavrieme ako „bez odpovede“.</div>
+    <div class="panel rt" style="padding:.4rem 0">
+      <table class="tbl"><thead><tr><th>Ponuka</th><th>Firma</th><th>Podaná</th><th>Stav</th><th></th></tr></thead><tbody>
       ${myApps.map(a=>{
         let title,coName,coId=null;
         if(real){title=a.jobTitle;coName=a.companyName;coId=a.companyId;}
         else{const j=DB.jobs.find(j=>j.id===a.jobId);if(!j)return'';
           title=j.title;const c=U(j.companyId);coName=c?c.name:'—';coId=j.companyId;}
+        const nahl='mailto:info@jobsy.sk?subject='+encodeURIComponent('Nahlásenie firmy: '+coName)+
+          '&body='+encodeURIComponent('Ponuka: '+title+'\nFirma: '+coName+'\n\nČo sa stalo:\n');
         return `<tr>
-          <td>${esc(title)}</td><td>${esc(coName)}</td><td>${fmtT(a.ts)}</td>
-          <td><span class="tag ${a.status}">${a.status==='wait'?'čaká sa':a.status==='ok'?'prijatá':'zamietnutá'}</span></td>
-          <td>${coId?`<button class="btn g s" onclick="act.chat('${coId}')">Chat</button>`:''}</td>
-        </tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--mute)">Zatiaľ žiadne prihlášky.</td></tr>'}
-      </table>
+          <td><b>${esc(title)}</b></td><td data-l="Firma">${esc(coName)}</td><td data-l="Podaná">${fmtT(a.ts)}</td>
+          <td data-l="Stav">${tagP(a,'w')}</td>
+          <td class="acts">${coId?`<button class="btn g s" onclick="act.chat('${coId}')">Chat</button>`:''}<a class="btn g s" href="${nahl}" title="Nahlásiť problém s firmou na info@jobsy.sk">Nahlásiť</a></td>
+        </tr>`;}).join('')||'<tr><td colspan="5" class="adm-empty">Zatiaľ žiadne prihlášky.</td></tr>'}
+      </tbody></table>
     </div>`;
   }
   return viewChat();
@@ -1337,21 +1395,31 @@ function viewCompany(){
   const real=!!me.real;
   const myJobs=real?R.jobs.filter(j=>j.companyId===me.id):DB.jobs.filter(j=>j.companyId===me.id);
   const myApps=real?R.apps:DB.apps.filter(a=>myJobs.some(j=>j.id===a.jobId));
+  const cakaju=myApps.filter(a=>stavP(a)==='wait').sort((x,y)=>x.ts-y.ts);
+  const najblizsia=cakaju.length?lehota(cakaju[0])-Date.now():Infinity;
+  const mo=mojaOdpoved(myApps);
   if(tab==='overview'){
     return `
     <h1 class="h-page">${esc(me.name)}</h1>
     <div class="sub">Prehľad náboru.</div>
-    <div class="grid g3" style="margin-bottom:1.6rem">
+    <div class="grid g3 st2" style="margin-bottom:1.6rem">
       ${statCard('Aktívne ponuky',myJobs.filter(j=>j.active).length,'z '+myJobs.length)}
       ${statCard('Uchádzači',myApps.length)}
-      ${statCard('Čakajú na rozhodnutie',myApps.filter(a=>a.status==='wait').length)}
+      ${statCard('Čakajú na rozhodnutie',cakaju.length)}
+      ${statCard('Odpovedáš na',mo.pct==null?'—':mo.pct+' %',mo.n?'z '+mo.n+(mo.n===1?' uzavretej':' uzavretých'):'')}
+      ${statCard('Zvyčajná odpoveď',dobaTxt(mo.hod))}
     </div>
+    ${cakaju.length?`<div class="panel lehota${najblizsia<=2*DEN?' urg':''}">
+      <b>${cakaju.length===1?'1 prihláška čaká':cakaju.length<5?cakaju.length+' prihlášky čakajú':cakaju.length+' prihlášok čaká'} na tvoju odpoveď</b>
+      <span>Uchádzačom garantujeme odpoveď do 7 dní. Najbližšia lehota: ${zostavaTxt(cakaju[0])}. Po nej sa prihláška uzavrie ako „bez odpovede“ a ráta sa do tvojej štatistiky, ktorú vidia uchádzači.</span>
+      <button class="btn p s" onclick="act.tab('jobs')">Odpovedať</button>
+    </div>`:''}
     <button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button>`;
   }
   if(tab==='jobs'){
     return `
     <h1 class="h-page">Moje ponuky</h1>
-    <div class="sub">Uchádzačov schvaľuješ priamo tu.</div>
+    <div class="sub">Uchádzačov schvaľuješ priamo tu. Na každú prihlášku odpovedz do 7 dní.</div>
     <div style="margin-bottom:1.2rem"><button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button></div>
     <div class="grid" style="gap:1.2rem">
     ${myJobs.map(j=>{
@@ -1376,10 +1444,11 @@ function viewCompany(){
           const wCity=real?a.workerCity:(U(a.workerId)?U(a.workerId).city:'—');
           return `<tr>
             <td><b>${esc(wName)}</b></td><td data-l="Mesto">${esc(wCity||'—')}</td><td data-l="Podaná">${fmtT(a.ts)}</td>
-            <td data-l="Stav"><span class="tag ${a.status}">${a.status==='wait'?'čaká':a.status==='ok'?'prijatý':'zamietnutý'}</span></td>
+            <td data-l="Stav">${tagP(a,'c')}</td>
             <td class="acts" style="white-space:nowrap">
               ${a.status==='wait'?`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať</button>
-              <button class="btn no s" onclick="act.decide(${a.id},'no')">Zamietnuť</button>`:''}
+              <button class="btn no s" onclick="act.decide(${a.id},'no')">Zamietnuť</button>`
+              :a.autoClosed?`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať aj tak</button>`:''}
               <button class="btn g s" onclick="act.chat('${a.workerId}')">Chat</button>
             </td></tr>`;}).join('')}
         </tbody></table></div>`:'<div class="sub" style="margin:1rem 0 0">Zatiaľ žiadni uchádzači.</div>'}
@@ -1391,6 +1460,40 @@ function viewCompany(){
 
 /* ================= ADMIN — pomocníci ================= */
 const DEN=864e5;
+
+/* ================= GARANCIA ODPOVEDE (7 dní) ================= */
+const LEHOTA=7;
+const lehota=a=>a.ts+LEHOTA*DEN;
+/* 'wait' | 'ok' | 'no' | 'exp' — prihláška po lehote sa ukáže ako uzavretá aj vtedy,
+   keď ju databáza ešte nestihla uzavrieť */
+function stavP(a){
+  if(a.autoClosed)return 'exp';
+  if(a.status==='wait'&&Date.now()>lehota(a))return 'exp';
+  return a.status||'wait';
+}
+const datumKr=ts=>{const d=new Date(ts);return d.getDate()+'. '+(d.getMonth()+1)+'.';};
+function zostavaTxt(a){
+  const z=Math.ceil((lehota(a)-Date.now())/DEN);
+  return z<=1?'posledný deň':z<=4?`zostávajú ${z} dni`:`zostáva ${z} dní`;
+}
+function tagP(a,kto){
+  const s=stavP(a);
+  if(s==='ok')return `<span class="tag ok">${kto==='w'?'prijatá':'prijatý'}</span>`;
+  if(s==='no')return `<span class="tag no">${kto==='w'?'zamietnutá':'zamietnutý'}</span>`;
+  if(s==='exp')return `<span class="tag exp">${kto==='w'?'bez odpovede':'neodpovedali ste'}</span>`;
+  if(kto==='w')return `<span class="tag wait">odpoveď do ${datumKr(lehota(a))}</span>`;
+  const z=Math.ceil((lehota(a)-Date.now())/DEN);
+  return `<span class="tag wait${z<=2?' urg':''}">čaká · ${zostavaTxt(a)}</span>`;
+}
+/* štatistika odpovedí firmy z jej vlastných prihlášok */
+function mojaOdpoved(apps){
+  const fin=apps.filter(a=>stavP(a)!=='wait');
+  const odp=fin.filter(a=>stavP(a)==='ok'||stavP(a)==='no');
+  const h=odp.filter(a=>a.decidedAt).map(a=>(a.decidedAt-a.ts)/36e5).sort((x,y)=>x-y);
+  const med=h.length?(h.length%2?h[(h.length-1)/2]:(h[h.length/2-1]+h[h.length/2])/2):null;
+  return {n:fin.length,pct:fin.length?Math.round(odp.length/fin.length*100):null,hod:med};
+}
+const dobaTxt=h=>h==null?'—':h<1?'do 1 h':h<24?`do ${Math.ceil(h)} h`:h<=48?'do 2 dní':`do ${Math.ceil(h/24)} dní`;
 function kedy(t){
   if(!t)return '—';
   const d=Date.now()-t;
@@ -1402,8 +1505,8 @@ function kedy(t){
   const x=new Date(t);return x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear();
 }
 const roleName=r=>r==='worker'?'uchádzač':r==='company'?'firma':'admin';
-const stName=s=>s==='ok'?'prijatý':s==='no'?'zamietnutý':'čaká';
-const stCls=s=>s==='ok'?'act':s==='no'?'off':'wait';
+const stName=s=>s==='ok'?'prijatý':s==='no'?'zamietnutý':s==='exp'?'bez odpovede':'čaká';
+const stCls=s=>s==='ok'?'act':s==='no'?'off':s==='exp'?'exp':'wait';
 const uTs=u=>u&&u.created_at?new Date(u.created_at).getTime():0;
 const appsFor=id=>(R.appsAll||[]).filter(a=>a.jobId===id).length;
 const zlaMzda=j=>!!(j&&j.pay)&&(String(j.pay).length>40||!MZDA.rozober(j.pay));
@@ -1423,7 +1526,7 @@ function admJobs(){
 }
 function admApps(){
   return (R.appsAll||[]).filter(a=>
-    hlada(a.workerName+' '+a.jobTitle+' '+a.companyName,pq.q)&&(!pq.st||a.status===pq.st));
+    hlada(a.workerName+' '+a.jobTitle+' '+a.companyName,pq.q)&&(!pq.st||stavP(a)===pq.st));
 }
 function toolbar(kind,q,chips,exp){
   return `<div class="adm-bar">
@@ -1477,7 +1580,8 @@ function feed(){
   </div>`;
 }
 function pozornost(){
-  const stare=(R.appsAll||[]).filter(a=>a.status==='wait'&&Date.now()-a.ts>3*DEN);
+  const stare=(R.appsAll||[]).filter(a=>stavP(a)==='wait'&&Date.now()-a.ts>3*DEN);
+  const bezOdp=(R.appsAll||[]).filter(a=>stavP(a)==='exp'&&Date.now()-a.ts<37*DEN);
   const bez=(R.alljobs||[]).filter(j=>j.active&&!appsFor(j.id));
   const blok=(R.users||[]).filter(u=>u.blocked);
   const poz=(R.alljobs||[]).filter(j=>!j.active);
@@ -1487,6 +1591,7 @@ function pozornost(){
     <div class="adm-h"><b>Treba riešiť</b><span>na čo sa pozrieť</span></div>
     <ul class="attn">
       ${riadok(stare.length,'prihlášok čaká na odpoveď firmy viac ako 3 dni',"act.af('p','st','wait');act.tab('apps')")}
+      ${riadok(bezOdp.length,'prihlášok za posledný mesiac ostalo bez odpovede firmy (uzavreté po 7 dňoch)',"act.af('p','st','exp');act.tab('apps')")}
       ${riadok(bez.length,'aktívnych ponúk zatiaľ bez jedinej prihlášky',"act.af('j','st','active');act.tab('jobs')")}
       ${riadok(mz.length,'aktívnych ponúk má mzdu bez jasnej sumy alebo príliš dlhú',"act.af('j','st','pay');act.tab('jobs')")}
       ${riadok(poz.length,'pozastavených ponúk',"act.af('j','st','paused');act.tab('jobs')")}
@@ -1586,7 +1691,7 @@ function viewAdmin(){
     if(tab==='apps'){
       const zoz=admApps();
       return `${hlavickaAdmin('Prihlášky',zoz.length+' z '+A_.length+' · kto sa kam hlási a ako firmy odpovedajú')}
-      ${toolbar('p',pq,chip('p','st','',pq.st,'Všetky')+chip('p','st','wait',pq.st,'Čakajú')+chip('p','st','ok',pq.st,'Prijaté')+chip('p','st','no',pq.st,'Zamietnuté'),'apps')}
+      ${toolbar('p',pq,chip('p','st','',pq.st,'Všetky')+chip('p','st','wait',pq.st,'Čakajú')+chip('p','st','ok',pq.st,'Prijaté')+chip('p','st','no',pq.st,'Zamietnuté')+chip('p','st','exp',pq.st,'Bez odpovede'),'apps')}
       <div class="panel rt">
         <table class="tbl"><thead><tr><th>Uchádzač</th><th>Ponuka</th><th>Firma</th><th>Kedy</th><th>Stav</th><th></th></tr></thead><tbody>
         ${zoz.map(a=>`<tr>
@@ -1594,7 +1699,7 @@ function viewAdmin(){
           <td data-l="Ponuka">${esc(a.jobTitle)}</td>
           <td data-l="Firma">${esc(a.companyName)}</td>
           <td data-l="Kedy">${kedy(a.ts)}${a.status==='wait'&&Date.now()-a.ts>3*DEN?' <span class="tag off">dlho</span>':''}</td>
-          <td data-l="Stav"><span class="tag ${stCls(a.status)}">${stName(a.status)}</span></td>
+          <td data-l="Stav"><span class="tag ${stCls(stavP(a))}">${stName(stavP(a))}</span></td>
           <td class="acts"><button class="btn g s" onclick="act.chat('${a.workerId}')">Chat s uchádzačom</button></td>
         </tr>`).join('')||'<tr><td colspan="6" class="adm-empty">Žiadne prihlášky.</td></tr>'}
         </tbody></table>
