@@ -296,6 +296,8 @@ main,header,footer{position:relative;z-index:2}
   font-family:var(--display);font-weight:700;font-size:.88rem;color:var(--onSun);background:var(--acc,var(--vio))}
 .jc h3{font-size:clamp(1.3rem,2.4vw,1.95rem)}
 .jc .firm{font-size:.86rem;color:var(--mute)}
+.vb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--ok,#63D7A6);color:#08150f;margin-left:.35rem;vertical-align:-2px}
+.vb svg{width:9px;height:9px;stroke:currentColor;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .jc p{color:var(--mute);font-size:.93rem;line-height:1.6}
 .jc .pay{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:1.02;
   font-size:clamp(1.8rem,3.8vw,2.7rem);overflow-wrap:anywhere;max-width:100%}
@@ -1229,6 +1231,7 @@ function miesta(j){
 }
 function karta(j,i){
   var el=document.createElement('article');el.className='jc';
+  if(j.company_id)el.dataset.c=j.company_id;
   el.style.setProperty('--acc',FARBY[i%FARBY.length]);
   var f=cerstvost(j),m=miesta(j),fakty='';
   if(j.city)fakty+='<span>Where<b>'+esc(j.city)+'</b></span>';
@@ -1491,13 +1494,22 @@ function statistiky(sb,pocetPonuk){
   }
 }
 
+/* ---------- overené firmy: odznak pri názve firmy ---------- */
+var OVERENE={};
+function oznacOverene(){
+  [].forEach.call(document.querySelectorAll('.jc[data-c]'),function(el){
+    if(!OVERENE[el.dataset.c]||el.querySelector('.vb'))return;
+    var f=el.querySelector('.firm');
+    if(f)f.insertAdjacentHTML('beforeend','<span class="vb" title="Verified company" aria-label="Verified company"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>');
+  });
+}
 /* ---------- dáta ---------- */
 (function(){
   var done=false;
   var fin=function(rows){
     if(done)return;done=true;
     if(rows)rows.forEach(function(r){r.cat=kat(r.cat);});
-    vykresli(rows);
+    vykresli(rows);oznacOverene();
     var c=document.getElementById('liveCount'),w=document.getElementById('liveWord');
     var n=rows?rows.length:0;
     if(c&&n){
@@ -1518,6 +1530,10 @@ function statistiky(sb,pocetPonuk){
   try{
     if(typeof supabase==='undefined'||!window.SB_URL){fin(null);return;}
     var sb=klient(); if(!sb){fin(null);return;}
+    sb.rpc('jobsy_verified_firms').then(function(r){
+      if(!r||r.error||!Array.isArray(r.data))return;
+      r.data.forEach(function(x){if(x&&x.c)OVERENE[x.c]=x;});oznacOverene();
+    },function(){});
     sb.from('jobs').select('*').eq('active',true)
       .order('created_at',{ascending:false}).limit(MAX_KARIET)
       .then(function(res){fin(res&&!res.error?res.data:null);},function(){fin(null);});

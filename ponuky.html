@@ -302,6 +302,43 @@ main{position:relative;z-index:2;padding:calc(140px + env(safe-area-inset-top,0p
 #panel .sect li{position:relative;padding-left:1.5rem;color:var(--mute);font-size:.94rem}
 #panel .sect li::before{content:'';position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;
   background:var(--acc,var(--vio))}
+/* ---------- overená firma, bezpečnosť, nahlásenie ---------- */
+.vb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+  background:var(--ok,#63D7A6);color:#08150f;margin-left:.35rem;vertical-align:-2px}
+.vb svg{width:9px;height:9px;stroke:currentColor;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#panel .vchip{display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:600;
+  color:var(--ok,#63D7A6);white-space:nowrap}
+#panel .vchip .vb{margin:0}
+#panel .pfirm .vchip{margin-left:.45rem}
+#panel .garant.ver svg{stroke-linejoin:round}
+#panel .safe{display:flex;gap:.8rem;align-items:flex-start;margin-top:1.1rem;padding:1rem 1.1rem;
+  border:1px solid color-mix(in srgb,var(--sun) 42%,var(--edge));border-radius:16px;
+  background:color-mix(in srgb,var(--sun) 6%,transparent)}
+#panel .safe svg{width:22px;height:22px;flex:0 0 auto;stroke:var(--sun);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;margin-top:.1rem}
+#panel .safe b{display:block;font-family:var(--display);font-size:.98rem;letter-spacing:-.01em;margin-bottom:.25rem}
+#panel .safe p{color:var(--mute);font-size:.86rem;line-height:1.55;margin:0}
+#panel .rep{margin-top:1.1rem}
+#panel .rep-b{display:inline-flex;align-items:center;gap:.4rem;background:none;border:0;padding:.35rem 0;
+  color:var(--mute);font:inherit;font-size:.82rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#panel .rep-b svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#panel .rep-b:hover,#panel .rep-b:focus-visible{color:var(--ink)}
+#panel .rep-b[hidden]{display:none}
+#panel .rep-f{margin-top:.6rem;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
+#panel .rep-f>b{display:block;font-family:var(--display);font-size:.95rem;letter-spacing:-.01em;margin-bottom:.5rem}
+#panel .rep-f label{display:flex;gap:.65rem;align-items:flex-start;font-size:.88rem;line-height:1.45;padding:.4rem 0;cursor:pointer}
+#panel .rep-f input[type=radio]{accent-color:var(--sun);width:17px;height:17px;margin:.1rem 0 0;flex:0 0 auto}
+#panel .rep-f textarea{display:block;width:100%;min-height:76px;margin-top:.6rem;border:1px solid var(--edge);border-radius:12px;
+  background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:.6rem .75rem;resize:vertical}
+#panel .rep-a{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+#panel .rep-a button{border-radius:100px;padding:.65rem 1.15rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;
+  border:1px solid var(--edge);background:none;color:var(--ink)}
+#panel .rep-a button[type=submit]{background:var(--sun);color:var(--onSun);border-color:transparent}
+#panel .rep-a button:disabled{opacity:.55;cursor:wait}
+#panel .rep-m{font-size:.86rem;line-height:1.5;color:var(--mute);margin:.6rem 0 0}
+#panel .rep-m:empty{display:none}
+#panel .rep-m.ok{color:var(--ok,#63D7A6);margin:0}
+#panel .rep-m a{color:var(--ink)}
 #panel .apply{position:sticky;bottom:0;margin-top:2.2rem;padding:1rem 0 .4rem;
   background:linear-gradient(to top,var(--paper) 70%,transparent)}
 #panel .apply a{display:flex;align-items:center;justify-content:center;gap:.6rem;background:var(--sun);
@@ -886,7 +923,7 @@ function kresli(){
         (rychla(j)?'<span class="tag fast"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3 5 13.5h6L10 21l8-10.5h-6z\"/></svg>'+(rychla(j).h<=24?TX.fast1:TX.fast2)+'</span>':'')+
         '</div>'+
       '<div class="who"><div class="av">'+esc(inicialy(j.company))+'</div>'+
-        '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+'</div></div></div>'+
+        '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+(over(j)?vbHtml():'')+'</div></div></div>'+
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
       '<div class="foot"><span>'+esc([f,m].filter(Boolean).join(' · '))+'</span>'+
         '<span class="go">Detail '+SIP+'</span></div>';
@@ -903,7 +940,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={najnovsie:'Najnovšie',najvyssia:'Najvyššia mzda',zoradit:'Zoradiť',fast1:'odpovedá do 1 dňa',fast2:'odpovedá do 2 dní',gTitle:'Odpoveď do 7 dní',gText:'Firma má na odpoveď 7 dní. Ak sa neozve, prihlášku uzavrieme — v prehľade prihlášok hneď uvidíš, ako to dopadlo.',gStat:'Táto firma zvyčajne odpovedá do {t} · {p}',gDen:'1 dňa',gDni:'{n} dní',gVsetky:'na všetky prihlášky',gZ:'na {y} z 10 prihlášok',ntTitle:'Koľko dostaneš na ruku',ntSub:'orientačne · rok {r}',tpp:'Zamestnanec',stu:'Študent na dohodu',hodin:'Hodín za mesiac',dni:'Dní za mesiac',mes:'v čistom za mesiac',jedn:'v čistom',zHrubej:'z {g} v hrubom',noteTpp:'Odvody 14,4 % (sociálne 9,4 % a zdravotné 5 %) a daň 19 % (pri vyšších príjmoch viac) po odpočítaní nezdaniteľnej časti {nczd} € mesačne. Bez daňového bonusu na deti a iných úľav — presnú sumu ti povie zamestnávateľ.',noteStu:'Pri dohode o brigádnickej práci študentov platíš 7 % len zo sumy nad {oop} € mesačne (odvodová úľava, uplatníš ju u jedného zamestnávateľa) a zdravotné poistenie za teba platí štát. Daň 19 % po odpočítaní nezdaniteľnej časti {nczd} € mesačne, ak si ju u zamestnávateľa uplatníš.',limit:'Na študentskú dohodu môžeš pracovať priemerne najviac 20 hodín týždenne.',zivnost:'Pri spolupráci na živnosť si dane a odvody platíš sám — suma je pred zdanením.',segAria:'Spôsob zamestnania'};
+var TX={najnovsie:'Najnovšie',najvyssia:'Najvyššia mzda',zoradit:'Zoradiť',fast1:'odpovedá do 1 dňa',fast2:'odpovedá do 2 dní',gTitle:'Odpoveď do 7 dní',gText:'Firma má na odpoveď 7 dní. Ak sa neozve, prihlášku uzavrieme — v prehľade prihlášok hneď uvidíš, ako to dopadlo.',gStat:'Táto firma zvyčajne odpovedá do {t} · {p}',gDen:'1 dňa',gDni:'{n} dní',gVsetky:'na všetky prihlášky',gZ:'na {y} z 10 prihlášok',ntTitle:'Koľko dostaneš na ruku',ntSub:'orientačne · rok {r}',tpp:'Zamestnanec',stu:'Študent na dohodu',hodin:'Hodín za mesiac',dni:'Dní za mesiac',mes:'v čistom za mesiac',jedn:'v čistom',zHrubej:'z {g} v hrubom',noteTpp:'Odvody 14,4 % (sociálne 9,4 % a zdravotné 5 %) a daň 19 % (pri vyšších príjmoch viac) po odpočítaní nezdaniteľnej časti {nczd} € mesačne. Bez daňového bonusu na deti a iných úľav — presnú sumu ti povie zamestnávateľ.',noteStu:'Pri dohode o brigádnickej práci študentov platíš 7 % len zo sumy nad {oop} € mesačne (odvodová úľava, uplatníš ju u jedného zamestnávateľa) a zdravotné poistenie za teba platí štát. Daň 19 % po odpočítaní nezdaniteľnej časti {nczd} € mesačne, ak si ju u zamestnávateľa uplatníš.',limit:'Na študentskú dohodu môžeš pracovať priemerne najviac 20 hodín týždenne.',zivnost:'Pri spolupráci na živnosť si dane a odvody platíš sám — suma je pred zdanením.',vb:'Overená firma',vTitle:'Overená firma',vText:'Firmu sme skontrolovali v registri právnických osôb a overili, že ponuku pridala naozaj ona.',vIco:'IČO',sTitle:'Firma zatiaľ nie je overená',sText:'Nikdy neplať za prácu, školenie ani „registráciu“ a neposielaj kópiu dokladov, číslo účtu ani karty skôr, než podpíšeš zmluvu.',rep:'Nahlásiť ponuku',repQ:'Čo je s ponukou zle?',r1:'Chce odo mňa peniaze (poplatok, kaucia, školenie)',r2:'Firma asi neexistuje alebo sa za niekoho vydáva',r3:'Pýta citlivé údaje (doklady, číslo účtu, karta)',r4:'Diskriminácia (vek, pohlavie, pôvod…)',r5:'Iné',repNote:'Podrobnosti (nepovinné)',repSend:'Odoslať',repCancel:'Zrušiť',repOk:'Ďakujeme. Pozrieme sa na to a ak ide o podvod, ponuku stiahneme.',repDone:'Túto ponuku si už nahlásil — ďakujeme, pozrieme sa na ňu.',repPick:'Vyber, čo je s ponukou zle.',repErr:'Nepodarilo sa odoslať. Napíš nám prosím na',repSubj:'Nahlásenie ponuky',segAria:'Spôsob zamestnania'};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){
@@ -915,6 +952,59 @@ function garantHtml(j){
   var s=firma(j);
   return '<div class="garant"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg><div><b>'+TX.gTitle+'</b><p>'+TX.gText+'</p>'+
     (s?'<p class="gs">'+esc(odpovedTxt(s))+'</p>':'')+'</div></div>';
+}
+/* ================= overená firma a nahlásenie ponuky ================= */
+var OVERENE={};
+function over(j){return j&&j.companyId?OVERENE[j.companyId]||null:null;}
+function vbHtml(){return '<span class="vb" title="'+TX.vb+'" aria-label="'+TX.vb+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>';}
+function overHtml(j){
+  var o=over(j);
+  if(o)return '<div class="garant ver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></svg><div><b>'+TX.vTitle+'</b><p>'+TX.vText+'</p>'+
+    (o.i?'<p class="gs">'+(o.n?esc(o.n)+' · ':'')+TX.vIco+' '+esc(o.i)+'</p>':'')+'</div></div>';
+  return '<div class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.1v.1"/></svg><div><b>'+TX.sTitle+'</b><p>'+TX.sText+'</p></div></div>';
+}
+function repHtml(j){
+  var dovody=[['platba',TX.r1],['firma',TX.r2],['udaje',TX.r3],['diskriminacia',TX.r4],['ine',TX.r5]];
+  return '<div class="rep"><button type="button" class="rep-b" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'+TX.rep+'</button>'+
+    '<form class="rep-f" hidden><b>'+TX.repQ+'</b>'+
+    dovody.map(function(d){return '<label><input type="radio" name="rep-d" value="'+d[0]+'"><span>'+d[1]+'</span></label>';}).join('')+
+    '<textarea maxlength="600" placeholder="'+TX.repNote+'" aria-label="'+TX.repNote+'"></textarea>'+
+    '<div class="rep-a"><button type="submit">'+TX.repSend+'</button><button type="button" class="rep-x">'+TX.repCancel+'</button></div>'+
+    '<p class="rep-m" aria-live="polite"></p></form></div>';
+}
+function repUz(){try{return JSON.parse(localStorage.getItem('jobsy_rep')||'[]');}catch(e){return [];}}
+function repNapoj(j){
+  var box=panel.querySelector('.rep');if(!box)return;
+  var b=box.querySelector('.rep-b'),f=box.querySelector('.rep-f'),m=box.querySelector('.rep-m');
+  var hotovo=function(txt){f.innerHTML='<p class="rep-m ok">'+txt+'</p>';f.hidden=false;b.hidden=true;};
+  b.addEventListener('click',function(){
+    if(repUz().indexOf(String(j.id))>-1){hotovo(TX.repDone);return;}
+    f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden));
+    if(!f.hidden){var r=f.querySelector('input');if(r)r.focus();}
+  });
+  f.querySelector('.rep-x').addEventListener('click',function(){f.hidden=true;b.setAttribute('aria-expanded','false');b.focus();});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var r=f.querySelector('input[name="rep-d"]:checked');
+    if(!r){m.textContent=TX.repPick;return;}
+    var btn=f.querySelector('[type="submit"]');btn.disabled=true;m.textContent='';
+    var note=f.querySelector('textarea').value.trim().slice(0,600);
+    var mail='mailto:info@jobsy.sk?subject='+encodeURIComponent(TX.repSubj+' #'+j.id+' — '+j.title);
+    var zle=function(msg){btn.disabled=false;
+      m.innerHTML=msg?esc(msg):TX.repErr+' <a href="'+esc(mail)+'">info@jobsy.sk</a>.';};
+    var sb=klient();
+    if(!sb){zle();return;}
+    sb.from('reports').insert({job_id:j.id,reason:r.value,note:note||null}).then(function(res){
+      if(res&&res.error){
+        /* limit nahlásení — ponuku už nahlásilo viac ľudí */
+        if(/viac ľudí|P0001/.test((res.error.message||'')+' '+(res.error.code||''))){
+          var a=repUz();a.push(String(j.id));try{localStorage.setItem('jobsy_rep',JSON.stringify(a.slice(-200)));}catch(x){}
+          hotovo(TX.repDone);return;}
+        zle();return;}
+      var a=repUz();a.push(String(j.id));try{localStorage.setItem('jobsy_rep',JSON.stringify(a.slice(-200)));}catch(x){}
+      hotovo(TX.repOk);
+    },function(){zle();});
+  });
 }
 function nettoHtml(j){
   if(/živnos|contractor/i.test(j.type||''))return '<p class="pnote">'+TX.zivnost+'</p>';
@@ -1023,7 +1113,7 @@ function otvor(id,push){
       '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
     '<div class="ptags">'+(j.cat?'<span class="tag acc" style="font-size:.73rem;border-radius:100px;padding:.26rem .66rem;background:color-mix(in srgb,'+acc+' 16%,transparent);color:'+acc+';font-weight:600">'+esc(j.cat)+'</span>':'')+'</div>'+
     '<h2>'+esc(j.title)+'</h2>'+
-    '<div class="pfirm">'+esc(j.company)+(j.city?' · '+esc(j.city):'')+'</div>'+
+    '<div class="pfirm">'+esc(j.company)+(j.city?' · '+esc(j.city):'')+(over(j)?'<span class="vchip">'+vbHtml()+TX.vTitle+'</span>':'')+'</div>'+
     (j.pay?'<div class="ppay">'+esc(MZDA.kratko(j.pay))+'<em>v hrubom</em></div>'+(MZDA.plne(j.pay)?'<p class="pnote"><b>Mzda podľa firmy:</b> '+esc(MZDA.plne(j.pay))+'</p>':''):'')+
     (j.pay?nettoHtml(j):'')+
     '<div class="facts">'+
@@ -1037,10 +1127,13 @@ function otvor(id,push){
     zoznam('Čo budeš robiť',j.tasks)+
     zoznam('Čo potrebuješ',j.req)+
     zoznam('Čo z toho máš',j.perks)+
+    overHtml(j)+
     garantHtml(j)+
+    repHtml(j)+
     '<div class="apply"><a href="app.html">Mám záujem '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
+  repNapoj(j);
   ldZapis(j);
   ov.classList.add('on');panel.classList.add('on');
   document.body.style.overflow='hidden';
@@ -1088,6 +1181,13 @@ kostra(6);
   try{
     if(typeof supabase==='undefined'||!window.SB_URL){done=true;hotovo(null);return;}
     var sb=klient(); if(!sb){done=true;hotovo(null);return;}
+    sb.rpc('jobsy_verified_firms').then(function(r){
+      if(!r||r.error||!Array.isArray(r.data))return;
+      r.data.forEach(function(x){if(x&&x.c)OVERENE[x.c]=x;});
+      if(JOBS.length)kresli();
+      var h=location.hash.match(/^#job-(.+)$/);
+      if(h&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(h[1],false);panel.scrollTop=sc;predtym=pr;}
+    },function(){});
     sb.rpc('jobsy_firm_stats').then(function(r){
       if(!r||r.error||!Array.isArray(r.data))return;
       r.data.forEach(function(x){if(x&&x.c)FIRMY[x.c]=x;});
