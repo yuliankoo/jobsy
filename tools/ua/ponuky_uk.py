@@ -31,6 +31,13 @@ T = {
 }
 
 TX = {
+ 'hodnT': 'Оцінки від найнятих людей', 'hodn1': 'оцінка', 'hodn2': 'оцінки', 'hodn5': 'оцінок',
+ 'hodnPlat': 'Заплатили вчасно: {a} з {b}', 'hodnMzda': 'Зарплата як в оголошенні: {a} з {b}',
+ 'hodnInfo': 'Оцінювати можуть лише люди, яких компанія справді найняла через Jobsy. Імена ми не показуємо.',
+ 'hodnViac': 'Показати оцінки', 'hodnOdp': 'Відповідь компанії', 'hodnZ5': '{n} з 5',
+ 'skT': 'Пробна зміна з бронюванням',
+ 'skText': 'Компанія пропонує пробну зміну. Виберіть і забронюйте час у застосунку — бронюванням ви водночас відгукуєтеся.',
+ 'skN': 'Вільний час: {n} · найближчий {d}', 'skB': 'Вибрати час',
  'strazB': 'Надсилати мені нові вакансії поштою', 'strazS': 'раз на день, лише коли з’явиться щось нове',
  'csT': 'Дорога на роботу', 'csSub': 'маршрут у Google Maps', 'csVzd': '≈ {n} км по прямій',
  'csOd': 'Звідки ви поїдете?', 'csPh': 'напр. Pezinok або ваша адреса', 'csAuto': 'Автомобілем',
@@ -98,7 +105,7 @@ JS = [
  ("zoznam('What you will do',j.tasks)", "zoznam('Що ви будете робити',j.tasks)"),
  ("zoznam('What you need',j.req)", "zoznam('Що потрібно',j.req)"),
  ("zoznam('What you get',j.perks)", "zoznam('Що ви отримаєте',j.perks)"),
- ("href=\"app.html?lang=en\">I am interested '+SIP", "href=\"app.html?lang=uk\">Мене цікавить '+SIP"),
+ ("href=\"app.html?job='+j.id+'&lang=en\">I am interested '+SIP", "href=\"app.html?job='+j.id+'&lang=uk\">Мене цікавить '+SIP"),
  ("var p=new URLSearchParams({straz:'1',lang:'en'});", "var p=new URLSearchParams({straz:'1',lang:'uk'});"),
  # mzda: ukrajinské jednotky a slová, čísla s medzerou a čiarkou
  ("  var EN=String(document.documentElement.lang||'').slice(0,2)==='en';\n  var J=EN?{mes:'€ / mo',h:'€ / h',den:'€ / day',jedn:'€ one-off'}\n          :{mes:'€ / mes',h:'€ / h',den:'€ / deň',jedn:'€ jednorazovo'};",

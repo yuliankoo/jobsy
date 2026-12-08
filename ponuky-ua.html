@@ -471,6 +471,22 @@ img,svg,video,canvas{max-width:100%}
 .oznam button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #panel.on ~ .oznam{display:none}
 @media (max-width:430px){.logo,.nav a,.cta{white-space:nowrap}.nav{gap:.3rem}.cta{padding:.5rem .7rem;font-size:.76rem}.lang a{padding:.32rem .42rem}}
+#panel .garant.hodn-b{border-color:color-mix(in srgb,var(--sun) 40%,var(--edge));background:color-mix(in srgb,var(--sun) 6%,transparent)}
+#panel .garant.hodn-b svg,#panel .garant.sk-b svg{stroke:var(--sun)}
+#panel .garant.sk-b{border-color:color-mix(in srgb,var(--sun) 40%,var(--edge));background:color-mix(in srgb,var(--sun) 6%,transparent)}
+#panel .hodn-s{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin:.1rem 0 .35rem}
+#panel .hodn-s .st{color:var(--sun);font-size:1.05rem;letter-spacing:.04em}
+#panel .hodn-s strong{font-family:var(--display);font-size:1.15rem}
+#panel .hodn-l{list-style:none;padding:0;margin:.7rem 0 0;display:grid;gap:.6rem}
+#panel .hodn-l li{padding:.7rem .8rem;border:1px solid var(--edge);border-radius:12px;background:var(--card)}
+#panel .hodn-l li p{color:var(--ink);margin:.3rem 0 0}
+#panel .hodn-l small{color:var(--mute);font-size:.78rem}
+#panel .hodn-l .odp{margin-top:.45rem;padding-left:.6rem;border-left:2px solid var(--vio);color:var(--mute);font-size:.84rem}
+#panel .hodn-l .odp b{display:inline;font-family:inherit;font-size:inherit;letter-spacing:0;margin:0;color:var(--ink)}
+#panel .hodn-x,#panel .sk-x{margin-top:.6rem;display:inline-flex;align-items:center;min-height:40px;padding:.5rem 1rem;border-radius:100px;
+  border:1px solid var(--edge);background:transparent;color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;text-decoration:none}
+#panel .sk-x{background:var(--sun);color:var(--onSun,#0A0A14);border-color:var(--sun)}
+.jc .firm .hz{color:var(--sun);font-size:.78rem;margin-left:.35rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -996,7 +1012,7 @@ function kresli(){
         (rychla(j)?'<span class="tag fast"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3 5 13.5h6L10 21l8-10.5h-6z\"/></svg>'+(rychla(j).h<=24?TX.fast1:TX.fast2)+'</span>':'')+
         '</div>'+
       '<div class="who"><div class="av">'+esc(inicialy(j.company))+'</div>'+
-        '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+(over(j)?vbHtml(over(j).j?TX.jChip:TX.vb):'')+'</div></div></div>'+
+        '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+(over(j)?vbHtml(over(j).j?TX.jChip:TX.vb):'')+hodnZnacka(j)+'</div></div></div>'+
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
       '<div class="foot"><span>'+(kmJob(j)!==null?'<b class="km">'+kmTxt(kmJob(j))+'</b>'+(f||m?' · ':''):'')+esc([f,m].filter(Boolean).join(' · '))+'</span>'+
         '<span class="go">Детальніше '+SIP+'</span></div>';
@@ -1013,7 +1029,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={strazB:"Надсилати мені нові вакансії поштою",strazS:"раз на день, лише коли з’явиться щось нове",csT:"Дорога на роботу",csSub:"маршрут у Google Maps",csVzd:"≈ {n} км по прямій",csOd:"Звідки ви поїдете?",csPh:"напр. Pezinok або ваша адреса",csAuto:"Автомобілем",csMhd:"Громадським транспортом",csNote:"Маршрут відкриється в Google Maps. Точну адресу роботи вам скаже компанія.",csTu:"у місті",csMoja:"📍 Моє місцезнаходження",csLen:"Лише це місто",csPlus:"+ околиці до {n} км",csDo:"до {n} км від мене",csGeo:"Визначаємо місцезнаходження…",csGeoErr:"Не вдалося визначити місцезнаходження. Виберіть місто зі списку.",csBlizko:"Найближчі",csKmAria:"Відстань",najnovsie:"Найновіші",najvyssia:"Найвища зарплата",zoradit:"Сортувати",fast1:"відповідає протягом дня",fast2:"відповідає протягом 2 днів",gTitle:"Відповідь протягом 7 днів",gText:"Компанія має 7 днів на відповідь. Якщо вона не відповість, ми закриємо відгук — результат ви одразу побачите у своїх відгуках.",gStat:"Ця компанія зазвичай відповідає протягом {t} · {p}",gDen:"дня",gDni:"{n} днів",gVsetky:"на всі відгуки",gZ:"на {y} з 10 відгуків",ntTitle:"Скільки ви отримаєте на руки",ntSub:"орієнтовно · {r}",tpp:"Працівник",stu:"Студент за угодою",hodin:"Годин на місяць",dni:"Днів на місяць",mes:"чистими на місяць",jedn:"чистими",zHrubej:"з {g} брутто",noteTpp:"Внески 14,4 % (соціальне 9,4 % і медичне 5 %) та податок 19 % (за вищих доходів більше) після вирахування неоподатковуваної частини {nczd} € на місяць. Без податкового бонусу на дітей та інших пільг — точну суму вам скаже роботодавець.",noteStu:"За студентською угодою (dohoda o brigádnickej práci študentov) ви платите 7 % лише із суми понад {oop} € на місяць (пільга в одного роботодавця), а медичне страхування за вас платить держава. Податок 19 % після вирахування неоподатковуваної частини {nczd} € на місяць, якщо ви заявите її в роботодавця.",limit:"За студентською угодою можна працювати в середньому щонайбільше 20 годин на тиждень.",zivnost:"Як самозайнята особа (živnosť) ви самі сплачуєте податки й внески — сума вказана до оподаткування.",vb:"Перевірена компанія",vTitle:"Перевірена компанія",vText:"Ми перевірили компанію в реєстрі юридичних осіб Словаччини й підтвердили, що вакансію справді додала вона.",vIco:"IČO (ідентифікаційний номер)",sTitle:"Компанію ще не перевірено",sText:"Ніколи не платіть за роботу, навчання чи «реєстрацію» і не надсилайте копії документів, номер рахунку чи картки, доки не підпишете договір.",rep:"Поскаржитися на вакансію",repQ:"Що не так із цією вакансією?",r1:"Вимагають у мене гроші (збір, застава, навчання)",r2:"Компанія, схоже, не існує або видає себе за когось",r3:"Просять чутливі дані (документи, номер рахунку, картку)",r4:"Дискримінація (вік, стать, походження…)",r5:"Інше",repNote:"Подробиці (необов’язково)",repSend:"Надіслати",repCancel:"Скасувати",repOk:"Дякуємо. Ми перевіримо, і якщо це шахрайство, вакансію знімемо.",repDone:"Ви вже поскаржилися на цю вакансію — дякуємо, ми її перевіримо.",repPick:"Виберіть, що не так із вакансією.",repErr:"Не вдалося надіслати. Напишіть нам на",repSubj:"Скарга на вакансію",jTitle:"Оголошення розміщує Jobsy",jText:"Цю вакансію опублікувала безпосередньо команда Jobsy, і ми за неї відповідаємо. Питання? Пишіть на info@jobsy.sk.",jChip:"розміщує Jobsy",share:"Поділитися вакансією",shareOk:"Посилання скопійовано",segAria:"Форма працевлаштування"};
+var TX={hodnT:"Оцінки від найнятих людей",hodn1:"оцінка",hodn2:"оцінки",hodn5:"оцінок",hodnPlat:"Заплатили вчасно: {a} з {b}",hodnMzda:"Зарплата як в оголошенні: {a} з {b}",hodnInfo:"Оцінювати можуть лише люди, яких компанія справді найняла через Jobsy. Імена ми не показуємо.",hodnViac:"Показати оцінки",hodnOdp:"Відповідь компанії",hodnZ5:"{n} з 5",skT:"Пробна зміна з бронюванням",skText:"Компанія пропонує пробну зміну. Виберіть і забронюйте час у застосунку — бронюванням ви водночас відгукуєтеся.",skN:"Вільний час: {n} · найближчий {d}",skB:"Вибрати час",strazB:"Надсилати мені нові вакансії поштою",strazS:"раз на день, лише коли з’явиться щось нове",csT:"Дорога на роботу",csSub:"маршрут у Google Maps",csVzd:"≈ {n} км по прямій",csOd:"Звідки ви поїдете?",csPh:"напр. Pezinok або ваша адреса",csAuto:"Автомобілем",csMhd:"Громадським транспортом",csNote:"Маршрут відкриється в Google Maps. Точну адресу роботи вам скаже компанія.",csTu:"у місті",csMoja:"📍 Моє місцезнаходження",csLen:"Лише це місто",csPlus:"+ околиці до {n} км",csDo:"до {n} км від мене",csGeo:"Визначаємо місцезнаходження…",csGeoErr:"Не вдалося визначити місцезнаходження. Виберіть місто зі списку.",csBlizko:"Найближчі",csKmAria:"Відстань",najnovsie:"Найновіші",najvyssia:"Найвища зарплата",zoradit:"Сортувати",fast1:"відповідає протягом дня",fast2:"відповідає протягом 2 днів",gTitle:"Відповідь протягом 7 днів",gText:"Компанія має 7 днів на відповідь. Якщо вона не відповість, ми закриємо відгук — результат ви одразу побачите у своїх відгуках.",gStat:"Ця компанія зазвичай відповідає протягом {t} · {p}",gDen:"дня",gDni:"{n} днів",gVsetky:"на всі відгуки",gZ:"на {y} з 10 відгуків",ntTitle:"Скільки ви отримаєте на руки",ntSub:"орієнтовно · {r}",tpp:"Працівник",stu:"Студент за угодою",hodin:"Годин на місяць",dni:"Днів на місяць",mes:"чистими на місяць",jedn:"чистими",zHrubej:"з {g} брутто",noteTpp:"Внески 14,4 % (соціальне 9,4 % і медичне 5 %) та податок 19 % (за вищих доходів більше) після вирахування неоподатковуваної частини {nczd} € на місяць. Без податкового бонусу на дітей та інших пільг — точну суму вам скаже роботодавець.",noteStu:"За студентською угодою (dohoda o brigádnickej práci študentov) ви платите 7 % лише із суми понад {oop} € на місяць (пільга в одного роботодавця), а медичне страхування за вас платить держава. Податок 19 % після вирахування неоподатковуваної частини {nczd} € на місяць, якщо ви заявите її в роботодавця.",limit:"За студентською угодою можна працювати в середньому щонайбільше 20 годин на тиждень.",zivnost:"Як самозайнята особа (živnosť) ви самі сплачуєте податки й внески — сума вказана до оподаткування.",vb:"Перевірена компанія",vTitle:"Перевірена компанія",vText:"Ми перевірили компанію в реєстрі юридичних осіб Словаччини й підтвердили, що вакансію справді додала вона.",vIco:"IČO (ідентифікаційний номер)",sTitle:"Компанію ще не перевірено",sText:"Ніколи не платіть за роботу, навчання чи «реєстрацію» і не надсилайте копії документів, номер рахунку чи картки, доки не підпишете договір.",rep:"Поскаржитися на вакансію",repQ:"Що не так із цією вакансією?",r1:"Вимагають у мене гроші (збір, застава, навчання)",r2:"Компанія, схоже, не існує або видає себе за когось",r3:"Просять чутливі дані (документи, номер рахунку, картку)",r4:"Дискримінація (вік, стать, походження…)",r5:"Інше",repNote:"Подробиці (необов’язково)",repSend:"Надіслати",repCancel:"Скасувати",repOk:"Дякуємо. Ми перевіримо, і якщо це шахрайство, вакансію знімемо.",repDone:"Ви вже поскаржилися на цю вакансію — дякуємо, ми її перевіримо.",repPick:"Виберіть, що не так із вакансією.",repErr:"Не вдалося надіслати. Напишіть нам на",repSubj:"Скарга на вакансію",jTitle:"Оголошення розміщує Jobsy",jText:"Цю вакансію опублікувала безпосередньо команда Jobsy, і ми за неї відповідаємо. Питання? Пишіть на info@jobsy.sk.",jChip:"розміщує Jobsy",share:"Поділитися вакансією",shareOk:"Посилання скопійовано",segAria:"Форма працевлаштування"};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){
@@ -1025,6 +1041,65 @@ function garantHtml(j){
   var s=firma(j);
   return '<div class="garant"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg><div><b>'+TX.gTitle+'</b><p>'+TX.gText+'</p>'+
     (s?'<p class="gs">'+esc(odpovedTxt(s))+'</p>':'')+'</div></div>';
+}
+
+/* ================= hodnotenia firiem a skúšobné zmeny ================= */
+var HODN={},SKUS={};
+var JLOC=(document.documentElement.lang||'sk').slice(0,2)==='uk'?'uk-UA':(document.documentElement.lang||'sk').slice(0,2)==='en'?'en-GB':'sk-SK';
+var APP_L=(document.documentElement.lang||'sk').slice(0,2);
+function plH(n){return n===1?TX.hodn1:n>=2&&n<=4?TX.hodn2:TX.hodn5;}
+function hvH(n){n=Math.round(+n||0);return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
+function cisH(n){return String(n).replace('.',JLOC==='en-GB'?'.':',');}
+function hodnZnacka(j){var h=j&&j.companyId?HODN[j.companyId]:null;
+  return h&&h.pocet?'<span class="hz" title="'+TX.hodnT+'">★ '+cisH(h.priemer)+' ('+h.pocet+')</span>':'';}
+function hodnHtml(j){
+  var h=j&&j.companyId?HODN[j.companyId]:null;if(!h||!h.pocet)return '';
+  var st=[];
+  if(h.platili_spolu)st.push(TX.hodnPlat.replace('{a}',h.platili_ano).replace('{b}',h.platili_spolu));
+  return '<div class="garant hodn-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><div><b>'+TX.hodnT+'</b>'+
+    '<div class="hodn-s"><span class="st" aria-label="'+TX.hodnZ5.replace('{n}',cisH(h.priemer))+'">'+hvH(h.priemer)+'</span><strong>'+cisH(h.priemer)+'</strong><span>· '+h.pocet+' '+plH(h.pocet)+'</span></div>'+
+    (st.length?'<p class="gs">'+esc(st.join(' · '))+'</p>':'')+
+    '<p>'+TX.hodnInfo+'</p><div class="hodn-box"></div><button type="button" class="hodn-x">'+TX.hodnViac+'</button></div></div>';
+}
+function hodnNapoj(j){
+  var b=panel.querySelector('.hodn-x');if(!b)return;
+  b.addEventListener('click',function(){
+    b.disabled=true;
+    var sb=klient();if(!sb)return;
+    sb.rpc('jobsy_recenzie_firmy',{p_company:j.companyId}).then(function(r){
+      var d=r&&!r.error?r.data:null,box=panel.querySelector('.hodn-box');if(!d||!box){b.disabled=false;return;}
+      if(d.mzda_spolu){var g=panel.querySelector('.hodn-b p.gs');var t=TX.hodnMzda.replace('{a}',d.mzda_ano).replace('{b}',d.mzda_spolu);
+        if(g)g.textContent+=' · '+t;}
+      box.innerHTML='<ul class="hodn-l">'+(d.list||[]).slice(0,8).map(function(x){
+        var mes=x.mesiac?new Date(x.mesiac+'-15T12:00:00').toLocaleDateString(JLOC,{month:'long',year:'numeric'}):'';
+        return '<li><span class="st" style="color:var(--sun)" aria-label="'+TX.hodnZ5.replace('{n}',x.hviezdy)+'">'+hvH(x.hviezdy)+'</span> <small>'+esc([x.pozicia,mes].filter(Boolean).join(' · '))+'</small>'+
+          (x.text?'<p>'+esc(x.text)+'</p>':'')+(x.odpoved?'<div class="odp"><b>'+TX.hodnOdp+':</b> '+esc(x.odpoved)+'</div>':'')+'</li>';
+      }).join('')+'</ul>';
+      b.remove();
+    },function(){b.disabled=false;});
+  });
+}
+function skuskaHtml(j){
+  var s=SKUS[j.id];if(!s||!s.n)return '';
+  var d=new Date(s.najblizsi),dt=d.toLocaleDateString(JLOC,{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(JLOC,{hour:'numeric',minute:'2-digit'});
+  return '<div class="garant sk-b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><b>'+TX.skT+'</b><p>'+TX.skText+'</p>'+
+    '<p class="gs">'+esc(TX.skN.replace('{n}',s.n).replace('{d}',dt))+'</p><a class="sk-x" href="app.html?job='+j.id+'&lang='+APP_L+'">'+TX.skB+'</a></div></div>';
+}
+function nacitajExtra(sb){
+  sb.rpc('jobsy_hodnotenia').then(function(r){
+    if(!r||r.error||!Array.isArray(r.data))return;
+    r.data.forEach(function(x){if(x&&x.company_id)HODN[x.company_id]=x;});
+    if(JOBS.length)kresli();
+    var id=idZAdresy();
+    if(id&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(id,false);panel.scrollTop=sc;predtym=pr;}
+  },function(){});
+  sb.rpc('jobsy_skusky',{p_job:null}).then(function(r){
+    if(!r||r.error||!Array.isArray(r.data))return;
+    r.data.forEach(function(x){if(!x||x.volne<=0)return;var o=SKUS[x.job_id]||(SKUS[x.job_id]={n:0,najblizsi:x.zaciatok});
+      o.n++;if(new Date(x.zaciatok)<new Date(o.najblizsi))o.najblizsi=x.zaciatok;});
+    var id=idZAdresy();
+    if(id&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(id,false);panel.scrollTop=sc;predtym=pr;}
+  },function(){});
 }
 /* ================= overená firma a nahlásenie ponuky ================= */
 var OVERENE={};
@@ -1346,14 +1421,17 @@ function otvor(id,push){
     zoznam('Що потрібно',j.req)+
     zoznam('Що ви отримаєте',j.perks)+
     overHtml(j)+
+    skuskaHtml(j)+
+    hodnHtml(j)+
     garantHtml(j)+
     '<button type="button" class="rep-b share-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>'+TX.share+'</button>'+
     repHtml(j)+
-    '<div class="apply"><a href="app.html?lang=uk">Мене цікавить '+SIP+'</a></div>';
+    '<div class="apply"><a href="app.html?job='+j.id+'&lang=uk">Мене цікавить '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
   cestaNapoj(j);
   repNapoj(j);
+  hodnNapoj(j);
   var shb=panel.querySelector('.share-b');
   if(shb)shb.addEventListener('click',function(){var u=location.origin+odkazP(j)+JAZ_Q;
     if(navigator.share){navigator.share({title:j.title,url:u}).catch(function(){});return;}
@@ -1422,6 +1500,7 @@ kostra(6);
       var id=idZAdresy();
       if(id&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(id,false);panel.scrollTop=sc;predtym=pr;}
     },function(){});
+    nacitajExtra(sb);
     sb.rpc('jobsy_firm_stats').then(function(r){
       if(!r||r.error||!Array.isArray(r.data))return;
       r.data.forEach(function(x){if(x&&x.c)FIRMY[x.c]=x;});

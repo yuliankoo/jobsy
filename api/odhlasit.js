@@ -1,6 +1,6 @@
-/* Odhlásenie strážcu ponúk z e-mailu.
+/* Odhlásenie z e-mailu: strážca ponúk (?t=…) alebo súrne zmeny v okolí (?s=…).
    GET  — stránka s tlačidlom (odkaz v e-maile; skenery odkazov tak nič nevypnú omylom).
-   POST — vypne strážcu (tlačidlo na stránke aj „one-click“ odhlásenie v Gmaile / Outlooku). */
+   POST — vypne strážcu / súrne zmeny (tlačidlo na stránke aj „one-click“ odhlásenie v Gmaile / Outlooku). */
 const { SB, KEY, WEB, esc } = require('./_spolocne');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +26,43 @@ button,.b{display:inline-flex;align-items:center;justify-content:center;min-heig
 </style></head><body><main class="k"><a class="logo" href="${WEB}/">jobsy<b>.</b>sk</a>${telo}</main></body></html>`;
 }
 
+async function surne(req, res, t) {
+  if (req.method !== 'POST') {
+    res.statusCode = 200;
+    return res.end(stranka('Vypnúť súrne zmeny', `<h1>Vypnúť súrne zmeny v okolí?</h1>
+      <p>Už ti nebudeme posielať upozornenia, keď firma nablízku hľadá ľudí na dnes alebo zajtra. Profil ani prihlášky to neovplyvní.</p>
+      <form method="post" action="/api/odhlasit?s=${t}"><button type="submit">Vypnúť</button></form>
+      <a class="s" href="${WEB}/ponuky.html">Nie, späť na ponuky</a>`));
+  }
+  let ok = false;
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/jobsy_surne_odhlas', {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_t: t })
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    ok = (await r.json()) === true;
+  } catch (e) {
+    res.statusCode = 503;
+    return res.end(stranka('Skús to znova', `<h1>Nepodarilo sa to</h1><p>Skús to o chvíľu znova alebo nám napíš na <a href="mailto:info@jobsy.sk" style="color:inherit">info@jobsy.sk</a>.</p>`));
+  }
+  res.statusCode = 200;
+  return res.end(ok
+    ? stranka('Vypnuté', `<h1>Hotovo, súrne zmeny sú vypnuté</h1><p>Tieto upozornenia ti už chodiť nebudú. Znova ich zapneš v aplikácii v záložke Profil.</p><a class="b" href="${WEB}/ponuky.html">Pozrieť ponuky</a>`)
+    : stranka('Už je vypnuté', `<h1>Súrne zmeny už máš vypnuté</h1><p>Nič ďalšie netreba robiť.</p><a class="b" href="${WEB}/ponuky.html">Pozrieť ponuky</a>`));
+}
+
 module.exports = async (req, res) => {
+  const s = String((req.query && req.query.s) || '');
+  if (s) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (!UUID.test(s)) {
+      res.statusCode = 400;
+      return res.end(stranka('Neplatný odkaz', `<h1>Odkaz nie je platný</h1><p>Súrne zmeny si vypneš aj v aplikácii v záložke Profil.</p><a class="b" href="${WEB}/app.html?tab=profil">Otvoriť aplikáciu</a>`));
+    }
+    return surne(req, res, s);
+  }
   const t = String((req.query && req.query.t) || '');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');

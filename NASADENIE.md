@@ -400,3 +400,56 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
   kód 410 a nezaindexuje sa.
 - Odporúčanie: pridaj jobsy.sk do **Google Search Console** a odošli tam
   `https://www.jobsy.sk/sitemap.xml` — Google ponuky nájde rýchlejšie.
+
+## 23. Peňaženka brigádnika (nové, SQL časť 13)
+
+- Uchádzač: **Prehľad → Otvoriť peňaženku**. Zapisuje si zárobky (dátum, firma, suma v hrubom,
+  hodiny, typ zmluvy). Údaje sú v tabuľke `penazenka` — vidí ich len on sám (ani firma, ani admin).
+- Ukazuje: **odvodovú úľavu** u zvolenej firmy (koľko ešte tento mesiac zarobí bez dôchodkových
+  odvodov), **hranicu pre daňové priznanie** za rok a **hodiny tento týždeň** pri dohode
+  o brigádnickej práci študentov (najviac 20 h týždenne v priemere). Export do CSV.
+- Limity sú v `app.html` v `PEN_LIM` (overené: Sociálna poisťovňa, Finančná správa SR):
+  2025 — 200 € / 2 876,90 €, 2026 — 200 € / 2 983,37 €, 2027 — 300 € / 3 099,81 €
+  (polovica nezdaniteľnej časti 6 199,62 €). **Každý rok doplň nový riadok**, keď štát
+  zverejní čísla na ďalší rok (zvyčajne na jeseň). Pre rok bez čísel sa ukáže len súčet.
+
+## 24. Skúšobná zmena s rezerváciou (nové, SQL časť 14)
+
+- Firma: **Moje ponuky → + Termín skúšobnej zmeny** (deň, od–do, koľko ľudí, kde, poznámka).
+  Termín musí byť aspoň o hodinu neskôr, najviac 90 dní dopredu, najviac 40 naraz na ponuku.
+- Uchádzač vidí pri ponuke „Skúšobná zmena → Vybrať termín“ (v aplikácii aj na webe v detaile
+  ponuky). Rezerváciou sa zároveň prihlási a firme príde správa (aj do telefónu).
+  Pri anonymnej prihláške rezervácia odhalí meno — uchádzač je na to upozornený.
+- Zrušenie: uchádzač do začiatku termínu; firma kedykoľvek — každému, kto mal termín, príde správa.
+
+## 25. Súrne na zajtra (nové, SQL časť 15)
+
+- Uchádzač si v **Profile** zapne „Súrne zmeny v okolí“ a okruh 10 / 20 / 30 / 50 km.
+- Firma pri ponuke klikne **⚡ Súrne na zajtra** (dnes alebo zajtra, čas, počet ľudí, poznámka).
+  `/api/surne` pošle upozornenie do telefónu a e-mail ľuďom v okruhu (vzdušnou čiarou od
+  mesta ponuky), ktorí hľadajú prácu v tej kategórii (alebo nemajú žiadnu vybranú)
+  a na ponuku sa ešte neprihlásili. Najviac 50 najbližších.
+- Obmedzenia proti spamu: 3 výzvy na firmu za deň, 1 na ponuku za deň, človek dostane
+  najviac 2 za deň. Nefunguje pri ponukách „Remote“ / „Iné mesto“ a pri podozrivých ponukách.
+- E-mail má odkaz na vypnutie (`/api/odhlasit?s=…`, aj „one-click“ v Gmaile).
+- Používa tie isté premenné vo Verceli ako strážca a upozornenia (CRON_SECRET,
+  RESEND_API_KEY, VAPID_PRIVATE_KEY) — nič nové netreba nastavovať.
+
+## 26. Hodnotenia firiem len od prijatých (nové, SQL časť 16)
+
+- Hodnotiť môže len uchádzač, ktorého firma cez Jobsy **prijala**, najskôr deň po prijatí
+  (Prihlášky → Ohodnotiť firmu): hviezdičky, „vyplatili načas?“, „sedela mzda s inzerátom?“
+  a krátky text. Hodnotenie sa dá neskôr upraviť.
+- Verejne (aplikácia, web, stránka ponuky) sa ukazuje bez mena. Firma vidí hodnotenia na
+  Prehľade a môže na každé raz verejne odpovedať.
+- Admin: **Nástroje → Hodnotenia firiem** — vidí autora a môže hodnotenie skryť.
+- Do JSON-LD pre Google sa hodnotenia zámerne nedávajú.
+
+## 27. Anonymná prihláška (nové, SQL časť 17)
+
+- Uchádzač si v **Profile** zapne „Anonymné prihlášky“. Firma potom pri prihláške vidí len
+  prezývku (napr. „Uchádzač #7F3A“), mesto a profil — meno ani ID nie. Stráži to databáza:
+  firma takú prihlášku v tabuľke vôbec nevidí, dostane ju len cez `jobsy_anonymne`.
+- Firma klikne **Mám záujem** → uvidí meno a môže písať (uchádzačovi príde správa),
+  alebo **Zamietnuť** → uchádzač dostane zdvorilú správu a meno sa neodhalí.
+- Meno sa odhalí aj vtedy, keď uchádzač firme sám napíše alebo si rezervuje skúšobnú zmenu.

@@ -14,7 +14,11 @@ const JAZ = {
     neaktivna: 'ponuka už nie je aktívna', nenasla: 'Ponuka sa nenašla', neaktivnaB: 'Táto ponuka už nie je aktívna.',
     neaktivnaT: 'Firma ju stiahla alebo je už obsadená. Pozri si podobné nižšie alebo <a href="{z}">všetky ponuky</a>.',
     neaktivnaP: 'Táto ponuka už nie je aktívna. Pozri si podobné ponuky na Jobsy.sk.', nenaslaT: 'Pozri si <a href="{z}">všetky aktuálne ponuky</a>.',
-    chyba: 'Ponuku sa nepodarilo načítať', chybaT: 'Skús to o chvíľu alebo otvor <a href="{z}">všetky ponuky</a>.', firma: 'Firma', locale: 'sk_SK' },
+    chyba: 'Ponuku sa nepodarilo načítať', chybaT: 'Skús to o chvíľu alebo otvor <a href="{z}">všetky ponuky</a>.', firma: 'Firma', locale: 'sk_SK',
+    hodnT: 'Hodnotenia od prijatých', hodn: ['hodnotenie', 'hodnotenia', 'hodnotení'], plat: 'Vyplatili načas: {a} z {b}', mzdaS: 'Mzda ako v inzeráte: {a} z {b}',
+    hodnInfo: 'Hodnotiť môžu len ľudia, ktorých firma cez Jobsy naozaj prijala. Mená neukazujeme.', odp: 'Odpoveď firmy',
+    skT: 'Skúšobná zmena s rezerváciou', skText: 'Termín si vyberieš a zarezervuješ v aplikácii — tým sa zároveň prihlásiš.',
+    skN: 'Voľné termíny: {n} · najbližší {d}', skB: 'Vybrať termín →', z5: 'z 5', tz: 'sk-SK' },
   en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
     miesta: 'Open spots', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
     potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
@@ -22,7 +26,11 @@ const JAZ = {
     neaktivna: 'this job is no longer active', nenasla: 'Job not found', neaktivnaB: 'This job is no longer active.',
     neaktivnaT: 'The company withdrew it or it has been filled. See similar jobs below or <a href="{z}">all jobs</a>.',
     neaktivnaP: 'This job is no longer active. See similar jobs on Jobsy.sk.', nenaslaT: 'See <a href="{z}">all current jobs</a>.',
-    chyba: 'The job could not be loaded', chybaT: 'Try again in a moment or open <a href="{z}">all jobs</a>.', firma: 'Company', locale: 'en_GB' },
+    chyba: 'The job could not be loaded', chybaT: 'Try again in a moment or open <a href="{z}">all jobs</a>.', firma: 'Company', locale: 'en_GB',
+    hodnT: 'Ratings from people they hired', hodn: ['rating', 'ratings', 'ratings'], plat: 'Paid on time: {a} of {b}', mzdaS: 'Pay as advertised: {a} of {b}',
+    hodnInfo: 'Only people the company actually hired through Jobsy can rate it. We never show names.', odp: 'Company reply',
+    skT: 'Trial shift you can book', skText: 'Pick and book a time in the app — booking also applies you for the job.',
+    skN: 'Free time slots: {n} · next {d}', skB: 'Pick a time →', z5: 'of 5', tz: 'en-GB' },
   uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
     miesta: 'Вільні місця', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
     potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
@@ -30,7 +38,11 @@ const JAZ = {
     neaktivna: 'вакансія вже неактивна', nenasla: 'Вакансію не знайдено', neaktivnaB: 'Ця вакансія вже неактивна.',
     neaktivnaT: 'Компанія зняла її або місце вже зайняте. Перегляньте схожі нижче або <a href="{z}">усі вакансії</a>.',
     neaktivnaP: 'Ця вакансія вже неактивна. Перегляньте схожі вакансії на Jobsy.sk.', nenaslaT: 'Перегляньте <a href="{z}">усі актуальні вакансії</a>.',
-    chyba: 'Не вдалося завантажити вакансію', chybaT: 'Спробуйте за хвилину або відкрийте <a href="{z}">усі вакансії</a>.', firma: 'Компанія', locale: 'uk_UA' }
+    chyba: 'Не вдалося завантажити вакансію', chybaT: 'Спробуйте за хвилину або відкрийте <a href="{z}">усі вакансії</a>.', firma: 'Компанія', locale: 'uk_UA',
+    hodnT: 'Оцінки від найнятих людей', hodn: ['оцінка', 'оцінки', 'оцінок'], plat: 'Заплатили вчасно: {a} з {b}', mzdaS: 'Зарплата як в оголошенні: {a} з {b}',
+    hodnInfo: 'Оцінювати можуть лише люди, яких компанія справді найняла через Jobsy. Імена ми не показуємо.', odp: 'Відповідь компанії',
+    skT: 'Пробна зміна з бронюванням', skText: 'Виберіть і забронюйте час у застосунку — бронюванням ви водночас відгукуєтеся.',
+    skN: 'Вільний час: {n} · найближчий {d}', skB: 'Вибрати час →', z5: 'з 5', tz: 'uk-UA' }
 };
 const NAZVY = {
   en: { 'Administratíva': 'Administration', 'Gastro': 'Hospitality', 'Predaj': 'Sales', 'Sklad': 'Warehouse', 'Eventy': 'Events',
@@ -127,6 +139,20 @@ h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw
 .pay{margin-top:1.4rem;font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.6rem,5vw,2.2rem);color:var(--sun);letter-spacing:-.02em}
 .pay small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-top:.2rem}
 .note{color:var(--mute);font-size:.9rem;margin-top:.5rem}
+.hz{color:var(--sun);font-weight:600;font-size:.9rem;white-space:nowrap}
+.xbox{margin-top:1.6rem;padding:1rem 1.15rem;border:1px solid color-mix(in srgb,var(--sun) 40%,var(--edge));border-radius:16px;background:color-mix(in srgb,var(--sun) 6%,transparent)}
+.xbox h2{font-size:1.05rem;margin:0 0 .3rem}
+.xbox p{color:var(--mute);font-size:.9rem;margin:.2rem 0}
+.xbox .gs{color:var(--ink);font-weight:500}
+.xbox .xb{display:inline-flex;margin-top:.6rem;padding:.55rem 1.1rem;border-radius:100px;background:var(--sun);color:var(--onSun);font-weight:700;text-decoration:none;font-size:.9rem}
+.rv{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .3rem}
+.rv .st,.rvl .st{color:var(--sun);letter-spacing:.04em}
+.rv strong{font-size:1.15rem}
+.rvl{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.6rem}
+.rvl li{padding:.7rem .85rem;border:1px solid var(--edge);border-radius:12px;background:var(--card)}
+.rvl li p{color:var(--ink);margin:.25rem 0 0}
+.rvl small{color:var(--mute);font-size:.8rem}
+.rvl .odp{margin-top:.4rem;padding-left:.6rem;border-left:2px solid var(--vio);color:var(--mute);font-size:.85rem}
 .facts{display:flex;flex-wrap:wrap;margin-top:1.6rem;border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:var(--card)}
 .facts>div{flex:1 1 140px;padding:.9rem 1rem;box-shadow:0 0 0 .5px var(--edge)}
 .facts .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
@@ -238,6 +264,35 @@ module.exports = async (req, res) => {
 
   const firma = j.company_name || T.firma;
   const ov = overene.find(o => o && o.c === j.company_id);
+  const [hodn, skus] = await Promise.all([
+    j.company_id ? sb('/rest/v1/rpc/jobsy_recenzie_firmy', { p_company: j.company_id }).catch(() => null) : null,
+    sb('/rest/v1/rpc/jobsy_skusky', { p_job: j.id }).catch(() => [])
+  ]);
+  const cis = n => L === 'en' ? String(n) : String(n).replace('.', ',');
+  const hv = n => { n = Math.round(+n || 0); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); };
+  const plH = n => T.hodn[n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2];
+  let hodnHtml = '', hodnZnak = '';
+  if (hodn && hodn.pocet > 0) {
+    hodnZnak = `<span class="hz">★ ${cis(hodn.priemer)} (${hodn.pocet})</span>`;
+    const st = [hodn.platili_spolu ? T.plat.replace('{a}', hodn.platili_ano).replace('{b}', hodn.platili_spolu) : '',
+      hodn.mzda_spolu ? T.mzdaS.replace('{a}', hodn.mzda_ano).replace('{b}', hodn.mzda_spolu) : ''].filter(Boolean).join(' · ');
+    hodnHtml = `<section class="xbox"><h2>${T.hodnT}</h2>
+      <div class="rv"><span class="st" aria-label="${cis(hodn.priemer)} ${T.z5}">${hv(hodn.priemer)}</span><strong>${cis(hodn.priemer)}</strong><span>· ${hodn.pocet} ${plH(hodn.pocet)}</span></div>
+      ${st ? `<p class="gs">${esc(st)}</p>` : ''}<p>${T.hodnInfo}</p>
+      <ul class="rvl">${(hodn.list || []).slice(0, 5).map(x => `<li><span class="st" aria-label="${x.hviezdy} ${T.z5}">${hv(x.hviezdy)}</span>
+        <small>${esc([x.pozicia, x.mesiac ? new Date(x.mesiac + '-15T12:00:00Z').toLocaleDateString(T.tz, { month: 'long', year: 'numeric', timeZone: 'Europe/Bratislava' }) : ''].filter(Boolean).join(' · '))}</small>
+        ${x.text ? `<p>${esc(x.text)}</p>` : ''}${x.odpoved ? `<div class="odp"><b>${T.odp}:</b> ${esc(x.odpoved)}</div>` : ''}</li>`).join('')}</ul></section>`;
+  }
+  const volne = (Array.isArray(skus) ? skus : []).filter(x => x && x.volne > 0);
+  let skHtml = '';
+  if (volne.length) {
+    const d = new Date(volne[0].zaciatok);
+    const dt = d.toLocaleDateString(T.tz, { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'Europe/Bratislava' }) + ' ' +
+      d.toLocaleTimeString(T.tz, { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Bratislava' });
+    skHtml = `<section class="xbox"><h2>${T.skT}</h2><p>${T.skText}</p>
+      <p class="gs">${esc(T.skN.replace('{n}', volne.length).replace('{d}', dt))}</p>
+      <a class="xb" href="/app.html?job=${j.id}&amp;lang=${L}">${T.skB}</a></section>`;
+  }
   const ulohy = riadky(j.tasks), pozad = riadky(j.req), benef = riadky(j.perks);
   const kratko = j.pay ? mzdaL(L, MZDA.kratko(j.pay)) : '', plne = j.pay ? MZDA.plne(j.pay) : '';
   const kratkoSk = j.pay ? MZDA.kratko(j.pay) : '';
@@ -281,13 +336,14 @@ module.exports = async (req, res) => {
   const telo = `<nav class="crumb" aria-label="Navigácia"><a href="${T.zoznam}">${T.ponuky}</a>${kt ? ' / ' + esc(nazov(L, kt)) : ''}${j.city ? ' / ' + esc(nazov(L, j.city)) : ''}</nav>
   <div class="tags">${kt ? `<span class="tag a">${esc(nazov(L, kt))}</span>` : ''}${j.type ? `<span class="tag">${esc(nazov(L, j.type))}</span>` : ''}${j.city ? `<span class="tag">${esc(nazov(L, j.city))}</span>` : ''}</div>
   <h1>${esc(j.title)}</h1>
-  <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? T.jobsy : T.overena}</span>` : ''}</div>
+  <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? T.jobsy : T.overena}</span>` : ''}${hodnZnak}</div>
   ${kratko ? `<div class="pay">${esc(kratko)}<small>${T.hruba}</small></div>` : ''}
   ${plne && plne !== kratkoSk ? `<p class="note"><b>${T.mzdaFirmy}</b> ${esc(plne)}</p>` : ''}
   ${j.pay ? `<div id="panel">${TRH.html(j, L === 'sk' ? false : L === 'en' ? true : 'uk')}</div>` : ''}
   ${fakty ? `<div class="facts">${fakty}</div>` : ''}
   ${j.descr ? `<section class="sect"><h2>${T.o}</h2><p>${esc(j.descr)}</p></section>` : ''}
   ${zoz(T.robit, ulohy)}${zoz(T.potrebujes, pozad)}${zoz(T.mas, benef)}
+  ${skHtml}${hodnHtml}
   <div class="box">${T.box}</div>
   ${podobneHtml(podobne(j), L)}
   <div class="cta"><a href="${T.zoznam}#job-${j.id}">${T.cta}</a></div>`;
