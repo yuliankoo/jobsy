@@ -2,6 +2,7 @@
    Komu a či vôbec, rozhoduje databáza (jobsy_email_ciel / jobsy_email_pripomienky) — tu sa len skladá
    a posiela e-mail cez Resend. Každý e-mail má odkaz na vypnutie (/api/odhlasit?e=…). */
 const { SB, KEY, WEB, esc } = require('./_spolocne');
+const E = require('./_email');
 
 async function rpc(fn, body) {
   const r = await fetch(SB + '/rest/v1/rpc/' + fn, {
@@ -19,29 +20,7 @@ const datum = d => new Date(d).toLocaleDateString('sk-SK', { day: 'numeric', mon
 
 function obal({ nadpis, stitok, telo, tlacidlo, odkaz, preco, tok }) {
   const odhl = WEB + '/api/odhlasit?e=' + tok;
-  return {
-    odhl,
-    html: `<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>${esc(nadpis)}</title></head>
-<body style="margin:0;padding:0;background:#0B0A14">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B0A14" style="background:#0B0A14">
-<tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="padding:0 4px 18px;color:#FFFFFF;font-size:22px;font-weight:800;letter-spacing:-.5px">jobsy<span style="color:#FFD24A">.</span>sk</td></tr>
-<tr><td bgcolor="#15131F" style="background:#15131F;border:1px solid #2A2640;border-radius:18px;padding:24px 22px">
-  <div style="color:#A9A6BD;font-size:12px;letter-spacing:1.5px;text-transform:uppercase">${esc(stitok)}</div>
-  <h1 style="margin:8px 0 10px;color:#FFFFFF;font-size:21px;line-height:1.35">${esc(nadpis)}</h1>
-  ${telo}
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="#FFD24A" style="border-radius:100px">
-    <a href="${odkaz}" style="display:inline-block;padding:13px 24px;color:#0A0A14;font-size:15px;font-weight:700;text-decoration:none">${esc(tlacidlo)}</a>
-  </td></tr></table>
-</td></tr>
-<tr><td style="padding:18px 6px;color:#7D7A92;font-size:12px;line-height:1.6">
-  ${esc(preco)}<br>
-  <a href="${odhl}" style="color:#A9A6BD">Vypnúť e-mailové upozornenia</a> · <a href="mailto:info@jobsy.sk" style="color:#A9A6BD">info@jobsy.sk</a>
-</td></tr>
-</table></td></tr></table></body></html>`
-  };
+  return { odhl, html: E.obal({ stitok, nadpis, telo, tlacidlo, odkaz, preco, pata: [['Vypnúť e-mailové upozornenia', odhl]] }) };
 }
 
 function sprava(c) {
@@ -51,13 +30,13 @@ function sprava(c) {
   const o = obal({
     nadpis: (meno ? meno + ', m' : 'M') + 'áš novú správu od ' + c.od_meno, stitok: 'Správy', tok: c.tok, odkaz,
     tlacidlo: 'Odpovedať',
-    telo: `<div style="color:#E6E4F2;font-size:15px;line-height:1.55;white-space:pre-line;border-left:3px solid #7B5CFF;padding:4px 0 4px 12px">${esc(c.text || '')}</div>`,
+    telo: E.citat(c.text || ''),
     preco: 'Upozornenie ti posielame, lebo ti na Jobsy.sk prišla správa. Od toho istého človeka najviac jedno za 2 hodiny.'
   });
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html: o.html,
     text: `Nová správa od ${c.od_meno}:\n\n${c.text || ''}\n\nOdpovedať: ${odkaz}\n\nVypnúť e-mailové upozornenia: ${o.odhl}\n`,
-    headers: { 'List-Unsubscribe': `<${o.odhl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    headers: E.odhlasenie(o.odhl)
   };
 }
 
@@ -68,14 +47,14 @@ function prihlaska(c) {
   const o = obal({
     nadpis: c.od_meno + ' sa prihlásil(a) na ' + c.nazov, stitok: 'Nová prihláška', tok: c.tok, odkaz,
     tlacidlo: 'Pozrieť prihlášku',
-    telo: `<div style="color:#E6E4F2;font-size:15px;line-height:1.55">Odpovedzte, prosím, do 7 dní — uchádzačom to na Jobsy garantujeme. Bez odpovede sa prihláška uzavrie a zaráta sa do vašej štatistiky odpovedí.</div>
-      ${ine ? `<div style="color:#FFD24A;font-size:14px;margin-top:10px">Na odpoveď čaká ešte ${ine} ${pl(ine, 'ďalšia prihláška', 'ďalšie prihlášky', 'ďalších prihlášok')}.</div>` : ''}`,
+    telo: E.odsek('Odpovedzte, prosím, do 7 dní — uchádzačom to na Jobsy garantujeme. Bez odpovede sa prihláška uzavrie a zaráta sa do vašej štatistiky odpovedí.') +
+      (ine ? E.zlte(`Na odpoveď čaká ešte ${ine} ${pl(ine, 'ďalšia prihláška', 'ďalšie prihlášky', 'ďalších prihlášok')}.`) : ''),
     preco: 'Upozornenie posielame, keď sa niekto prihlási na vašu ponuku — najviac jedno za hodinu.'
   });
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html: o.html,
     text: `${c.od_meno} sa prihlásil(a) na ${c.nazov}.\nOdpovedzte, prosím, do 7 dní.${ine ? `\nNa odpoveď čaká ešte ${ine} ${pl(ine, 'ďalšia prihláška', 'ďalšie prihlášky', 'ďalších prihlášok')}.` : ''}\n\nPozrieť: ${odkaz}\n\nVypnúť e-mailové upozornenia: ${o.odhl}\n`,
-    headers: { 'List-Unsubscribe': `<${o.odhl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    headers: E.odhlasenie(o.odhl)
   };
 }
 
@@ -83,20 +62,18 @@ function pripomienka(c) {
   const n = +c.pocet || 0;
   const subject = n + ' ' + pl(n, 'prihláška čaká', 'prihlášky čakajú', 'prihlášok čaká') + ' na odpoveď';
   const odkaz = WEB + '/app.html?tab=jobs';
-  const riadky = (c.zoznam || []).map(x => `<tr><td style="padding:10px 0;border-top:1px solid #2A2640;color:#FFFFFF;font-size:15px">
-      ${esc(x.kto)} <span style="color:#A9A6BD">· ${esc(x.pozicia)}</span>
-      <div style="color:#FFD24A;font-size:13px;margin-top:2px">odpovedať do ${esc(datum(x.lehota))}</div></td></tr>`).join('');
+  const riadky = (c.zoznam || []).map(x => E.ponuka({ nazov: x.kto, info: x.pozicia, mzda: 'odpovedať do ' + datum(x.lehota) })).join('');
   const o = obal({
     nadpis: subject, stitok: 'Pripomienka', tok: c.tok, odkaz, tlacidlo: 'Odpovedať uchádzačom',
-    telo: `<div style="color:#E6E4F2;font-size:15px;line-height:1.55;margin-bottom:8px">Najbližšia lehota je ${esc(datum(c.lehota))}. Po nej sa prihláška uzavrie ako „bez odpovede“ a zaráta sa do štatistiky, ktorú vidia uchádzači.</div>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riadky}</table>`,
+    telo: E.odsek(`Najbližšia lehota je ${esc(datum(c.lehota))} — po nej sa prihláška uzavrie ako „bez odpovede“ a zaráta sa do štatistiky, ktorú vidia uchádzači.`) +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">${riadky}</table>`,
     preco: 'Pripomienku posielame najviac raz denne, len keď prihlášky čakajú 3 a viac dní.'
   });
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html: o.html,
-    text: `${subject}. Najbližšia lehota: ${datum(c.lehota)}.\n\n` + (c.zoznam || []).map(x => `${x.kto} · ${x.pozicia} — do ${datum(x.lehota)}`).join('\n') +
+    text: `${subject}. Najbližšia lehota: ${datum(c.lehota)}\n\n` + (c.zoznam || []).map(x => `${x.kto} · ${x.pozicia} — do ${datum(x.lehota)}`).join('\n') +
       `\n\nOdpovedať: ${odkaz}\n\nVypnúť e-mailové upozornenia: ${o.odhl}\n`,
-    headers: { 'List-Unsubscribe': `<${o.odhl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    headers: E.odhlasenie(o.odhl)
   };
 }
 
@@ -147,7 +124,15 @@ async function ukazka(email) {
     sprava({ email, tok, meno: 'Admin', od_meno: 'Kávové Vlny (ukážka)', text: 'Dobrý deň, vaša prihláška na „Barista — víkendy“ bola prijatá. Kedy viete nastúpiť?' }),
     pripomienka({ email, tok, pocet: 2, lehota: zajtra, zoznam: [{ kto: 'Anonymný uchádzač', pozicia: 'Barista — víkendy', lehota: zajtra },
       { kto: 'Eva Malá', pozicia: 'Skladník', lehota: pozajtra }] })
-  ].map(m => Object.assign(m, { subject: '[Ukážka] ' + m.subject }));
+  ];
+  const STRAZ = require('./straz'), SURNE = require('./surne');
+  const ted = new Date().toISOString();
+  maily.push(STRAZ.email({ id: 0, token: tok, email, meno: 'Admin', cat: 'Gastro', city: 'Bratislava', km: 30, typ: '', q: '' }, [
+    { id: 12, title: 'Barista — víkendy (ukážka)', company: 'Kávové Vlny', city: 'Bratislava', type: 'brigáda', pay: '7,50 € / h', created_at: ted },
+    { id: 13, title: 'Čašník/čašníčka (ukážka)', company: 'Bistro Na rohu', city: 'Trnava', type: 'skrátený úväzok', pay: '1 100 € / mes', created_at: ted }]));
+  maily.push(SURNE.email({ den: '2099-01-02', dnes: '2099-01-01', od: '7:00', ludi: 2, pozn: 'Pracovná obuv, zmena 8 hodín',
+    job: { id: 16, title: 'Skladník — zmeny (ukážka)', city: 'Trnava', pay: '7 € / h', company: 'LogiGo' } }, { email, meno: 'Admin', tok, vzd: 12 }));
+  maily.forEach(m => Object.assign(m, { subject: '[Ukážka] ' + m.subject }));
   const k = kluc();
   if (!k) throw new Error('chýba RESEND_API_KEY');
   const r = await fetch('https://api.resend.com/emails/batch', {

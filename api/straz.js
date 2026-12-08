@@ -7,6 +7,7 @@ const { SB, KEY, WEB, esc, odkaz } = require('./_spolocne');
 const MZDA = require('./_mzda');
 const { KS, vzd } = require('./_mesta');
 const UPOZ = require('./_upozornenia');
+const E = require('./_email');
 
 const bez = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const pekne = { 'B. Bystrica': 'B. Bystrica' };
@@ -47,44 +48,25 @@ function email(a, jobs) {
   const meno = String(a.meno || '').trim().split(/\s+/)[0];
   const subject = n === 1 ? 'Nová ponuka: ' + jobs[0].title
     : n + ' ' + pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk') + ' · ' + popis(a);
-  const riadky = ukaz.map(j => {
-    const info = [j.company, j.city, j.type].filter(Boolean).join(' · ');
-    const pay = j.pay ? MZDA.kratko(j.pay) : '';
-    return `<tr><td style="padding:16px 0;border-top:1px solid #2A2640">
-      <a href="${WEB + odkaz(j)}" style="color:#FFFFFF;font-size:17px;font-weight:700;text-decoration:none;line-height:1.35">${esc(j.title)}</a>
-      <div style="color:#A9A6BD;font-size:14px;margin-top:4px">${esc(info)}</div>
-      ${pay ? `<div style="color:#FFD24A;font-size:15px;font-weight:700;margin-top:6px">${esc(pay)}</div>` : ''}
-    </td></tr>`;
-  }).join('');
-  const html = `<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#0B0A14">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B0A14" style="background:#0B0A14">
-<tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="padding:0 4px 18px;color:#FFFFFF;font-size:22px;font-weight:800;letter-spacing:-.5px">jobsy<span style="color:#FFD24A">.</span>sk</td></tr>
-<tr><td bgcolor="#15131F" style="background:#15131F;border:1px solid #2A2640;border-radius:18px;padding:24px 22px">
-  <div style="color:#A9A6BD;font-size:12px;letter-spacing:1.5px;text-transform:uppercase">Strážca ponúk</div>
-  <h1 style="margin:8px 0 6px;color:#FFFFFF;font-size:22px;line-height:1.3">${meno ? esc(meno) + ', p' : 'P'}ribudl${n === 1 ? 'a' : n <= 4 ? 'i' : 'o'} ${n} ${pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk')}</h1>
-  <div style="color:#A9A6BD;font-size:14px;margin-bottom:6px">${esc(popis(a))}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riadky}</table>
-  ${zvysok > 0 ? `<div style="color:#A9A6BD;font-size:14px;padding:6px 0 4px">a ${zvysok} ${pl(zvysok, 'ďalšia', 'ďalšie', 'ďalších')} na webe</div>` : ''}
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr><td bgcolor="#FFD24A" style="border-radius:100px">
-    <a href="${odkazFiltra(a)}" style="display:inline-block;padding:13px 24px;color:#0A0A14;font-size:15px;font-weight:700;text-decoration:none">Pozrieť ponuky</a>
-  </td></tr></table>
-</td></tr>
-<tr><td style="padding:18px 6px;color:#7D7A92;font-size:12px;line-height:1.6">
-  Tento e-mail ti posielame, lebo si si na Jobsy.sk zapol strážcu ponúk „${esc(popis(a))}“. Prichádza najviac raz denne a len keď pribudne niečo nové.<br>
-  <a href="${odhl}" style="color:#A9A6BD">Odhlásiť tohto strážcu</a> · <a href="${WEB}/app.html" style="color:#A9A6BD">Upraviť strážcov</a> · <a href="mailto:info@jobsy.sk" style="color:#A9A6BD">info@jobsy.sk</a>
-</td></tr>
-</table></td></tr></table></body></html>`;
+  const riadky = ukaz.map(j => E.ponuka({ nazov: j.title, odkaz: WEB + odkaz(j),
+    info: [j.company, j.city, j.type].filter(Boolean).join(' · '), mzda: j.pay ? MZDA.kratko(j.pay) : '' })).join('');
+  const html = E.obal({
+    stitok: 'Strážca ponúk',
+    nadpis: `${meno ? meno + ', p' : 'P'}ribudl${n === 1 ? 'a' : n <= 4 ? 'i' : 'o'} ${n} ${pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk')}`,
+    pod: popis(a),
+    telo: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riadky}</table>` +
+      (zvysok > 0 ? `<div style="color:${E.FARBA.tlmena};font-size:14px;padding:6px 0 4px">a ${zvysok} ${pl(zvysok, 'ďalšia', 'ďalšie', 'ďalších')} na webe</div>` : ''),
+    tlacidlo: 'Pozrieť ponuky', odkaz: odkazFiltra(a),
+    preco: `Tento e-mail ti posielame, lebo si si na Jobsy.sk zapol strážcu ponúk „${popis(a)}“. Prichádza najviac raz denne a len keď pribudne niečo nové.`,
+    pata: [['Odhlásiť tohto strážcu', odhl], ['Upraviť strážcov', WEB + '/app.html']]
+  });
   const text = `Strážca ponúk Jobsy.sk — ${popis(a)}\n\n` +
     ukaz.map(j => `${j.title}\n${[j.company, j.city, j.type].filter(Boolean).join(' · ')}${j.pay ? '\n' + MZDA.kratko(j.pay) : ''}\n${WEB + odkaz(j)}`).join('\n\n') +
     (zvysok > 0 ? `\n\na ${zvysok} ďalších: ${odkazFiltra(a)}` : '') +
     `\n\nOdhlásiť tohto strážcu: ${odhl}\nUpraviť strážcov: ${WEB}/app.html\n`;
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [a.email], reply_to: 'info@jobsy.sk', subject, html, text,
-    headers: { 'List-Unsubscribe': `<${odhl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    headers: E.odhlasenie(odhl)
   };
 }
 

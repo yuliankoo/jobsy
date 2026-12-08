@@ -9,6 +9,7 @@ const webpush = require('web-push');
 const { SB, KEY, WEB, esc, odkaz } = require('./_spolocne');
 const MZDA = require('./_mzda');
 const { KS, vzd } = require('./_mesta');
+const E = require('./_email');
 
 const VAPID_PUBLIC = 'BDRQSx-tw9USQD3o5ktRWTFkx89wJ4W718N256pRZz85qlGH338xwlUgzO020n4hCsEiW9AeHD7PoftKsVyzFtw';
 const NAJVIAC = 50;
@@ -50,36 +51,21 @@ function email(v, k) {
   const pay = j.pay ? MZDA.kratko(j.pay) : '';
   const dist = k.vzd < 1 ? 'v tvojom meste' : '≈ ' + Math.round(k.vzd) + ' km od teba';
   const subject = 'Súrne ' + kedy + ': ' + j.title + ' · ' + j.city;
-  const html = `<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#0B0A14">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B0A14" style="background:#0B0A14">
-<tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="padding:0 4px 18px;color:#FFFFFF;font-size:22px;font-weight:800;letter-spacing:-.5px">jobsy<span style="color:#FFD24A">.</span>sk</td></tr>
-<tr><td bgcolor="#15131F" style="background:#15131F;border:1px solid #2A2640;border-radius:18px;padding:24px 22px">
-  <div style="color:#FFD24A;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700">⚡ Súrne · ${esc(kedy)}</div>
-  <h1 style="margin:8px 0 6px;color:#FFFFFF;font-size:22px;line-height:1.3">${meno ? esc(meno) + ', f' : 'F'}irma v okolí hľadá ${v.ludi === 1 ? 'človeka' : v.ludi + ' ľudí'}</h1>
-  <div style="color:#FFFFFF;font-size:18px;font-weight:700;margin-top:14px">${esc(j.title)}</div>
-  <div style="color:#A9A6BD;font-size:14px;margin-top:4px">${esc([j.company, j.city + ' (' + dist + ')'].filter(Boolean).join(' · '))}</div>
-  ${pay ? `<div style="color:#FFD24A;font-size:16px;font-weight:700;margin-top:8px">${esc(pay)}</div>` : ''}
-  ${v.pozn ? `<div style="color:#E6E4F2;font-size:14px;margin-top:10px">${esc(v.pozn)}</div>` : ''}
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="#FFD24A" style="border-radius:100px">
-    <a href="${prihl}" style="display:inline-block;padding:13px 24px;color:#0A0A14;font-size:15px;font-weight:700;text-decoration:none">Mám čas — prihlásiť sa</a>
-  </td></tr></table>
-  <div style="margin-top:12px"><a href="${WEB + odkaz(j)}" style="color:#A9A6BD;font-size:13px">Celý inzerát</a></div>
-</td></tr>
-<tr><td style="padding:18px 6px;color:#7D7A92;font-size:12px;line-height:1.6">
-  Tento e-mail ti posielame, lebo máš na Jobsy.sk v profile zapnuté „Súrne zmeny v okolí“. Dostaneš najviac 2 za deň.<br>
-  <a href="${odhl}" style="color:#A9A6BD">Vypnúť súrne zmeny</a> · <a href="${WEB}/app.html?tab=profil" style="color:#A9A6BD">Upraviť profil</a> · <a href="mailto:info@jobsy.sk" style="color:#A9A6BD">info@jobsy.sk</a>
-</td></tr>
-</table></td></tr></table></body></html>`;
+  const html = E.obal({
+    stitok: '⚡ Súrne · ' + kedy, stitokZlty: true,
+    nadpis: `${meno ? meno + ', f' : 'F'}irma v okolí hľadá ${v.ludi === 1 ? 'človeka' : v.ludi + ' ľudí'}`,
+    telo: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${E.ponuka({ nazov: j.title,
+      info: [j.company, j.city + ' (' + dist + ')'].filter(Boolean).join(' · '), mzda: pay, pozn: v.pozn })}</table>`,
+    tlacidlo: 'Mám čas — prihlásiť sa', odkaz: prihl, druhy: ['Celý inzerát', WEB + odkaz(j)],
+    preco: 'Tento e-mail ti posielame, lebo máš na Jobsy.sk v profile zapnuté „Súrne zmeny v okolí“. Dostaneš najviac 2 za deň.',
+    pata: [['Vypnúť súrne zmeny', odhl], ['Upraviť profil', WEB + '/app.html?tab=profil']]
+  });
   const text = `Súrne ${kedy} — firma v okolí hľadá ${v.ludi === 1 ? 'človeka' : v.ludi + ' ľudí'}\n\n${j.title}\n` +
     `${[j.company, j.city + ' (' + dist + ')'].filter(Boolean).join(' · ')}${pay ? '\n' + pay : ''}${v.pozn ? '\n' + v.pozn : ''}\n\n` +
     `Mám čas — prihlásiť sa: ${prihl}\nCelý inzerát: ${WEB + odkaz(j)}\n\nVypnúť súrne zmeny: ${odhl}\n`;
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [k.email], reply_to: 'info@jobsy.sk', subject, html, text,
-    headers: { 'List-Unsubscribe': `<${odhl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    headers: E.odhlasenie(odhl)
   };
 }
 
