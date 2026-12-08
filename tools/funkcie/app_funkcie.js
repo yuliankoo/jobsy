@@ -6,7 +6,7 @@
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penErr:'',penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
+  email:null,pen:null,penUl:null,penErr:'',penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */

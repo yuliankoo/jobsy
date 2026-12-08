@@ -1960,7 +1960,7 @@ function viewChat(){
     return `
     <h1 class="h-page">Správy</h1>
     <div class="sub">Správy chodia naživo — druhá strana ich vidí okamžite.</div>
-    ${me.role!=='admin'?pushPanel():''}
+    ${me.role!=='admin'?pushPanel()+emailPanel():''}
     <div class="chat">
       <div class="contacts">
         ${contacts.length?contacts.map(c=>`
@@ -4316,6 +4316,23 @@ Object.assign(window.act,{
   }
 });
 /* ================= /NOVÉ FUNKCIE ================= */
+/* ---------- e-mailové upozornenia (Správy): zapnúť / vypnúť ---------- */
+function emailPanel(){
+  if(!me||!me.real||me.role==='admin')return '';
+  if(FN.email==null){FN.email='?';fnRpc('jobsy_email_stav').then(d=>{FN.email=d===false?'vyp':d===true?'zap':'';if(me&&tab==='chat'&&!modal)render();});return '';}
+  if(FN.email!=='zap'&&FN.email!=='vyp')return '';
+  const co=me.role==='company'?'E-maily o nových prihláškach a správach chodia na':'E-maily o nových správach chodia na';
+  return FN.email==='zap'
+    ?`<div class="push-ok em-ok"><span><span aria-hidden="true">✉️</span> <span>${co}</span> <b data-nt>${esc(me.email||'')}</b></span><button class="lnk" type="button" onclick="act.emailPrepni(false)">Vypnúť</button></div>`
+    :`<div class="push-ok em-ok"><span><span aria-hidden="true">✉️</span> <span>E-mailové upozornenia sú vypnuté.</span></span><button class="lnk" type="button" onclick="act.emailPrepni(true)">Zapnúť</button></div>`;
+}
+Object.assign(window.act,{
+  async emailPrepni(on){
+    const {error}=await sb.rpc('jobsy_email_nastav',{p_on:on});
+    if(error){toast(chybaFn(error)?'E-mailové upozornenia sa zapnú po spustení SQL (časť 18).':'Nepodarilo sa: '+error.message,true);return;}
+    FN.email=on?'zap':'vyp';render();toast(on?'E-mailové upozornenia sú zapnuté':'E-mailové upozornenia sú vypnuté');
+  }
+});
 /* preklady nových funkcií pre uchádzača (EN / UA) */
 Object.assign(EN,{
  'Hodnotenie od ľudí, ktorých firma prijala':'Rating from people this company hired',
@@ -4443,6 +4460,10 @@ Object.assign(UK,{
  'Hodnotiť sa dá najskôr deň po prijatí.':'Оцінити можна щонайменше через день після прийняття.',
  'Rezervovať si termín môže len uchádzač.':'Забронювати час може лише кандидат.'
 });
+Object.assign(EN,{'E-maily o nových správach chodia na':'E-mails about new messages go to','E-mailové upozornenia sú vypnuté.':'E-mail notifications are off.',
+ 'Vypnúť':'Turn off','Zapnúť':'Turn on','E-mailové upozornenia sú zapnuté':'E-mail notifications are on','E-mailové upozornenia sú vypnuté':'E-mail notifications are off'});
+Object.assign(UK,{'E-maily o nových správach chodia na':'Листи про нові повідомлення надходять на','E-mailové upozornenia sú vypnuté.':'Сповіщення e-mail вимкнено.',
+ 'Vypnúť':'Вимкнути','Zapnúť':'Увімкнути','E-mailové upozornenia sú zapnuté':'Сповіщення e-mail увімкнено','E-mailové upozornenia sú vypnuté':'Сповіщення e-mail вимкнено'});
 UK_PAT.push([/^([1-5]) z 5$/,'$1 з 5']);
 EN_PAT.push([/^([1-5]) z 5$/,'$1 of 5']);
 /* štítky stĺpcov na mobile (data-l) prekladáme tiež */
@@ -4553,7 +4574,7 @@ async function loadRealProfile(user){
       ico:(prof&&prof.ico)||'',icoOk:!!(prof&&prof.ico_ok),icoName:(prof&&prof.ico_name)||'',
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
   OV.edit=false;OV.vysl=null;OV.ico='';
-  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null});
+  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null});
   err='';tab='overview';
   try{const qt=new URLSearchParams(location.search).get('tab');
     if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}

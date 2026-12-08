@@ -453,3 +453,17 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Firma klikne **Mám záujem** → uvidí meno a môže písať (uchádzačovi príde správa),
   alebo **Zamietnuť** → uchádzač dostane zdvorilú správu a meno sa neodhalí.
 - Meno sa odhalí aj vtedy, keď uchádzač firme sám napíše alebo si rezervuje skúšobnú zmenu.
+
+## 28. E-mailové upozornenia o prihláškach a správach (nové, SQL časť 18)
+
+- **Nová prihláška → e-mail firme** (najviac 1 za hodinu; v e-maile je aj počet ďalších čakajúcich).
+- **Nová správa → e-mail príjemcovi** (od toho istého človeka najviac 1 za 2 hodiny; nič, keď si
+  práve píšete). Rozhodnutie firmy (prijatý / zamietnutý), rezervácia skúšobnej zmeny a „Mám záujem“
+  chodia ako správa, takže o nich dostane e-mail aj uchádzač.
+- **Ranná pripomienka firme** (v rámci denného cronu `/api/straz`, 7:00): keď jej prihlášky čakajú
+  3 a viac dní a lehota 7 dní ešte neuplynula — najviac raz za deň.
+- Posiela `/api/push` (spolu s upozornením do telefónu — jedno nezávisí od druhého) a `/api/straz`.
+  Komu a či vôbec, rozhoduje databáza (`jobsy_email_ciel`, `jobsy_email_pripomienky`).
+- Vypnutie: v aplikácii v záložke **Správy** alebo odkazom v každom e-maile (`/api/odhlasit?e=…`,
+  aj „one-click“ v Gmaile). Hromadná správa z administrácie e-maily neposiela.
+- `?nanecisto=1` pri `/api/straz` ukáže aj počet firiem na pripomienku (`pripomienky.firiem`).

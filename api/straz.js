@@ -6,6 +6,7 @@
 const { SB, KEY, WEB, esc, odkaz } = require('./_spolocne');
 const MZDA = require('./_mzda');
 const { KS, vzd } = require('./_mesta');
+const UPOZ = require('./_upozornenia');
 
 const bez = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const pekne = { 'B. Bystrica': 'B. Bystrica' };
@@ -141,8 +142,13 @@ module.exports = async (req, res) => {
     if (m.length) posli.push({ a, mail: email(a, m), n: m.length });
     else bezNovych.push(a.id);
   }
+  /* ranná pripomienka firmám, ktorým prihlášky čakajú na odpoveď (samostatne — strážcu to neovplyvní) */
+  let pripomienky;
+  try { pripomienky = await UPOZ.rannePripomienky(tajne, nanecisto); }
+  catch (e) { pripomienky = { chyba: e.message.slice(0, 200) }; }
+
   if (nanecisto) {
-    return json(res, 200, { nanecisto: true, strazcov: alerts.length, novychPonuk: jobs.length,
+    return json(res, 200, { nanecisto: true, pripomienky, strazcov: alerts.length, novychPonuk: jobs.length,
       emailov: posli.length, ukazka: posli.slice(0, 5).map(p => ({ komu: p.a.email.replace(/^(.).*@/, '$1…@'), predmet: p.mail.subject, ponuk: p.n })) });
   }
 
@@ -164,7 +170,7 @@ module.exports = async (req, res) => {
   }
   try { if (hotove.length) await rpc('jobsy_straz_hotovo', { p_token: tajne, p_ids: hotove }); }
   catch (e) { chyby.push(e.message); }
-  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby });
+  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby, pripomienky });
 };
 module.exports.sedi = sedi;
 module.exports.email = email;

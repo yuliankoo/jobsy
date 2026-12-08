@@ -52,7 +52,43 @@ async function surne(req, res, t) {
     : stranka('Už je vypnuté', `<h1>Súrne zmeny už máš vypnuté</h1><p>Nič ďalšie netreba robiť.</p><a class="b" href="${WEB}/ponuky.html">Pozrieť ponuky</a>`));
 }
 
+async function emaily(req, res, t) {
+  if (req.method !== 'POST') {
+    res.statusCode = 200;
+    return res.end(stranka('Vypnúť e-mailové upozornenia', `<h1>Vypnúť e-maily o prihláškach a správach?</h1>
+      <p>Už ti nebudeme posielať e-maily o nových prihláškach, správach ani pripomienky. V aplikácii ich uvidíš ďalej a znova ich zapneš v záložke Správy.</p>
+      <form method="post" action="/api/odhlasit?e=${t}"><button type="submit">Vypnúť</button></form>
+      <a class="s" href="${WEB}/app.html">Nie, späť do aplikácie</a>`));
+  }
+  let ok = false;
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/jobsy_email_odhlas', {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_t: t })
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    ok = (await r.json()) === true;
+  } catch (e) {
+    res.statusCode = 503;
+    return res.end(stranka('Skús to znova', `<h1>Nepodarilo sa to</h1><p>Skús to o chvíľu znova alebo nám napíš na <a href="mailto:info@jobsy.sk" style="color:inherit">info@jobsy.sk</a>.</p>`));
+  }
+  res.statusCode = 200;
+  return res.end(ok
+    ? stranka('Vypnuté', `<h1>Hotovo, e-mailové upozornenia sú vypnuté</h1><p>Nové prihlášky a správy uvidíš v aplikácii. Znova ich zapneš v záložke Správy.</p><a class="b" href="${WEB}/app.html">Otvoriť aplikáciu</a>`)
+    : stranka('Už je vypnuté', `<h1>E-mailové upozornenia už máš vypnuté</h1><p>Nič ďalšie netreba robiť.</p><a class="b" href="${WEB}/app.html">Otvoriť aplikáciu</a>`));
+}
+
 module.exports = async (req, res) => {
+  const e = String((req.query && req.query.e) || '');
+  if (e) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (!UUID.test(e)) {
+      res.statusCode = 400;
+      return res.end(stranka('Neplatný odkaz', `<h1>Odkaz nie je platný</h1><p>E-mailové upozornenia vypneš aj v aplikácii v záložke Správy.</p><a class="b" href="${WEB}/app.html?tab=chat">Otvoriť aplikáciu</a>`));
+    }
+    return emaily(req, res, e);
+  }
   const s = String((req.query && req.query.s) || '');
   if (s) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

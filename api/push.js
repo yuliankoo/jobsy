@@ -1,10 +1,11 @@
-/* Upozornenie do telefónu / počítača (web push) po novej správe alebo prihláške.
+/* Upozornenie po novej správe alebo prihláške: do telefónu / počítača (web push) a e-mailom.
    Volá ho prehliadač odosielateľa hneď po uložení: POST {typ:'msg'|'prihlaska', id}
    s hlavičkou Authorization: Bearer <prihlasovací token zo Supabase>.
-   Komu poslať, zistí databáza (jobsy_push_ciel) — overí, že udalosť naozaj spravil volajúci,
-   a každú udalosť pustí len raz. Potrebuje VAPID_PRIVATE_KEY a CRON_SECRET vo Verceli. */
+   Komu poslať, zistí databáza (jobsy_push_ciel, jobsy_email_ciel) — overí, že udalosť naozaj spravil
+   volajúci, a každú udalosť pustí len raz. Potrebuje CRON_SECRET, VAPID_PRIVATE_KEY a RESEND_API_KEY vo Verceli. */
 const webpush = require('web-push');
 const { SB, KEY } = require('./_spolocne');
+const UPOZ = require('./_upozornenia');
 
 const VAPID_PUBLIC = 'BDRQSx-tw9USQD3o5ktRWTFkx89wJ4W718N256pRZz85qlGH338xwlUgzO020n4hCsEiW9AeHD7PoftKsVyzFtw';
 
@@ -25,31 +26,11 @@ async function rpc(fn, body) {
   return t ? JSON.parse(t) : null;
 }
 
-module.exports = async (req, res) => {
-  if (req.method !== 'POST') return json(res, 405, { error: 'len POST' });
-  const priv = (process.env.VAPID_PRIVATE_KEY || '').trim(), tajne = (process.env.CRON_SECRET || '').trim();
-  if (!priv || tajne.length < 32) return json(res, 200, { poslane: 0, dovod: 'upozornenia nie sú nastavené' });
-
-  const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!tok || tok.length > 4000) return json(res, 401, { error: 'prihlás sa' });
-  let user;
-  try {
-    const u = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + tok } });
-    if (!u.ok) return json(res, 401, { error: 'prihlás sa' });
-    user = await u.json();
-  } catch (e) { return json(res, 502, { error: 'overenie zlyhalo' }); }
-
-  let b = req.body;
-  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
-  const typ = b && b.typ, id = Number(b && b.id);
-  if (!['msg', 'prihlaska'].includes(typ) || !Number.isSafeInteger(id) || id <= 0) return json(res, 400, { error: 'zlá požiadavka' });
-
-  let c;
-  try { c = await rpc('jobsy_push_ciel', { p_token: tajne, p_od: user.id, p_typ: typ, p_id: id }); }
-  catch (e) { return json(res, 502, { error: 'databáza' }); }
+async function pushCast(priv, tajne, od, typ, id) {
+  if (!priv) return { poslane: 0 };
+  const c = await rpc('jobsy_push_ciel', { p_token: tajne, p_od: od, p_typ: typ, p_id: id });
   const subs = (c && c.subs) || [];
-  if (!subs.length) return json(res, 200, { poslane: 0 });
-
+  if (!subs.length) return { poslane: 0 };
   webpush.setVapidDetails('mailto:info@jobsy.sk', VAPID_PUBLIC, priv);
   const payload = JSON.stringify({ title: String(c.title || 'Jobsy.sk').slice(0, 80), body: String(c.body || '').slice(0, 160),
     url: c.url || '/app.html', tag: c.tag || 'jobsy' });
@@ -65,6 +46,33 @@ module.exports = async (req, res) => {
     }
   }));
   if (mrtve.length) { try { await rpc('jobsy_push_mrtve', { p_token: tajne, p_endpoints: mrtve }); } catch (e) {} }
-  return json(res, 200, { poslane, zmazane: mrtve.length });
+  return { poslane, zmazane: mrtve.length };
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return json(res, 405, { error: 'len POST' });
+  const priv = (process.env.VAPID_PRIVATE_KEY || '').trim(), tajne = (process.env.CRON_SECRET || '').trim();
+  if (tajne.length < 32) return json(res, 200, { poslane: 0, dovod: 'upozornenia nie sú nastavené' });
+
+  const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!tok || tok.length > 4000) return json(res, 401, { error: 'prihlás sa' });
+  let user;
+  try {
+    const u = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + tok } });
+    if (!u.ok) return json(res, 401, { error: 'prihlás sa' });
+    user = await u.json();
+  } catch (e) { return json(res, 502, { error: 'overenie zlyhalo' }); }
+
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  const typ = b && b.typ, id = Number(b && b.id);
+  if (!['msg', 'prihlaska'].includes(typ) || !Number.isSafeInteger(id) || id <= 0) return json(res, 400, { error: 'zlá požiadavka' });
+
+  /* push a e-mail nezávisle — keď jedno zlyhá, druhé aj tak odíde */
+  const [p, e] = await Promise.all([
+    pushCast(priv, tajne, user.id, typ, id).catch(() => ({ poslane: 0, chyba: true })),
+    UPOZ.poUdalosti(tajne, user.id, typ, id).catch(() => 'chyba')
+  ]);
+  return json(res, 200, { poslane: p.poslane || 0, zmazane: p.zmazane || 0, email: e === true ? 1 : 0, chyba: !!p.chyba || e === 'chyba' });
 };
 module.exports.VAPID_PUBLIC = VAPID_PUBLIC;

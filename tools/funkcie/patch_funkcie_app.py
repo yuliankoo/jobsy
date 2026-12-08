@@ -14,8 +14,8 @@ def rep(old, new, n=1):
 
 css = (D / 'app_funkcie.css').read_text()
 rep('</style>', css + '</style>')
-js = (D / 'app_funkcie.js').read_text()
-i18n = (D / 'app_funkcie_i18n.js').read_text()
+js = (D / 'app_funkcie.js').read_text() + (D / 'app_email.js').read_text()
+i18n = (D / 'app_email_i18n.js').read_text() + (D / 'app_funkcie_i18n.js').read_text()
 rep('/* ================= /UKRAJINČINA ================= */\n',
     '/* ================= /UKRAJINČINA ================= */\n' + js + i18n)
 
@@ -94,7 +94,7 @@ rep("""<button class="tab ${tab===k?'on':''}" ${tab===k?'aria-current="page"':''
 # po prihlásení
 rep("""  OV.edit=false;OV.vysl=null;OV.ico='';
   err='';tab='overview';""", """  OV.edit=false;OV.vysl=null;OV.ico='';
-  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null});
+  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null});
   err='';tab='overview';""")
 rep("""  /* firma čaká na overenie → ukáž jej názov z registra */""",
     """  try{funkciePoPrihlaseni();}catch(e){}
@@ -102,6 +102,7 @@ rep("""  /* firma čaká na overenie → ukáž jej názov z registra */""",
 # chat firmy: anonymné prihlášky nemajú workerId
 rep("""    if(me.role==='company')R.apps.forEach(a=>ids.add(a.workerId));""",
     """    if(me.role==='company')R.apps.forEach(a=>{if(a.workerId)ids.add(a.workerId);});""")
+rep("""${me.role!=='admin'?pushPanel():''}""", """${me.role!=='admin'?pushPanel()+emailPanel():''}""")
 # admin: kontrola hodnotení
 rep("""    ${panelNahlasenia()}
     ${panelRegistracie()}""", """    ${panelNahlasenia()}
