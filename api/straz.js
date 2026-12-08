@@ -122,7 +122,8 @@ module.exports = async (req, res) => {
       const s = await fetch('https://api.resend.com/emails', { method: 'POST',
         headers: { Authorization: 'Bearer ' + kluc, 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
       const t = await s.text();
-      return json(res, s.ok ? 200 : 502, { skuska: true, ok: s.ok, resend: t.slice(0, 300) });
+      return json(res, s.ok ? 200 : 502, { skuska: true, ok: s.ok, resend: t.slice(0, 300),
+        kluc: { dlzka: kluc.length, zacina: kluc.slice(0, 3), bodky: /\.\.\.|…/.test(kluc) } });
     } catch (e) { return json(res, 502, { error: e.message }); }
   }
 
