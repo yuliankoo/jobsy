@@ -9,12 +9,12 @@ var MZDA = require('./_mzda');
 var TRH=(function(){
   var MIN=[{od:'2026-01-01',rok:2026,mes:915,h:5.259},{od:'2027-01-01',rok:2027,mes:972,h:5.586}];
   var PR={rok:2025,sr:1620,
-    kraj:{'Bratislava':[1949,'Bratislavský kraj','Bratislava Region'],
-          'Trenčín':[1522,'Trenčiansky kraj','Trenčín Region'],
-          'Prešov':[1285,'Prešovský kraj','Prešov Region']},
-    odv:{'Gastro':[969,'ubytovanie a stravovanie','accommodation and food services'],
-         'Výroba':[1743,'priemysel','industry'],
-         'Predaj':[1518,'obchod','retail and wholesale']}};
+    kraj:{'Bratislava':[1949,'Bratislavský kraj','Bratislava Region','Братиславський край'],
+          'Trenčín':[1522,'Trenčiansky kraj','Trenčín Region','Тренчинський край'],
+          'Prešov':[1285,'Prešovský kraj','Prešov Region','Пряшівський край']},
+    odv:{'Gastro':[969,'ubytovanie a stravovanie','accommodation and food services','готельно-ресторанна сфера'],
+         'Výroba':[1743,'priemysel','industry','промисловість'],
+         'Predaj':[1518,'obchod','retail and wholesale','торгівля']}};
   function minimum(d){
     var iso=(d||new Date()).toISOString().slice(0,10),m=MIN[0];
     MIN.forEach(function(x){if(x.od<=iso)m=x;});
@@ -42,8 +42,15 @@ var TRH=(function(){
   }
   function html(j,EN){
     var c=porovnaj(j);if(!c)return '';
-    var eu=function(v,h){return (h?String(v.toFixed(2)).replace('.',EN?'.':','):MZDA.pekne(Math.round(v)))+' €'+(h?(EN?'/h':'/h'):'');};
-    var L=EN?{t:'Pay compared',s:'How this offer compares with official figures',
+    var UK=EN==='uk',NI=UK?3:EN?2:1;
+    var eu=function(v,h){return (h?String(v.toFixed(2)).replace('.',EN&&!UK?'.':','):MZDA.pekne(Math.round(v)))+' €'+(h?(UK?'/год':'/h'):'');};
+    var L=UK?{t:'Зарплата в порівнянні',s:'Як ця вакансія виглядає порівняно з офіційними даними',
+        min:'Мінімальна зарплата {r}',minh:'Мінімальна погодинна ставка {r}',sr:'Середня зарплата у Словаччині (2025)',
+        kraj:'Середня — {n} (2025)',odv:'Середня в галузі «{n}» (2025)',
+        cmp:'Порівнюємо: {v}',mid:'середина діапазону',
+        warn:'Сума нижча за мінімальну зарплату, встановлену законом. І за трудовим договором, і за угодою (dohoda) роботодавець має платити щонайменше мінімум.',
+        src:'Середню зарплату підвищують високі доходи — більшість людей заробляє менше за середню. Джерело: Статистичне управління Словаччини (2025 рік); мінімальна зарплата: Міністерство праці Словаччини.'}
+      :EN?{t:'Pay compared',s:'How this offer compares with official figures',
         min:'Minimum wage {r}',minh:'Minimum hourly wage {r}',sr:'Average wage in Slovakia (2025)',
         kraj:'Average, {n} (2025)',odv:'Average in {n} (2025)',
         cmp:'Compared: {v}',mid:'middle of the range',
@@ -57,7 +64,7 @@ var TRH=(function(){
         src:'Priemer zvyšujú vysoké platy — väčšina ľudí zarába menej ako priemer. Zdroj: Štatistický úrad SR (rok 2025), minimálna mzda: MPSVR SR.'};
     var h=c.jed==='h';
     var rows=c.rows.map(function(z){
-      var lab=z.k==='min'?(h?L.minh:L.min).replace('{r}',z.rok):z.k==='sr'?L.sr:(z.k==='kraj'?L.kraj:L.odv).replace('{n}',z.n[EN?2:1]);
+      var lab=z.k==='min'?(h?L.minh:L.min).replace('{r}',z.rok):z.k==='sr'?L.sr:(z.k==='kraj'?L.kraj:L.odv).replace('{n}',z.n[NI]);
       var cls=z.k==='min'?(z.v<z.ref?'bad':'ok'):(z.p>=0?'ok':'lo');
       var p=(z.p>0?'+':z.p<0?'−':'±')+Math.abs(z.p)+' %';
       return '<div class="trh-r '+cls+'"><span class="trh-l">'+lab+'</span><span class="trh-v">'+eu(z.ref,h)+'</span><span class="trh-p">'+p+'</span></div>';

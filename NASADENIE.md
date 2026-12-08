@@ -1,0 +1,387 @@
+# Jobsy.sk — nasadenie
+
+## 1. Súbory
+
+```
+index.html            úvodná stránka (SK)
+index-en.html         úvodná stránka (EN)
+ponuky.html           zoznam ponúk (SK)
+ponuky-en.html        zoznam ponúk (EN)
+app.html              aplikácia a prihlásenie
+podmienky.html        podmienky používania
+sukromie.html         ochrana súkromia
+og/                   obrázky pre náhľad odkazu
+emaily/               Supabase šablóny e-mailov (nenahrávajú sa na web)
+archiv/               pôvodný index — záloha, Google ho neindexuje
+supabase-nastavenie.sql
+CNAME  .nojekyll  robots.txt  sitemap.xml
+```
+
+## 2. Nasadenie (Vercel)
+
+Web beží na **Verceli** (projekt `jobsy-web`), ktorý je napojený na repozitár
+`yuliankoo/jobsy`. Čokoľvek nahráš do repozitára (vetva `main`), je do pár sekúnd na jobsy.sk.
+
+- Doména `jobsy.sk` aj `www.jobsy.sk` smeruje na Vercel (DNS vo Websupporte netreba meniť).
+- GitHub Pages je vypnutý — nie je potrebný.
+- Súbory `NASADENIE.md`, `*.sql`, `emaily/` a `archiv/` sa na web nenasadia (`.vercelignore`).
+- Ak by sa nová verzia na webe neobjavila: Vercel → jobsy-web → Settings → Git — musí byť
+  napojený `yuliankoo/jobsy`.
+
+## 3. Čísla v hero — spusti SQL (dôležité)
+
+Pod nadpisom sú tri údaje: aktívne ponuky, uchádzači (`profiles.role = 'worker'`)
+a firmy (`profiles.role = 'company'`). Rátajú sa naživo pri každom načítaní.
+
+Neprihlásený návštevník ale do `profiles` pravdepodobne nevidí (RLS), takže bez
+ďalšieho kroku by sa ukázal len počet ponúk.
+
+**Riešenie:** otvor Supabase → SQL Editor a spusti `supabase-nastavenie.sql`.
+Vytvorí funkciu `jobsy_stats()`, ktorá vráti iba tri čísla — žiadne mená ani
+e-maily. Stránka ju zavolá ako prvú; ak neexistuje, skúsi priame dotazy; ak
+ani tie neprejdú, údaj sa skryje. Vymyslené číslo sa nikdy nezobrazí.
+
+## 4. Prihlásenie a admin
+
+**Zabudnuté heslo** posiela e-mail cez Supabase a po kliknutí na odkaz sa
+v `app.html` otvorí formulár na nové heslo. Aby to fungovalo:
+
+- Supabase → Authentication → URL Configuration → **Redirect URLs** pridaj
+  `https://jobsy.sk/app.html`
+- šablóna *Reset password* z priečinka `emaily/` musí byť nahratá v Supabase
+
+**Admin — okamžité aktualizácie.** Prehľad sa sám obnovuje každú minútu.
+Ak chceš, aby sa zmeny ukazovali hneď (nová registrácia, prihláška…), zapni
+vo Supabase → Database → Replication (Realtime) tabuľky `profiles`, `jobs`
+a `applications`. Bez toho to funguje tiež, len s oneskorením do minúty.
+
+## 5. Po nasadení
+
+Pretlač cache náhľadu odkazu (obrázok sa zmenil, v URL je `?v=5`):
+- Facebook / Messenger: https://developers.facebook.com/tools/debug/
+- LinkedIn: https://www.linkedin.com/post-inspector/
+
+V Google Search Console odošli znovu `sitemap.xml` — pribudli anglické stránky
+s väzbami `hreflang`.
+
+## 6. Ako funguje obsah
+
+- **Ponuky** na úvodnej stránke aj v `ponuky.html` sa ťahajú z tabuľky `jobs`
+  (`active = true`). Keď je ponuka jedna, balíček sa nepripína.
+- **Pás pod hero** sa skladá z kategórií a miest reálnych ponúk. Keď ich je
+  menej ako štyri, zobrazia sa len vlastnosti platformy.
+- **Rotujúce slovo v nadpise** si samo prispôsobí veľkosť, aby sa nikdy neorezalo.
+
+---
+
+## 7. SEO a favicon (aktualizované)
+
+### Prečo Google ukazoval glóbus namiesto loga
+Favicon bol zapísaný ako `data:image/svg+xml`. Google **SVG ako favicon nepodporuje**
+a data URI nevie stiahnuť, takže dosadil vlastný glóbus. Teraz sú v koreni skutočné
+súbory, ktoré Google podporuje:
+
+```
+favicon.ico          16 / 32 / 48 / 64 / 96 / 256 px v jednom súbore
+icon-96.png          pre prehliadače
+icon-192.png         pre Android
+icon-512.png         pre inštaláciu na plochu
+apple-touch-icon.png 180 px pre iOS (bez priehľadnosti)
+site.webmanifest
+```
+
+Na to, aby sa objavil vo výsledkoch:
+1. Súbory musia byť **v koreni domény** (`https://jobsy.sk/favicon.ico`).
+2. `robots.txt` púšťa `Googlebot-Image` k ikonám — už je nastavené.
+3. Google číta favicon **len z domovskej stránky**, preto je `<link rel="icon">` v `index.html`.
+4. Po nasadení daj v Search Console **Požiadať o indexovanie** na `https://jobsy.sk/`.
+   Google favicon prekresľuje pri prehľadávaní domovskej stránky — trvá to niekoľko
+   dní až týždňov.
+
+### Titulky a popisy
+Prepísané podľa toho, ako sa na Slovensku hľadá práca. Najsilnejšie výrazy sú
+*práca*, *ponuky práce*, *voľné pracovné miesta*, *brigády*, *práca + mesto*,
+*práca z domu*.
+
+| Stránka | Titulok | Znakov |
+|---|---|---|
+| index.html | Ponuky práce a brigády \| Jobsy.sk | 33 |
+| ponuky.html | Voľné pracovné miesta a brigády \| Jobsy.sk | 42 |
+| index-en.html | Jobs and part-time work in Slovakia \| Jobsy.sk | 46 |
+| ponuky-en.html | Job openings and part-time work \| Jobsy.sk | 42 |
+
+Titulky sú krátke zámerne — Google ich do ~60 znakov nekráti a kratší titulok
+s kľúčovým slovom hneď na začiatku má vyššiu mieru preklikov. Popisy sú do 110
+znakov bez marketingových omáčok.
+
+Kľúčové slová nie sú len v meta značkách, ale aj vo viditeľnom texte — `<h1>` na
+stránke ponúk je teraz „Ponuky práce" a nadpis sekcie na úvodnej „Aktuálne ponuky
+práce a brigád".
+
+### Google Jobs (najväčšia príležitosť)
+Do detailu ponuky sa teraz vkladá štruktúrovaný záznam `JobPosting` — to je formát,
+z ktorého Google skladá modrý panel s ponukami práce nad výsledkami.
+
+**Zatiaľ to však stačiť nebude.** Google vyžaduje, aby mala **každá ponuka vlastnú
+URL** (napr. `/praca/skladnik-trnava-12`), ktorá sa dá samostatne prehľadať. Jobsy má
+teraz všetky ponuky pod `ponuky.html#job-12` a `#fragment` Google berie ako tú istú
+stránku.
+
+Čo treba na spustenie v Google Jobs:
+1. Presunúť web na Vercel (GitHub Pages to nevie) a vygenerovať stránku pre každú
+   ponuku — `/praca/[slug]` s dátami zo Supabase.
+2. Do sitemapy pridať URL všetkých aktívnych ponúk a pri vypnutí ponuky vrátiť 404
+   alebo 410 — Google na to dosť tlačí.
+3. Overiť cez Rich Results Test a v Search Console sledovať zostavu „Pracovné ponuky".
+
+Až potom sa ponuky môžu zobrazovať priamo vo vyhľadávaní. Je to najväčší zdroj
+návštevnosti, aký pracovný portál môže mať.
+
+### Ďalší krok, ktorý sa oplatí
+Stránky pre mestá — `/praca-bratislava`, `/praca-kosice`, `/brigady-zilina`.
+Slováci hľadajú prácu takmer vždy s mestom a takéto stránky sa umiestňujú oveľa
+lepšie než jedna spoločná stránka s filtrami.
+
+---
+
+## 8. Čo treba spustiť v Supabase (dôležité)
+
+V súbore `supabase-nastavenie.sql` je osem častí. Spusti ho celý v SQL Editore (dá sa spustiť aj opakovane).
+Prvých päť:
+
+1. **funkcia `jobsy_stats()`** — čísla na úvodnej stránke,
+2. **unikátny index na prihlášky** — jeden uchádzač sa na tú istú ponuku
+   neprihlási dvakrát,
+3. **predvolené hodnoty** `applications.status = 'wait'` a `jobs.active = true`,
+4. **poistka na mzdu** — nová alebo zmenená mzda môže mať najviac 40 znakov,
+5. **oprava kategórie** „Nəqliyyat və logistika“ → „Doprava a logistika“.
+
+Bod 2 a 3 vyšli z testovania: aplikácia predtým ukladala novú ponuku bez `active`
+a prihlášku bez `status`. Ak stĺpce nemajú v databáze predvolenú hodnotu, ponuka
+sa nezobrazí nikomu a prihláška ostane bez stavu. V kóde je to už doplnené, SQL
+je poistka pre riadky vytvorené inými cestami.
+
+## 9. Mzda v ponukách (nové)
+
+- Firma zadáva mzdu do polí **suma · do (nepovinné) · obdobie** (€ / mesiac, hodina,
+  deň, jednorazovo) a krátky doplnok (napr. „provízia“). Pod poľami hneď vidí, ako sa
+  mzda zobrazí na webe. Dlhý text sa už vložiť nedá.
+- Staré ponuky s dlhým textom web zobrazí krátko — „8 Eur / Hodina + Provizia“ ako
+  **8 € / h + provízia**, „Od 85 € za každý odpracovaný deň“ ako **od 85 € / deň**.
+  Keď v texte suma nie je (odkaz na zákon), karta ukáže „podľa platových tabuliek“
+  a celý pôvodný text je v detaile ponuky.
+- Admin ich nájde v **Prehľad → Treba riešiť** alebo vo filtri **Ponuky → Uprav mzdu**
+  a môže ich opraviť tlačidlom **Upraviť** (firma sa pri úprave neprepíše).
+- Výbery kategórie, mesta a typu majú pevné hodnoty a `translate="no"` — automatický
+  prekladač prehliadača už nemôže uložiť preloženú kategóriu.
+
+## 10. Dashboard na mobile (nové)
+
+Sekcie (Prehľad, Používatelia, Ponuky, Prihlášky, Správy) sú na mobile v **lište dole**
+ako v appke — všetky naraz, s ikonkou, bez posúvania do strany. Hore ostáva logo,
+prepínač motívu, meno s rolou a odhlásenie.
+
+## 11. Garancia odpovede a čistá mzda (nové)
+
+- **Garancia odpovede:** firma má na každú prihlášku 7 dní. Uchádzač vidí „odpoveď do 14. 12.“,
+  firma vidí, koľko dní jej zostáva, a v prehľade upozornenie. Po 7 dňoch sa prihláška uzavrie
+  ako „bez odpovede“ (funkcia `jobsy_auto_close` v databáze, spúšťa ju aplikácia). Firma môže
+  uchádzača prijať aj potom.
+- **Štatistika odpovedí firmy** (percento a zvyčajný čas) sa na webe ukáže až po 3 uzavretých
+  prihláškach. Firmy, ktoré odpovedajú do 2 dní na 80 % a viac prihlášok, majú na karte štítok
+  „odpovedá do 1 dňa / do 2 dní“.
+- **Koľko dostaneš na ruku:** v detaile ponuky je orientačný výpočet čistej mzdy pre zamestnanca
+  aj pre študenta na dohodu (parametre 2026 a 2027 sú v kóde, objekt `NETTO`). Pri zmene zákonov
+  stačí upraviť čísla v `P` v každom HTML súbore.
+- **Radenie podľa mzdy** v zozname ponúk (prepočet na hodinu).
+- **Nahlásiť** pri prihláške uchádzača otvorí e-mail na info@jobsy.sk.
+
+SQL: po nasadení spusti `supabase-nastavenie.sql` znova celý. Na konci uvidíš aj stĺpec
+`uzavrete_po_7_dnoch` — koľko starých prihlášok sa práve uzavrelo.
+
+## 12. Admin panel (nové)
+
+Po nasadení spusti `supabase-nastavenie.sql` znova celý (časť 7 pridáva práva admina).
+Na konci výsledku pribudol stĺpec `ochrana_tabuliek` — pri každej tabuľke má byť ✓.
+
+**Čo admin vie:**
+- **Ponuky:** upraviť hocijakú ponuku (aj firmu a stav), pridať ponuku za firmu alebo za firmu
+  bez účtu („Iná firma — spravuje Jobsy“, prihlášky prídu adminovi), duplikovať, hromadne
+  aktivovať / pozastaviť / zmazať, filter „Staré (60+ dní)“.
+- **Ľudia:** detail človeka (e-mail, registrácia, posledné prihlásenie, jeho ponuky alebo
+  prihlášky), úprava mena, mesta a roly, správa, blokovanie, úplné zmazanie účtu.
+- **Prihlášky:** prijať / zamietnuť za firmu, zmazať.
+- **Nástroje:** oznam na webe (úvod, ponuky SK/EN aj v aplikácii), hromadná správa uchádzačom
+  alebo firmám, export do Excelu, stav nastavenia, záznam zmien.
+- **Hľadať všade:** lupa v hlavičke alebo Ctrl/⌘ + K.
+
+**Bezpečnosť:** práva kontroluje databáza, nie len stránka. Rolu admina si nikto nepridá sám
+(ani pri registrácii), admin si ju nevie omylom odobrať a súkromné konverzácie iných ľudí
+admin nečíta — môže len posielať správy a mazať.
+
+## 13. Overenie firiem a ochrana pred podvodmi (nové)
+
+Po nasadení spusti `supabase-nastavenie.sql` znova celý (časť 8). Vo výsledku pribudne
+stĺpec `overene_firmy` a v `ochrana_tabuliek` tabuľka `reports` — aj tá musí mať ✓.
+
+**Ako overenie funguje:**
+1. Firma v Prehľade zadá IČO a klikne „Vyhľadať v registri“ — web ho nájde v registri
+   právnických osôb (RPO) a ukáže názov, sídlo a dátum vzniku. Zaniknutú firmu odoslať nedá.
+2. „Požiadať o overenie“ → firma čaká na schválenie.
+3. Admin to vidí v Prehľade („firiem čaká na overenie“) a v Používateľoch (filter
+   „Na overenie“). V detaile firmy sa načíta register, porovná sa názov s profilom
+   a e-mailová doména a upozorní, ak rovnaké IČO používa aj iný účet.
+4. **Pred overením over, že za firmu koná naozaj tento človek** — e-mail z domény firmy
+   alebo telefonát na číslo z jej webu. Samotné IČO nestačí — IČO hocijakej firmy si
+   môže napísať ktokoľvek.
+5. „Overiť firmu“ → pri jej ponukách sa na webe ukáže odznak ✓ Overená firma (karty,
+   detail, úvodná stránka) a firma dostane správu. „Zamietnuť žiadosť“ / „Zrušiť overenie“
+   fungujú rovnako.
+
+Odznak nastaví len admin — databáza nedovolí firme overiť sa sama (ani pri registrácii).
+Zahraničnú firmu (bez slovenského IČO) vieš overiť ručne — web sa opýta na potvrdenie.
+
+**Ochrana pred podvodnými ponukami:**
+- Pri neoverenej firme vidí uchádzač v detaile ponuky upozornenie: neplatiť vopred,
+  neposielať doklady ani číslo karty pred podpisom zmluvy.
+- **Nahlásiť ponuku** (v detaile každej ponuky, aj bez prihlásenia): dôvod + poznámka.
+  Nahlásenia vidí len admin v Nástrojoch → „Nahlásené ponuky“ — tlačidlom „Stiahnuť z webu“
+  ponuku pozastaví. Jednu ponuku sa dá nahlásiť najviac 10× za hodinu (proti zahlteniu).
+- **Kontrola textu:** keď firma píše v ponuke o poplatkoch, kaucii, WhatsAppe/Telegrame,
+  kryptomenách alebo pýta rodné číslo či kópiu dokladov, web ju upozorní (druhým klikom
+  ponuku aj tak uloží) a databáza ponuku označí. Admin ju nájde vo filtri „Podozrivé“.
+  „Bez poplatkov“ a podobné formulácie sa neoznačujú.
+
+Register: `api.statistics.sk/rpo/v1` (verejné údaje RPO, licencia CC BY 4.0). Aktualizuje sa
+raz denne — úplne nová firma v ňom môže chvíľu chýbať, vtedy ju over ručne.
+
+
+## 14. Ochrana registrácie (nové)
+
+**Ako to funguje:**
+- Bez potvrdeného e-mailu sa nedá prihlásiť (nastavenie Supabase „Confirm email“), takže
+  falošný účet nevie reagovať na ponuky ani písať. Databáza to navyše stráži sama — prihlášku,
+  ponuku ani správu bez potvrdeného e-mailu nevloží, ani keby sa potvrdzovanie omylom vyplo.
+- Do čísel na úvodnej stránke sa rátajú len účty s potvrdeným e-mailom.
+- **Pri registrácii web skontroluje e-mail:** či doména existuje a prijíma poštu, preklepy
+  (gmial.com → ponúkne gmail.com), jednorazové schránky (mailinator, yopmail…) a zjavne
+  vymyslené adresy a mená (kokot@kokot.com, test@…, „asdf“). Bežné priezvisko ako
+  „Peter Kokot“ alebo jan.kokot@gmail.com prejde. Uchádzač musí zadať meno aj priezvisko.
+- Rovnaké pravidlá (okrem overenia domény) kontroluje aj Supabase cez **Auth Hook** —
+  nedá sa to obísť ani priamym volaním API.
+- Kto nepotvrdil e-mail, pri prihlásení dostane tlačidlo „Poslať potvrdenie znova“.
+
+**Jednorazové zapnutie hooku (Supabase):** Authentication → Auth Hooks → Add hook →
+„Before User Created“ → typ **Postgres** → schéma `public` → funkcia `jobsy_hook_signup` → Create.
+(SQL časť 9 musí byť spustená predtým.)
+
+**V admin paneli → Nástroje → Registrácie:** zoznam účtov bez potvrdeného e-mailu
+(poslať potvrdenie znova / zmazať, hromadne zmazať staršie ako 7 dní) a zakázané domény
+(pridať vlastnú, napr. kokot.com, alebo ju znova povoliť). V Používateľoch je filter
+„Nepotvrdený e-mail“.
+
+Rodné číslo ani číslo dokladu sa nepýta — kontroluje sa len, či e-mail a meno nie sú vymyslené.
+
+## 15. Vloženie inzerátu z textu (nové)
+
+Pri novej ponuke je nad formulárom „Máš inzerát už napísaný?“. Firma vloží text
+(napr. z Profesie alebo z Wordu), klikne na **Vyplniť formulár** a Jobsy rozpozná
+názov, kategóriu, mesto, úväzok, mzdu, nástup, počet miest, popis, náplň,
+požiadavky a benefity. Všetko beží v prehliadači, bez AI a bez odosielania textu
+inam. Firma pred uložením všetko skontroluje; čo sa nenašlo, Jobsy vypíše.
+Nič netreba nastavovať.
+
+## 16. Profil uchádzača a „Firmy ma môžu osloviť“ (nové)
+
+- Uchádzač má záložku **Profil**: meno, mesto, pár viet o sebe, akú prácu hľadá
+  (najviac 6), zručnosti, jazyky, vodičák, kedy môže pracovať.
+- Prepínač **Firmy ma môžu osloviť** je predvolene vypnutý. Keď ho zapne,
+  firmy ho nájdu v záložke **Kandidáti** a napíšu mu cez Správy.
+- Firmy nikdy nevidia e-mail ani telefón. Vidia len ľudí s potvrdeným e-mailom,
+  ktorí nie sú zablokovaní a oslovenie si sami zapli.
+- Údaje sú v samostatnej tabuľke `worker_profiles` (nie v `profiles`, ktoré
+  vidí každý prihlásený). Číta ich len uchádzač sám a admin; firmy ich dostanú
+  len cez funkciu `jobsy_kandidati`.
+- Zapína sa spustením časti 10 zo súboru `supabase-nastavenie.sql`
+  (súbor sa dá spustiť celý znova, nič sa nepokazí).
+
+## 17. Mzda v porovnaní (nové)
+
+V detaile ponuky (aj na stránke ponuky pre Google) je box **Mzda v porovnaní**:
+mzda z ponuky oproti minimálnej mzde, priemernej mzde v SR a — kde to Štatistický
+úrad uviedol presne — priemeru v kraji a v odvetví. Firma pri zadávaní mzdy hneď
+vidí upozornenie, ak je suma pod minimálnou mzdou.
+
+Použité čísla (nič nie je odhadnuté):
+- minimálna mzda 2026: 915 € / 5,259 € za hodinu (nariadenie vlády č. 245/2025 Z. z.),
+  od 1. 1. 2027: 972 € / 5,586 € za hodinu (oznámenie MPSVR SR č. 232/2026 Z. z.) —
+  prepne sa samo podľa dátumu;
+- priemerná mzda v SR za rok 2025: 1 620 € (ŠÚ SR, 3. 3. 2026);
+- kraje 2025: Bratislavský 1 949 €, Trenčiansky 1 522 €, Prešovský 1 285 €;
+- odvetvia 2025: ubytovanie a stravovanie 969 €, priemysel 1 743 €, obchod 1 518 €.
+
+Pri brigáde, stáži a skrátenom úväzku s mesačnou sumou sa s priemerom neporovnáva
+(nepoznáme počet hodín). Pri hodinovej mzde sa porovnáva len s minimálnou
+hodinovou mzdou. Čísla sú v súbore `api/_trh.js` a v `ponuky.html` (blok TRH) —
+raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba doplniť.
+
+## 18. Vzdialenosť a cesta do práce (nové)
+
+- V ponukách je pri meste nový výber **„+ okolie do 30 / 50 / 100 km“** a v zozname
+  miest **📍 Moja poloha** (prehliadač sa opýta na povolenie; poloha sa nikam
+  neukladá ani neposiela). Karty potom ukazujú vzdialenosť a dá sa radiť „Najbližšie“.
+- Vzdialenosť je vzdušnou čiarou medzi centrami miest (Bratislava, Trnava, Trenčín,
+  Nitra, Žilina, B. Bystrica, Prešov, Košice). „Iné mesto“ a „Remote“ nemajú súradnice,
+  preto sa pri filtri podľa km nezobrazia.
+- V detaile ponuky je box **Cesta do práce**: uchádzač napíše, odkiaľ pôjde, a jedným
+  klikom otvorí trasu autom alebo MHD / vlakom v Mapách Google. Miesto odchodu si
+  prehliadač zapamätá pre ďalšie ponuky.
+- Nič netreba nastavovať.
+
+## 19. Strážca ponúk — e-mail s novými ponukami (nové)
+
+- Uchádzač má v záložke **Ponuky** box „Strážca ponúk“: uloží si filter (kategória,
+  mesto + okolie, úväzok, slovo) — najviac 5. Na verejnej stránke ponúk je tlačidlo
+  **„Posielať mi nové ponuky e-mailom“**, ktoré prenesie aktuálny filter do aplikácie.
+- Každé ráno (cca 7:00, Vercel Cron `0 6 * * *` UTC) `/api/straz` pošle cez Resend
+  jeden e-mail na strážcu, ak pribudli nové ponuky. Nič nové = žiadny e-mail.
+- E-mail má odkaz aj hlavičku na **odhlásenie jedným klikom** (`/api/odhlasit`).
+  Chodí len na potvrdené e-maily a nie zablokovaným účtom.
+- Databáza: časť 11 v `supabase-nastavenie.sql` (tabuľky `job_alerts`, `jobsy_tajne`).
+- Vo Verceli (Settings → Environment Variables, Production) musia byť:
+  - `CRON_SECRET` — rovnaká hodnota ako v Supabase v tabuľke `jobsy_tajne` (riadok `straz`),
+  - `RESEND_API_KEY` — kľúč z Resendu s právom „Sending access“ pre doménu jobsy.sk.
+  Po zmene premenných treba nové nasadenie (stačí ľubovoľný commit).
+- Kontrola bez odosielania: `GET /api/straz?nanecisto=1` s hlavičkou
+  `Authorization: Bearer <CRON_SECRET>`; skúšobný e-mail na info@jobsy.sk: `?skuska=1`.
+
+## 20. Upozornenia do telefónu — web push (nové)
+
+- V záložke **Správy** si uchádzač aj firma zapnú „Upozornenia do telefónu“.
+  Upozornenie príde pri novej správe (aj keď firma prijme / odmietne prihlášku) a firme
+  pri novej prihláške — aj keď Jobsy nemajú otvorené. Klik otvorí správnu záložku.
+- Android / počítač: funguje v Chrome, Edge aj Firefoxe. **iPhone:** najprv treba Jobsy
+  pridať na plochu (Safari → Zdieľať → Pridať na plochu) a upozornenia zapnúť v appke
+  otvorenej z plochy — tak to Apple dovoľuje. Aplikácia to uchádzačom sama vysvetlí.
+- Pri odhlásení sa upozornenia na danom zariadení vypnú.
+- Súbory: `sw.js` (service worker len na upozornenia, nič neukladá do cache),
+  `api/push.js`, `package.json` (knižnica web-push), `site.webmanifest` (štart v aplikácii).
+- Databáza: časť 12 v `supabase-nastavenie.sql` (`push_subs`, `push_sent`). Odbery iných
+  ľudí sa do prehliadača nikdy nedostanú — komu poslať, zistí len server s tajným kľúčom.
+- Vo Verceli musí byť `VAPID_PRIVATE_KEY` (súkromný kľúč k verejnému kľúču v
+  `api/push.js` a `app.html`) a `CRON_SECRET` (ten istý ako pre strážcu ponúk).
+
+## 21. Ukrajinčina pre uchádzačov (nové)
+
+- Nové stránky **index-ua.html** a **ponuky-ua.html** (prepínač SK / EN / UA v hlavičke,
+  `hreflang="uk"` na všetkých jazykových verziách aj v sitemap.xml).
+- Vznikajú z anglických stránok skriptom `tools/ua/build_ua.py` s prekladmi v
+  `index_uk.py` a `ponuky_uk.py`. **Keď sa zmení index-en.html alebo ponuky-en.html,
+  treba UA verziu vygenerovať znova** (inak ostane stará).
+- Aplikácia (`app.html?lang=uk` alebo prepínač SK/UA na prihlásení a v hornej lište
+  uchádzača): prihlásenie, registrácia a celé rozhranie uchádzača po ukrajinsky.
+  Firma a admin ostávajú vždy po slovensky. Voľba jazyka sa pamätá v prehliadači.
+- Neprekladá sa obsah: názvy ponúk, popisy, mená firiem, správy — tie píšu firmy.
+  Mzdy, kategórie, mestá a úväzky sa zobrazia po ukrajinsky, hodnoty v databáze ostávajú.
+- Oznam z administrácie: uchádzač v ukrajinčine uvidí anglický text oznamu (ak je vyplnený).
+- E-mail s potvrdením registrácie (Supabase) ostáva po slovensky.
