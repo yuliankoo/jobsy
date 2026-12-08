@@ -123,7 +123,8 @@ module.exports = async (req, res) => {
         headers: { Authorization: 'Bearer ' + kluc, 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
       const t = await s.text();
       return json(res, s.ok ? 200 : 502, { skuska: true, ok: s.ok, resend: t.slice(0, 300),
-        kluc: { dlzka: kluc.length, zacina: kluc.slice(0, 3), bodky: /\.\.\.|…/.test(kluc) } });
+        kluc: { dlzka: kluc.length, zacina: kluc.slice(0, 3), bodky: /\.\.\.|…/.test(kluc) },
+        vapid: (v => ({ dlzka: v.length, zacina: v.slice(0, 3) }))((process.env.VAPID_PRIVATE_KEY || '').trim()) });
     } catch (e) { return json(res, 502, { error: e.message }); }
   }
 
