@@ -66,6 +66,16 @@ module.exports = async (req, res) => {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const typ = b && b.typ, id = Number(b && b.id);
+  /* ukážka e-mailov pre admina (Nástroje) — len na jeho vlastnú adresu */
+  if (typ === 'ukazka') {
+    try {
+      const a = await fetch(SB + '/rest/v1/rpc/jobsy_is_admin', { method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!a.ok || (await a.json()) !== true) return json(res, 403, { error: 'len pre admina' });
+      if (!user.email) return json(res, 400, { error: 'účet nemá e-mail' });
+      return json(res, 200, { ukazka: await UPOZ.ukazka(user.email), komu: user.email });
+    } catch (e) { return json(res, 502, { error: String(e.message || e).slice(0, 200) }); }
+  }
   if (!['msg', 'prihlaska'].includes(typ) || !Number.isSafeInteger(id) || id <= 0) return json(res, 400, { error: 'zlá požiadavka' });
 
   /* push a e-mail nezávisle — keď jedno zlyhá, druhé aj tak odíde */

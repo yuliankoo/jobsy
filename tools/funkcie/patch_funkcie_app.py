@@ -14,7 +14,7 @@ def rep(old, new, n=1):
 
 css = (D / 'app_funkcie.css').read_text()
 rep('</style>', css + '</style>')
-js = (D / 'app_funkcie.js').read_text() + (D / 'app_email.js').read_text()
+js = (D / 'app_funkcie.js').read_text() + (D / 'app_email.js').read_text() + (D / 'app_ukazka.js').read_text()
 i18n = (D / 'app_email_i18n.js').read_text() + (D / 'app_funkcie_i18n.js').read_text()
 rep('/* ================= /UKRAJINČINA ================= */\n',
     '/* ================= /UKRAJINČINA ================= */\n' + js + i18n)
@@ -107,5 +107,6 @@ rep("""${me.role!=='admin'?pushPanel():''}""", """${me.role!=='admin'?pushPanel(
 rep("""    ${panelNahlasenia()}
     ${panelRegistracie()}""", """    ${panelNahlasenia()}
     ${panelRegistracie()}
-    ${panelRecenzie()}""")
+    ${panelRecenzie()}
+    ${panelUkazkaEmailov()}""")
 p.write_text(s); print('OK', len(s))

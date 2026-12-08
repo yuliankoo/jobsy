@@ -138,4 +138,26 @@ async function rannePripomienky(tajne, nanecisto) {
   return { firiem: zoz.length, odoslane: Math.min(100, zoz.length) };
 }
 
-module.exports = { poUdalosti, rannePripomienky, sprava, prihlaska, pripomienka };
+/* ukážka pre admina: všetky tri e-maily s vymyslenými údajmi, len na jeho vlastnú adresu */
+async function ukazka(email) {
+  const tok = '00000000-0000-4000-8000-000000000000';
+  const zajtra = new Date(Date.now() + 864e5).toISOString(), pozajtra = new Date(Date.now() + 2 * 864e5).toISOString();
+  const maily = [
+    prihlaska({ email, tok, od_meno: 'Ján Novák (ukážka)', nazov: 'Barista — víkendy', cakaju: 3 }),
+    sprava({ email, tok, meno: 'Admin', od_meno: 'Kávové Vlny (ukážka)', text: 'Dobrý deň, vaša prihláška na „Barista — víkendy“ bola prijatá. Kedy viete nastúpiť?' }),
+    pripomienka({ email, tok, pocet: 2, lehota: zajtra, zoznam: [{ kto: 'Anonymný uchádzač', pozicia: 'Barista — víkendy', lehota: zajtra },
+      { kto: 'Eva Malá', pozicia: 'Skladník', lehota: pozajtra }] })
+  ].map(m => Object.assign(m, { subject: '[Ukážka] ' + m.subject }));
+  const k = kluc();
+  if (!k) throw new Error('chýba RESEND_API_KEY');
+  const r = await fetch('https://api.resend.com/emails/batch', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json',
+      'Idempotency-Key': 'ukazka-' + email + '-' + new Date().toISOString().slice(0, 16) },
+    body: JSON.stringify(maily)
+  });
+  if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return maily.length;
+}
+
+module.exports = { poUdalosti, rannePripomienky, ukazka, sprava, prihlaska, pripomienka };
