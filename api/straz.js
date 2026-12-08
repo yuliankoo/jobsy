@@ -2,7 +2,7 @@
    Spúšťa ho Vercel Cron (vercel.json). Vercel posiela hlavičku Authorization: Bearer CRON_SECRET.
    Tá istá hodnota je v Supabase v tabuľke jobsy_tajne (k = 'straz'), inak databáza dávku nevydá.
    ?nanecisto=1 — nič neodošle ani neoznačí, len vráti, čo by sa poslalo.
-   ?skuska=1    — pošle jeden ukážkový e-mail na info@jobsy.sk. */
+   ?skuska=1    — pošle jeden ukážkový e-mail na info@jobsy.sk (alebo &komu=svanky11@gmail.com). */
 const { SB, KEY, WEB, esc, odkaz } = require('./_spolocne');
 const MZDA = require('./_mzda');
 const { KS, vzd } = require('./_mesta');
@@ -117,7 +117,9 @@ module.exports = async (req, res) => {
       const r = await fetch(SB + '/rest/v1/jobs?select=id,title,company_name,cat,city,type,pay,created_at&active=eq.true&order=created_at.desc&limit=3',
         { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
       const rows = (await r.json()).map(j => Object.assign({}, j, { company: j.company_name }));
-      const m = email({ id: 0, token: '00000000-0000-4000-8000-000000000000', od: 0, email: 'info@jobsy.sk', meno: 'Jobsy' }, rows);
+      const SKUSKA_KOMU = ['info@jobsy.sk', 'svanky11@gmail.com'];
+      const komu = SKUSKA_KOMU.includes(String(req.query.komu || '').toLowerCase()) ? String(req.query.komu).toLowerCase() : 'info@jobsy.sk';
+      const m = email({ id: 0, token: '00000000-0000-4000-8000-000000000000', od: 0, email: komu, meno: 'Jobsy' }, rows);
       m.subject = '[Skúška] ' + m.subject;
       const s = await fetch('https://api.resend.com/emails', { method: 'POST',
         headers: { Authorization: 'Bearer ' + kluc, 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
