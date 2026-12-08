@@ -302,6 +302,21 @@ a.jc{color:inherit;text-decoration:none}
 #panel .trh-warn{margin:.6rem 0 0;padding:.65rem .8rem;border-radius:12px;font-size:.84rem;line-height:1.5;
   border:1px solid color-mix(in srgb,#FF7A85 45%,var(--edge));background:color-mix(in srgb,#FF7A85 8%,transparent)}
 #panel .trh-src{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
+.sel[hidden]{display:none}
+#geo-msg{margin:.7rem 0 0;font-size:.84rem;color:var(--mute)}
+.jc .foot .km{color:var(--ink);font-weight:600;white-space:nowrap}
+#panel .cesta{margin-top:1.1rem;padding:1rem 1.1rem 1.05rem;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
+#panel .cs-l{display:block;font-size:.84rem;color:var(--mute)}
+#panel .cs-l span{display:block;margin-bottom:.35rem}
+#panel .cs-in{width:100%;border:1px solid var(--edge);background:transparent;color:var(--ink);border-radius:12px;
+  padding:.65rem .8rem;font:inherit;font-size:16px}
+#panel .cs-in:focus{outline:2px solid var(--sun);outline-offset:1px;border-color:transparent}
+#panel .cs-a{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.7rem}
+#panel .cs-b{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.55rem .6rem;white-space:nowrap;border-radius:100px;
+  border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:600;transition:border-color .2s,background .2s}
+#panel .cs-b:hover{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 10%,transparent)}
+#panel .cs-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#panel .cs-n{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
 #panel .pnote{font-size:.84rem;line-height:1.55;color:var(--mute);margin:.9rem 0 0;
   padding:.75rem .9rem;border:1px solid var(--edge);border-radius:12px}
 #panel .pnote b{color:var(--ink);font-weight:600}
@@ -447,6 +462,7 @@ img,svg,video,canvas{max-width:100%}
   cursor:pointer;font-size:.85rem}
 .oznam button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #panel.on ~ .oznam{display:none}
+@media (max-width:380px){.logo,.nav a,.cta{white-space:nowrap}.nav{gap:.3rem}.cta{padding:.5rem .7rem;font-size:.76rem}.lang a{padding:.32rem .42rem}}
 </style>
 </head>
 <body>
@@ -489,6 +505,7 @@ img,svg,video,canvas{max-width:100%}
     <div class="chips" id="chips"></div>
     <div class="row2">
       <div class="sel"><select id="fCity" aria-label="City"></select></div>
+      <div class="sel" hidden><select id="fKm"></select></div>
       <div class="sel"><select id="fType" aria-label="Job type"></select></div>
       <div class="sel"><select id="fSort" aria-label="Sort"><option value="">Newest</option><option value="mzda">Highest pay</option></select></div>
       <button class="clear" id="clear" type="button" hidden>Clear filters</button>
@@ -497,6 +514,7 @@ img,svg,video,canvas{max-width:100%}
         <input id="q" type="search" placeholder="Search… (accountant, warehouse, barista)" aria-label="Search jobs" autocomplete="off">
       </label>
     </div>
+    <p id="geo-msg" hidden aria-live="polite"></p>
    </div>
   </div>
 
@@ -842,7 +860,7 @@ addEventListener('scroll',function(){hdr.classList.toggle('solid',scrollY>20);},
 })();
 
 /* ================= dáta ================= */
-var JOBS=[],F={cat:'',city:'',type:'',q:''},PORADIE='',FIRMY={};
+var JOBS=[],F={cat:'',city:'',type:'',q:'',km:0},PORADIE='',FIRMY={};
 var list=document.getElementById('list');
 
 function mapRow(r){
@@ -901,6 +919,11 @@ function filtre(){
         return '<option value="'+esc(x)+'"'+(val===x?' selected':'')+'>'+esc(x)+'</option>';}).join('');
   }
   napln(document.getElementById('fCity'),Object.keys(cities),'City',F.city);
+  var fc=document.getElementById('fCity');fc.options[0].insertAdjacentHTML('afterend','<option value="__moja"'+(F.city==='__moja'?' selected':'')+'>'+TX.csMoja+'</option>');if(F.city==='__moja')fc.value='__moja';
+  document.getElementById('fKm').setAttribute('aria-label',TX.csKmAria);kmVolby();
+  var fs=document.getElementById('fSort'),bl=fs.querySelector('option[value="blizko"]');
+  if(odkial()&&!bl)fs.insertAdjacentHTML('beforeend','<option value="blizko">'+TX.csBlizko+'</option>');
+  if(!odkial()&&bl){if(PORADIE==='blizko'){PORADIE='';fs.value='';}bl.remove();}
   napln(document.getElementById('fType'),Object.keys(types),'Type',F.type);
   document.getElementById('clear').hidden=!(F.cat||F.city||F.type||F.q);
 }
@@ -909,11 +932,14 @@ function vyber(){
   var q=F.q.trim().toLowerCase();
   return JOBS.filter(function(j){
     if(F.cat&&j.cat!==F.cat)return false;
-    if(F.city&&j.city!==F.city)return false;
+    if(F.city==='__moja'){if(POLOHA){var dm=vzd(POLOHA,KS[j.city]);if(dm===null||dm>F.km)return false;}}
+    else if(F.city&&F.km>0&&KS[F.city]){var dk=vzd(KS[F.city],KS[j.city]);if(dk===null||dk>F.km)return false;}
+    else if(F.city&&j.city!==F.city)return false;
     if(F.type&&j.type!==F.type)return false;
     if(q&&(j.title+' '+j.company+' '+j.city+' '+j.cat+' '+j.descr).toLowerCase().indexOf(q)<0)return false;
     return true;
   }).map(function(j,i){return {j:j,i:i};}).sort(function(a,b){
+    if(PORADIE==='blizko'&&odkial()){var x=kmJob(a.j),y=kmJob(b.j);return ((x===null?1e9:x)-(y===null?1e9:y))||(a.i-b.i);}
     if(PORADIE!=='mzda')return a.i-b.i;
     return (MZDA.naHodinu(b.j.pay)-MZDA.naHodinu(a.j.pay))||(a.i-b.i);
   }).map(function(x){return x.j;});
@@ -929,7 +955,7 @@ function kresli(){
       '<p>Try another city or category — or create a profile and we will let you know when something comes up.</p>'+
       '<button type="button" id="reset">Clear filters</button></div>';
     var r=document.getElementById('reset');
-    if(r)r.addEventListener('click',function(){F={cat:'',city:'',type:'',q:''};
+    if(r)r.addEventListener('click',function(){F={cat:'',city:'',type:'',q:'',km:0};
       document.getElementById('q').value='';filtre();kresli();});
     return;
   }
@@ -948,7 +974,7 @@ function kresli(){
       '<div class="who"><div class="av">'+esc(inicialy(j.company))+'</div>'+
         '<div><h3>'+esc(j.title)+'</h3><div class="firm">'+esc(j.company)+(over(j)?vbHtml(over(j).j?TX.jChip:TX.vb):'')+'</div></div></div>'+
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
-      '<div class="foot"><span>'+esc([f,m].filter(Boolean).join(' · '))+'</span>'+
+      '<div class="foot"><span>'+(kmJob(j)!==null?'<b class="km">'+kmTxt(kmJob(j))+'</b>'+(f||m?' · ':''):'')+esc([f,m].filter(Boolean).join(' · '))+'</span>'+
         '<span class="go">Details '+SIP+'</span></div>';
     el.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button===1)return;e.preventDefault();otvor(j.id,true);});
     el.addEventListener('pointermove',function(e){
@@ -963,7 +989,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',share:'Share this listing',shareOk:'Link copied',segAria:'Type of employment'};
+var TX={csT:'Getting there',csSub:'route in Google Maps',csVzd:'≈ {n} km as the crow flies',csOd:'Where are you coming from?',csPh:'e.g. Pezinok or your address',csAuto:'By car',csMhd:'Public transport',csNote:'The route opens in Google Maps. The company will tell you the exact workplace address.',csTu:'in town',csMoja:'📍 My location',csLen:'This city only',csPlus:'+ within {n} km',csDo:'within {n} km of me',csGeo:'Finding your location…',csGeoErr:'Could not get your location. Pick a city from the list.',csBlizko:'Nearest',csKmAria:'Distance',najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',share:'Share this listing',shareOk:'Link copied',segAria:'Type of employment'};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){
@@ -1145,6 +1171,74 @@ var TRH=(function(){
   return {MIN:MIN,PR:PR,minimum:minimum,porovnaj:porovnaj,html:html};
 })();
 /* ===== /TRH ===== */
+/* ===== CESTA — vzdialenosť a cesta do práce =====
+   Súradnice centier miest (WGS84). Vzdialenosť je vzdušnou čiarou; trasa sa
+   otvorí v Mapách Google až po kliknutí. Poloha z prehliadača sa nikam neukladá. */
+var KS={'Bratislava':[48.1486,17.1077],'Trnava':[48.3774,17.5872],'Trenčín':[48.8945,18.0444],
+  'Nitra':[48.3069,18.0864],'Žilina':[49.2231,18.7394],'B. Bystrica':[48.7363,19.1462],
+  'Prešov':[48.9985,21.2339],'Košice':[48.7164,21.2611]};
+var MAPY_N={'B. Bystrica':'Banská Bystrica'};
+var POLOHA=null;
+function vzd(a,b){
+  if(!a||!b)return null;
+  var r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r;
+  var x=Math.pow(Math.sin(dl/2),2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.pow(Math.sin(dg/2),2);
+  return 2*6371*Math.asin(Math.sqrt(x));
+}
+function odkial(){return F.city==='__moja'?POLOHA:(F.km>0?KS[F.city]||null:null);}
+function kmJob(j){var o=odkial();return o?vzd(o,KS[j.city]):null;}
+function kmTxt(d){return d===null?'':d<1?TX.csTu:'≈ '+Math.round(d)+' km';}
+function cestaUloz(v){try{localStorage.setItem('jobsy_odkial',String(v||'').slice(0,80));}catch(e){}}
+function cestaNacitaj(){try{return localStorage.getItem('jobsy_odkial')||'';}catch(e){return '';}}
+function cestaHtml(j){
+  if(!j.city||!KS[j.city])return '';
+  var pred=cestaNacitaj()||(F.km>0&&KS[F.city]&&F.city!==j.city?(MAPY_N[F.city]||F.city):'');
+  var d=kmJob(j);
+  return '<div class="cesta"><div class="trh-h"><b>'+TX.csT+'</b><span>'+(d!==null&&d>=1?TX.csVzd.replace('{n}',Math.round(d)):TX.csSub)+'</span></div>'+
+    '<label class="cs-l"><span>'+TX.csOd+'</span><input type="text" class="cs-in" maxlength="80" value="'+esc(pred)+'" placeholder="'+TX.csPh+'" autocomplete="address-level2" enterkeyhint="go"></label>'+
+    '<div class="cs-a"><a class="cs-b" data-m="driving" target="_blank" rel="noopener">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5M5 12h14M7.5 16.5v2M16.5 16.5v2"/><circle cx="8" cy="14.3" r=".6"/><circle cx="16" cy="14.3" r=".6"/></svg>'+TX.csAuto+'</a>'+
+    '<a class="cs-b" data-m="transit" target="_blank" rel="noopener">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M9 20l1.5-3.5M15 20l-1.5-3.5"/><circle cx="9.3" cy="13.6" r=".6"/><circle cx="14.7" cy="13.6" r=".6"/></svg>'+TX.csMhd+'</a></div>'+
+    '<p class="cs-n">'+TX.csNote+'</p></div>';
+}
+function cestaNapoj(j){
+  var box=panel.querySelector('.cesta');if(!box)return;
+  var inp=box.querySelector('.cs-in');
+  var ciel=(MAPY_N[j.city]||j.city)+', Slovensko';
+  function link(){
+    var o=inp.value.trim();
+    [].forEach.call(box.querySelectorAll('.cs-b'),function(a){
+      a.href='https://www.google.com/maps/dir/?api=1'+(o?'&origin='+encodeURIComponent(o):'')+
+        '&destination='+encodeURIComponent(ciel)+'&travelmode='+a.dataset.m;
+    });
+  }
+  inp.addEventListener('input',link);
+  inp.addEventListener('change',function(){cestaUloz(inp.value.trim());});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cestaUloz(inp.value.trim());box.querySelector('.cs-b').click();}});
+  [].forEach.call(box.querySelectorAll('.cs-b'),function(a){a.addEventListener('click',function(){cestaUloz(inp.value.trim());});});
+  link();
+}
+function kmVolby(){
+  var s=document.getElementById('fKm');if(!s)return;
+  var moja=F.city==='__moja',ok=moja||!!KS[F.city];
+  s.parentNode.hidden=!ok;
+  if(!ok)return;
+  var v=moja?[30,50,100,200]:[0,30,50,100];
+  if(moja&&!F.km)F.km=50;
+  s.innerHTML=v.map(function(n){return '<option value="'+n+'"'+(F.km===n?' selected':'')+'>'+
+    (n===0?TX.csLen:(moja?TX.csDo:TX.csPlus).replace('{n}',n))+'</option>';}).join('');
+}
+function geoZisti(){
+  var m=document.getElementById('geo-msg');
+  function chyba(){F.city='';F.km=0;POLOHA=null;filtre();kresli();if(m){m.hidden=false;m.textContent=TX.csGeoErr;}}
+  if(!navigator.geolocation){chyba();return;}
+  if(m){m.hidden=false;m.textContent=TX.csGeo;}
+  navigator.geolocation.getCurrentPosition(function(p){
+    POLOHA=[p.coords.latitude,p.coords.longitude];if(m)m.hidden=true;kmVolby();kresli();
+  },chyba,{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+}
+/* ===== /CESTA ===== */
 /* ================= detail ================= */
 var ov=document.getElementById('ov'),panel=document.getElementById('panel'),predtym=null;
 
@@ -1217,6 +1311,7 @@ function otvor(id,push){
       '<div><div class="k">Spots</div><div class="v">'+(j.spots||'—')+'</div></div>'+
       '<div><div class="k">Posted</div><div class="v">'+esc(cerstvost(j)||'—')+'</div></div>'+
     '</div>'+
+    cestaHtml(j)+
     (j.descr?'<div class="sect"><h4>About the job</h4><p>'+esc(j.descr)+'</p></div>':'')+
     zoznam('What you will do',j.tasks)+
     zoznam('What you need',j.req)+
@@ -1228,6 +1323,7 @@ function otvor(id,push){
     '<div class="apply"><a href="app.html">I am interested '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
+  cestaNapoj(j);
   repNapoj(j);
   var shb=panel.querySelector('.share-b');
   if(shb)shb.addEventListener('click',function(){var u=location.origin+odkazP(j);
@@ -1255,11 +1351,15 @@ addEventListener('popstate',function(){
 });
 
 /* ================= filtre — ovládanie ================= */
-document.getElementById('fCity').addEventListener('change',function(){F.city=this.value;kresli();});
+document.getElementById('fCity').addEventListener('change',function(){
+  F.city=this.value;F.km=0;var gm=document.getElementById('geo-msg');if(gm)gm.hidden=true;
+  if(F.city==='__moja'){F.km=50;filtre();if(POLOHA)kresli();else geoZisti();return;}
+  filtre();kresli();});
+document.getElementById('fKm').addEventListener('change',function(){F.km=+this.value||0;filtre();kresli();});
 document.getElementById('fType').addEventListener('change',function(){F.type=this.value;kresli();});
 document.getElementById('fSort').addEventListener('change',function(){PORADIE=this.value;kresli();});
 document.getElementById('clear').addEventListener('click',function(){
-  F={cat:'',city:'',type:'',q:''};document.getElementById('q').value='';filtre();kresli();});
+  F={cat:'',city:'',type:'',q:'',km:0};document.getElementById('q').value='';filtre();kresli();});
 var qt;
 document.getElementById('q').addEventListener('input',function(){
   var v=this.value;clearTimeout(qt);qt=setTimeout(function(){F.q=v;kresli();},180);});
