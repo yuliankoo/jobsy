@@ -693,6 +693,20 @@ img,svg,video,canvas{max-width:100%}
 .rep-list p{margin:.4rem 0 0;font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
 .rep-acts{display:flex;gap:.4rem;flex-wrap:wrap}
 @media(max-width:600px){.panel.ver-p,.panel.ver-ok{gap:.8rem}.ver-ic{width:36px;height:36px}.ver-f .btn{flex:1 1 100%}}
+.a-fix{display:block;margin-top:.6rem;background:none;border:1px solid currentColor;border-radius:100px;
+  color:inherit;font:inherit;font-size:.85rem;font-weight:600;padding:.5rem .9rem;cursor:pointer}
+.a-fix:hover{background:rgba(255,255,255,.06)}
+.reg-list{list-style:none;display:flex;flex-direction:column;gap:.45rem;margin-top:.6rem}
+.reg-list li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:.6rem .75rem;border:1px solid var(--rule);border-radius:12px}
+.reg-list li>div{min-width:0;flex:1 1 180px}
+.reg-list b{display:block;font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
+.reg-list small{color:var(--mute);font-size:.78rem;overflow-wrap:anywhere}
+.dom-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.dom-chips span{display:inline-flex;align-items:center;gap:.3rem;font-family:var(--mono);font-size:11px;
+  padding:.25rem .3rem .25rem .6rem;border:1px solid var(--rule);border-radius:100px}
+.dom-chips button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 .2rem}
+.dom-chips button:hover{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1053,6 +1067,45 @@ function myContacts(){
 const thread=(a,b)=>DB.msgs.filter(m=>(m.from===a&&m.to===b)||(m.from===b&&m.to===a)).sort((x,y)=>x.ts-y.ts);
 const msgCount=()=>(me&&me.real)?R.msgs.filter(m=>m.to===me.id).length:DB.msgs.filter(m=>m.to===me.id).length;
 
+/* ================= REGISTRÁCIA: KONTROLA E-MAILU =================
+   Rovnaké pravidlá kontroluje aj databáza (jobsy_hook_signup) — tu navyše
+   overíme, či doména existuje a prijíma poštu, a ponúkneme opravu preklepu. */
+const JEDNORAZOVE=new Set(['mailinator.com', 'mailinator.net', 'mailinator2.com', 'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'guerrillamail.biz', 'guerrillamailblock.com', 'sharklasers.com', 'grr.la', 'spam4.me', '10minutemail.com', '10minutemail.net', 'temp-mail.org', 'temp-mail.io', 'tempmail.com', 'tempmail.net', 'tempmail.dev', 'tempmailo.com', 'tmpmail.org', 'tmpmail.net', 'tempinbox.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'trashmail.com', 'trashmail.de', 'trash-mail.com', 'getnada.com', 'nada.email', 'dispostable.com', 'maildrop.cc', 'mailnesia.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'fakeinbox.com', 'throwawaymail.com', 'burnermail.io', 'spamgourmet.com', 'mailcatch.com', 'mytemp.email', 'tempr.email', 'discard.email', 'moakt.com', 'emailfake.com', 'fakemail.net', 'inboxkitten.com', 'mail.tm', 'mail.gw', 'minuteinbox.com', '1secmail.com', '1secmail.org', '1secmail.net', 'harakirimail.com', 'spambox.us', 'mailpoof.com', 'jetable.org', 'crazymailing.com', 'dropmail.me', 'emltmp.com', 'tmail.ws', 'mailsac.com', 'wegwerfmail.de', 'einrot.com', 'cuvox.de', 'armyspy.com', 'dayrep.com', 'fleckens.hu', 'gustr.com', 'jourrapide.com', 'rhyta.com', 'superrito.com', 'teleworm.us', 'anonbox.net', 'byom.de', 'tempail.com', 'tempmailaddress.com', 'email-temp.com', 'luxusmail.org', 'inboxbear.com']);
+const ZLE_SLOVA=new Set(['kokot', 'kokoti', 'kokotko', 'pica', 'pici', 'picus', 'picovina', 'picovinu', 'kurva', 'kurvy', 'kurvo', 'jebat', 'jebem', 'jebnuty', 'jebko', 'chuj', 'chuju', 'debil', 'debilko', 'kreten', 'hovno', 'sracka', 'buzerant', 'buzna', 'curak', 'zmrd', 'fuck', 'fucker', 'fuckyou', 'shit', 'asshole', 'bitch', 'penis', 'vagina', 'test', 'testik', 'tester', 'asdf', 'asdfgh', 'qwerty', 'qwertz', 'xxx', 'fake', 'spam', 'nobody', 'noreply', 'neexistuje', 'nikto', 'blabla', 'aaa', 'abc', 'abcd']);
+const PREKLEPY={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gnail.com':'gmail.com',
+  'gamil.com':'gmail.com','gmaill.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com',
+  'gmail.sk':'gmail.com','gmail.cz':'gmail.com','gmail.om':'gmail.com','gmeil.com':'gmail.com','gmsil.com':'gmail.com',
+  'azet.s':'azet.sk','azet.com':'azet.sk','azett.sk':'azet.sk','zoznam.s':'zoznam.sk','zoznam.com':'zoznam.sk',
+  'centrum.s':'centrum.sk','post.s':'post.sk','outlok.com':'outlook.com','outloo.com':'outlook.com','outlook.co':'outlook.com',
+  'outlook.con':'outlook.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.com',
+  'yaho.com':'yahoo.com','yahoo.co':'yahoo.com','yahoo.con':'yahoo.com','seznam.c':'seznam.cz','seznam.sk':'seznam.cz',
+  'icloud.co':'icloud.com','iclod.com':'icloud.com'};
+const bezDiak=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const lenZle=t=>{const x=bezDiak(t).split(/[^a-z0-9]+/).filter(Boolean);return x.length>0&&x.every(w=>ZLE_SLOVA.has(w));};
+async function kontrolaEmailu(em,meno){
+  em=String(em||'').trim().toLowerCase();
+  if(!/^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(em))return {chyba:'Skontroluj e-mail — napríklad jana.novakova@gmail.com.'};
+  const [lok,dom]=em.split('@');
+  if(PREKLEPY[dom])return {chyba:`Nemysleli ste ${lok}@${PREKLEPY[dom]}?`,oprava:lok+'@'+PREKLEPY[dom]};
+  const casti=dom.split('.'),znacka=casti[casti.length-2]||casti[0];
+  if(/(^|\.)(example\.(com|org|net)|test|invalid|localhost|local)$/.test(dom)||[...JEDNORAZOVE].some(d=>dom===d||dom.endsWith('.'+d)))
+    return {chyba:'Na túto adresu sa registrovať nedá. Použi svoju bežnú schránku (napr. Gmail, Azet, Outlook).'};
+  if(lenZle(lok)||ZLE_SLOVA.has(znacka)||/^(.)\1+$/.test(lok)||/^(.)\1+$/.test(znacka)||(meno&&lenZle(meno)))
+    return {chyba:'Použi prosím svoj skutočný e-mail a meno — na falošnú adresu ti nepríde potvrdenie a účet nebude fungovať.'};
+  /* existuje doména a prijíma poštu? pri výpadku kontroly registráciu nebrzdíme */
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(dom)+'&type=MX',{signal:ctl.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const j=await r.json();
+      if(j.Status===3)return {chyba:`Doména ${dom} neexistuje — skontroluj, čo máš napísané za @.`};
+      if(j.Status===0&&!(j.Answer||[]).some(a=>a.type===15))return {chyba:`Na doméne ${dom} nie je e-mailová schránka — skontroluj adresu.`};
+    }
+  }catch(e){}
+  return {ok:true,em};
+}
+let errBtn=null,fixVal='';
 /* ================= ACTIONS ================= */
 window.act={
   async login(e){
@@ -1061,12 +1114,14 @@ window.act={
     const em=$('#f-email').value.trim().toLowerCase(),pw=$('#f-pass').value;
     if(!em||!pw){err='Vyplň e-mail aj heslo.';okMsg='';render();return;}
     if(!sb){err='Nepodarilo sa pripojiť. Skontroluj internet a skús to znova.';render();return;}
-    busy=true;err='';okMsg='';render();
+    busy=true;err='';okMsg='';errBtn=null;render();
     const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
     busy=false;
     if(error){
-      err=/confirm/i.test(error.message)?'Najprv potvrď e-mail — odkaz ti prišiel do schránky.'
-                                        :'Nesprávny e-mail alebo heslo.';
+      if(/confirm/i.test(error.message)){
+        err='Najprv potvrď e-mail — odkaz ti prišiel do schránky. Nevidíš ho? Pozri aj Spam alebo Promo akcie.';
+        errBtn={t:'Poslať potvrdenie znova',on:'act.resendConfirm()'};
+      }else err='Nesprávny e-mail alebo heslo.';
       render();return;
     }
     await loadRealProfile(data.user);
@@ -1075,8 +1130,19 @@ window.act={
       err='Tento účet je zablokovaný. Ak ide o omyl, napíš na info@jobsy.sk.';render();
     }
   },
-  toReg(v){regMode=v;authMode=v?'register':'login';err='';okMsg='';render();},
-  toMode(m){authMode=m;regMode=(m==='register');err='';okMsg='';render();},
+  toReg(v){regMode=v;authMode=v?'register':'login';err='';okMsg='';errBtn=null;render();},
+  toMode(m){authMode=m;regMode=(m==='register');err='';okMsg='';errBtn=null;render();},
+  fixMail(){const i=$('#r-email');if(i&&fixVal)i.value=fixVal;err='';errBtn=null;fixVal='';render();const b=$('.a-btn');if(b)b.focus();},
+  async resendConfirm(){
+    const em=(($('#f-email')||{}).value||'').trim().toLowerCase();
+    if(!em||!sb||busy)return;
+    busy=true;render();
+    const {error}=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+    busy=false;errBtn=null;
+    if(error){err=/second|rate|security|limit/i.test(error.message)?'Odkaz sme ti poslali len pred chvíľou — skús to o minútu.':'Nepodarilo sa poslať: '+error.message;okMsg='';}
+    else{err='';okMsg='Poslali sme nový odkaz na '+em+'. Ak ho nevidíš do pár minút, pozri priečinok Spam alebo Promo akcie.';}
+    render();
+  },
   togglePw(){
     showPw=!showPw;
     document.querySelectorAll('.pw input').forEach(i=>i.type=showPw?'text':'password');
@@ -1116,20 +1182,30 @@ window.act={
     e.preventDefault();
     const n=$('#r-name').value.trim(),em=$('#r-email').value.trim(),pw=$('#r-pass').value;
     if(busy)return;
+    errBtn=null;
     if(!n){err=regRole==='worker'?'Doplň meno a priezvisko.':'Doplň názov firmy.';render();return;}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err='Skontroluj e-mail.';render();return;}
+    if(regRole==='worker'&&!/^[\p{L}][\p{L}'’.\-]*(\s+[\p{L}][\p{L}'’.\-]*)+$/u.test(n)){err='Napíš meno aj priezvisko — napríklad Jana Nováková.';render();return;}
+    if(regRole==='company'&&!/\p{L}.*\p{L}/u.test(n)){err='Doplň názov firmy.';render();return;}
     if(pw.length<6){err='Heslo musí mať aspoň 6 znakov.';render();return;}
     if(!sb){err='Nepodarilo sa pripojiť. Skontroluj internet a skús to znova.';render();return;}
     busy=true;err='';render();
-    const {data,error}=await sb.auth.signUp({email:em,password:pw,
+    const k=await kontrolaEmailu(em,n);
+    if(!k.ok){busy=false;err=k.chyba;fixVal=k.oprava||'';errBtn=k.oprava?{t:'Opraviť na '+k.oprava,on:'act.fixMail()'}:null;render();return;}
+    const {data,error}=await sb.auth.signUp({email:k.em,password:pw,
       options:{data:{role:regRole,name:n,city:$('#r-city').value},
                emailRedirectTo:location.origin+location.pathname}});
     busy=false;
-    if(error){err=/already|registered/i.test(error.message)?'Tento e-mail už má účet — skús sa prihlásiť.':'Registrácia zlyhala: '+error.message;render();return;}
+    if(error){
+      err=/already|registered/i.test(error.message)?'Tento e-mail už má účet — skús sa prihlásiť.'
+        :/[áäčďéíĺľňóôŕšťúýž]/i.test(error.message)?error.message:'Registrácia zlyhala: '+error.message;
+      render();return;
+    }
     if(!data.session){
       regMode=false;authMode='login';err='';
-      okMsg='Účet je vytvorený. Potvrď ho cez odkaz, ktorý sme ti poslali na '+em+', a potom sa prihlás.';
-      render();return;
+      okMsg='Účet je vytvorený. Na '+k.em+' sme ti poslali odkaz na potvrdenie — klikni naň a potom sa prihlás. Nevidíš ho? Pozri aj Spam alebo Promo akcie.';
+      render();
+      const f=$('#f-email');if(f)f.value=k.em;
+      return;
     }
     await loadRealProfile(data.user);
   },
@@ -1400,7 +1476,7 @@ function viewAuth(){
       <button type="button" class="eye" onclick="act.togglePw()" aria-label="Zobraziť heslo"
         aria-pressed="${showPw}">${showPw?'skryť':'ukázať'}</button>
     </div>`;
-  const hlasky=`${err?`<div class="a-msg bad" role="alert">${esc(err)}</div>`:''}
+  const hlasky=`${err?`<div class="a-msg bad" role="alert">${esc(err)}${errBtn?`<button type="button" class="a-fix" onclick="${errBtn.on}">${esc(errBtn.t)}</button>`:''}</div>`:''}
     ${okMsg?`<div class="a-msg good" role="status">${esc(okMsg)}</div>`:''}`;
   const btn=(txt)=>`<button class="a-btn" type="submit" ${busy?'disabled':''}>
       ${busy?'<span class="spin" aria-hidden="true"></span>Chvíľku…':txt}</button>`;
@@ -1733,7 +1809,7 @@ const hlada=(txt,q)=>!q||String(txt||'').toLowerCase().includes(q.toLowerCase())
 function admUsers(){
   return (R.users||[]).filter(u=>
     hlada(u.name+' '+(u.city||''),aq.q)&&(!aq.role||u.role===aq.role)&&
-    (!aq.st||(aq.st==='blocked'?u.blocked:aq.st==='verify'?(u.role==='company'&&!!u.ico&&!u.ico_ok):!u.blocked)));
+    (!aq.st||(aq.st==='blocked'?u.blocked:aq.st==='verify'?(u.role==='company'&&!!u.ico&&!u.ico_ok):aq.st==='unconf'?nepotvrdeny(u):!u.blocked)));
 }
 function admJobs(){
   return (R.alljobs||[]).filter(j=>
@@ -1809,6 +1885,7 @@ function pozornost(){
     <ul class="attn">
       ${riadok(repOpen().length,'nahlásených ponúk čaká na kontrolu (podvod, peniaze vopred…)',"act.tab('tools')")}
       ${riadok(naOverenie().length,'firiem čaká na overenie IČO',"act.af('u','st','verify');act.tab('users')")}
+      ${riadok(nepotvrdeni(3).length,'účtov nepotvrdilo e-mail ani po 3 dňoch',"act.tab('tools');setTimeout(()=>{const x=document.getElementById('registracie');if(x)x.scrollIntoView({block:'start'})},60)")}
       ${riadok((R.alljobs||[]).filter(j=>j.active&&j.flags&&j.flags.length).length,'aktívnych ponúk má podozrivý text (poplatky, WhatsApp, doklady…)',"act.af('j','st','flag');act.tab('jobs')")}
       ${riadok(stare.length,'prihlášok čaká na odpoveď firmy viac ako 3 dni',"act.af('p','st','wait');act.tab('apps')")}
       ${riadok(bezOdp.length,'prihlášok za posledný mesiac ostalo bez odpovede firmy (uzavreté po 7 dňoch)',"act.af('p','st','exp');act.tab('apps')")}
@@ -1873,11 +1950,11 @@ function viewAdmin(){
       return `${hlavickaAdmin('Používatelia',zoz.length+' z '+U_.length+' · blokovanie vypne prihlásenie, mazanie odstráni aj inzeráty a správy')}
       ${toolbar('u',aq,
         chip('u','role','',aq.role,'Všetci')+chip('u','role','worker',aq.role,'Uchádzači')+chip('u','role','company',aq.role,'Firmy')+
-        '<span class="sep"></span>'+chip('u','st','',aq.st,'Každý stav')+chip('u','st','blocked',aq.st,'Blokovaní')+chip('u','st','verify',aq.st,'Na overenie'+(naOverenie().length?' ('+naOverenie().length+')':'')),'users')}
+        '<span class="sep"></span>'+chip('u','st','',aq.st,'Každý stav')+chip('u','st','blocked',aq.st,'Blokovaní')+chip('u','st','verify',aq.st,'Na overenie'+(naOverenie().length?' ('+naOverenie().length+')':''))+chip('u','st','unconf',aq.st,'Nepotvrdený e-mail'),'users')}
       <div class="panel rt">
         <table class="tbl"><thead><tr><th>Meno</th><th>Rola</th><th>Mesto</th><th>Aktivita</th><th>Registrácia</th><th>Stav</th><th></th></tr></thead><tbody>
         ${zoz.map(u=>`<tr>
-          <td data-l="Meno"><button class="lnk-b" onclick="act.admUser('${u.id}')"><b>${esc(u.name)}</b>${u.ico_ok?VB:''}</button>${mailOf(u.id)?`<small class="dim">${esc(mailOf(u.id))}</small>`:''}${u.role==='company'&&u.ico&&!u.ico_ok?`<small class="dim" style="color:var(--sun)">${u.ico_req?'čaká na overenie':'neoverená'} · IČO ${esc(u.ico)}</small>`:''}</td>
+          <td data-l="Meno"><button class="lnk-b" onclick="act.admUser('${u.id}')"><b>${esc(u.name)}</b>${u.ico_ok?VB:''}</button>${mailOf(u.id)?`<small class="dim">${esc(mailOf(u.id))}${nepotvrdeny(u)?' · <span style="color:var(--bad)">nepotvrdený</span>':''}</small>`:''}${u.role==='company'&&u.ico&&!u.ico_ok?`<small class="dim" style="color:var(--sun)">${u.ico_req?'čaká na overenie':'neoverená'} · IČO ${esc(u.ico)}</small>`:''}</td>
           <td data-l="Rola"><span class="tag ${u.role}">${roleName(u.role)}</span></td>
           <td data-l="Mesto">${esc(u.city||'—')}</td>
           <td data-l="Aktivita">${u.role==='company'?pl(jobsOf(u.id),'ponuka','ponuky','ponúk'):u.role==='worker'?pl(appsOf(u.id),'prihláška','prihlášky','prihlášok'):'—'}</td>
@@ -2068,7 +2145,7 @@ function viewModal(){
    Úprava čohokoľvek, detail človeka, hromadné akcie, nástroje platformy,
    rýchle hľadanie (Ctrl/⌘ K) a záznam zmien. Práva overuje databáza
    (supabase-nastavenie.sql, časť 7) — tu je len rozhranie. */
-const ADM={sel:new Set(),emails:{},oznam:null,log:[],zdravie:null,cmdQ:'',busy:false,reports:[],icoIn:{}};
+const ADM={sel:new Set(),emails:{},oznam:null,log:[],zdravie:null,cmdQ:'',busy:false,reports:[],icoIn:{},domeny:[]};
 const STARA_DNI=60;
 const pl=(n,a,b,c)=>n+' '+(n===1?a:n>=2&&n<=4?b:c);
 const IK={
@@ -2088,7 +2165,9 @@ const AKCIE={
   'pouzivatel.zmazany':'Zmazal účet','prihlaska.stav':'Zmenil stav prihlášky',
   'prihlaska.zmazana':'Zmazal prihlášku','oznam':'Upravil oznam na webe','hromadna':'Poslal hromadnú správu',
   'firma.overena':'Overil firmu','firma.zrusena':'Zrušil overenie firmy','firma.zamietnuta':'Zamietol overenie firmy',
-  'nahlasenie':'Vybavil nahlásenie','nahlasenie.stiahnute':'Stiahol nahlásenú ponuku'
+  'nahlasenie':'Vybavil nahlásenie','nahlasenie.stiahnute':'Stiahol nahlásenú ponuku',
+  'potvrdenie.znova':'Poslal potvrdenie registrácie znova','nepotvrdene.zmazane':'Zmazal nepotvrdené účty',
+  'domena.zakazana':'Zakázal doménu','domena.povolena':'Povolil doménu'
 };
 const firmyZoznam=()=>(R.users||[]).filter(u=>u.role==='company')
   .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'sk'));
@@ -2114,16 +2193,19 @@ async function logA(akcia,ciel,detail){
 async function loadAdminExtra(){
   if(!me||me.role!=='admin'||!me.real||!sb)return;
   const tichy=p=>p.then(r=>r,()=>({error:{message:'sieť'}}));
-  const [em,oz,lg,fs,rp]=await Promise.all([
+  const [em,oz,lg,fs,rp,dm]=await Promise.all([
     tichy(sb.rpc('jobsy_admin_users')),
     tichy(sb.from('site_settings').select('*').eq('key','oznam')),
     tichy(sb.from('admin_log').select('*').order('at',{ascending:false}).limit(100)),
     tichy(sb.rpc('jobsy_firm_stats')),
-    tichy(sb.from('reports').select('*').order('at',{ascending:false}).limit(300))
+    tichy(sb.from('reports').select('*').order('at',{ascending:false}).limit(300)),
+    tichy(sb.from('signup_blocked_domains').select('*').order('at',{ascending:false}).limit(500))
   ]);
   const icoStlpec=!(R.users||[]).length||(R.users||[]).some(u=>'ico_ok' in u);
   ADM.zdravie={emaily:!em.error,oznam:!oz.error,zaznam:!lg.error,garancia:!fs.error,pocty:!!R.stats,overenie:!rp.error&&icoStlpec};
   ADM.reports=!rp.error&&Array.isArray(rp.data)?rp.data:[];
+  ADM.domeny=!dm.error&&Array.isArray(dm.data)?dm.data:[];
+  ADM.zdravie.domeny=!dm.error;
   if(!em.error&&Array.isArray(em.data)){ADM.emails={};em.data.forEach(x=>{if(x&&x.id)ADM.emails[x.id]=x;});}
   if(!oz.error)ADM.oznam=(oz.data&&oz.data[0]&&oz.data[0].value)||null;
   if(!lg.error)ADM.log=lg.data||[];
@@ -2229,7 +2311,8 @@ function viewCmd(){
     ['Ponuky staršie ako 60 dní',"act.closeModal();act.af('j','st','old');act.tab('jobs')"],
     ['Firmy na overenie',"act.closeModal();act.af('u','st','verify');act.tab('users')"],
     ['Nahlásené ponuky',"act.closeModal();act.tab('tools')"],
-    ['Podozrivé ponuky',"act.closeModal();act.af('j','st','flag');act.tab('jobs')"]].filter(a=>sedi(a[0]));
+    ['Podozrivé ponuky',"act.closeModal();act.af('j','st','flag');act.tab('jobs')"],
+    ['Nepotvrdené účty',"act.closeModal();act.af('u','st','unconf');act.tab('users')"]].filter(a=>sedi(a[0]));
   return `<div class="modal-bg cmd-bg" onclick="if(event.target===this)act.closeModal()">
    <div class="modal cmd" role="dialog" aria-label="Hľadať">
     <label class="cmd-in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -2255,10 +2338,11 @@ function viewTools(){
   const nW=(R.users||[]).filter(u=>u.role==='worker'&&!u.blocked).length;
   const nC=(R.users||[]).filter(u=>u.role==='company'&&!u.blocked).length;
   const riadok=(ok,txt)=>`<li class="${ok?'ok':'bad'}"><i>${ok?'✓':'✕'}</i><span>${txt}</span></li>`;
-  const sqlOk=z.emaily&&z.oznam&&z.zaznam&&z.garancia&&z.overenie;
+  const sqlOk=z.emaily&&z.oznam&&z.zaznam&&z.garancia&&z.overenie&&z.domeny;
   return `${hlavickaAdmin('Nástroje','Nahlásenia, oznam na webe, hromadné správy, export a záznam zmien.')}
   <div class="adm-grid tools">
     ${panelNahlasenia()}
+    ${panelRegistracie()}
     <div class="panel">
       <div class="adm-h"><b>Oznam na webe</b><span class="tag ${o.on?'act':'off'}">${o.on?'zobrazuje sa':'vypnutý'}</span></div>
       <form onsubmit="act.admOznam(event)">
@@ -2308,6 +2392,7 @@ function viewTools(){
         ${riadok(z.oznam,'Oznam na webe')}
         ${riadok(z.zaznam,'Záznam zmien')}
         ${riadok(z.overenie,'Overenie firiem a nahlasovanie ponúk')}
+        ${riadok(z.domeny,'Ochrana registrácie (zakázané domény)')}
       </ul>
       ${sqlOk?'':'<div class="hint">V Supabase → SQL Editor spusti súbor supabase-nastavenie.sql.</div>'}
     </div>
@@ -2672,6 +2757,59 @@ Object.assign(window.act,{
     await sb.from('reports').update({done:true}).eq('job_id',jid).eq('done',false);
     logA('nahlasenie.stiahnute',j?j.title:String(jid));
     await loadRealData();await loadAdminData();render();toast('Ponuka je stiahnutá z webu');
+  }
+});
+/* ---------- admin: nepotvrdené účty a blokované domény ---------- */
+const nepotvrdeny=u=>!!(ADM.emails[u.id]&&ADM.emails[u.id].confirmed===false);
+const nepotvrdeni=(dni)=>(R.users||[]).filter(u=>u.role!=='admin'&&nepotvrdeny(u)&&
+  (!dni||Date.now()-new Date((ADM.emails[u.id]||{}).created||u.created_at||Date.now()).getTime()>dni*864e5));
+function panelRegistracie(){
+  const z=ADM.zdravie||{};
+  const nep=nepotvrdeni(0),stare=nepotvrdeni(7);
+  const vlastne=(ADM.domeny||[]).filter(d=>d.reason!=='jednorazová schránka');
+  const jednoraz=(ADM.domeny||[]).length-vlastne.length;
+  return `<div class="panel" id="registracie">
+    <div class="adm-h"><b>Registrácie</b><span>${nep.length?nep.length+' bez potvrdeného e-mailu':'všetci potvrdení'}</span></div>
+    <div class="hint" style="margin-top:0">Bez potvrdeného e-mailu sa nedá prihlásiť ani reagovať na ponuky a účet sa neráta do čísel na webe. Skutočným ľuďom pomôže poslať potvrdenie znova — často im skončilo v spame.</div>
+    ${nep.length?`<ul class="reg-list">${nep.slice(0,30).map(u=>{const e=ADM.emails[u.id]||{};return `<li>
+      <div><b>${esc(u.name)}</b><small>${esc(e.email||'')} · ${roleName(u.role)} · ${kedy(new Date(e.created||u.created_at).getTime())}</small></div>
+      <div class="rep-acts"><button class="btn g s" onclick="act.admResend('${u.id}')">Poslať potvrdenie znova</button>
+        <button class="btn no s" onclick="act.delUser('${u.id}')">Zmazať</button></div></li>`;}).join('')}</ul>
+      ${stare.length?`<div class="ver-a"><button class="btn no s" onclick="act.admZmazNepotvrdene()">Zmazať nepotvrdené staršie ako 7 dní (${stare.length})</button></div>`:''}`:''}
+    <div class="dr-sec-h" style="margin-top:1.2rem"><b>Zakázané domény</b><span class="dim" style="margin-left:auto;font-size:.8rem">${z.domeny===false?'spusti SQL (časť 9)':jednoraz+' jednorazových schránok'}</span></div>
+    ${vlastne.length?`<div class="dom-chips">${vlastne.map(d=>`<span>${esc(d.domain)}<button title="Povoliť znova" aria-label="Povoliť ${esc(d.domain)}" onclick="act.admDomena('${esc(d.domain)}',false)">×</button></span>`).join('')}</div>`:''}
+    <form class="ver-f" onsubmit="event.preventDefault();act.admDomena(document.getElementById('dom-new').value,true)">
+      <input id="dom-new" placeholder="doména, napr. kokot.com" autocomplete="off" aria-label="Zakázať doménu">
+      <button class="btn g s" type="submit">Zakázať doménu</button></form>
+  </div>`;
+}
+Object.assign(window.act,{
+  async admResend(id){
+    const e=ADM.emails[id]||{};if(!e.email)return;
+    if(!confirm(`Poslať na ${e.email} nový odkaz na potvrdenie registrácie?`))return;
+    const {error}=await sb.auth.resend({type:'signup',email:e.email,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error){toast(/second|rate|limit|security/i.test(error.message)?'Odkaz odišiel len nedávno — skús to o minútu.':'Neodoslané: '+error.message,true);return;}
+    logA('potvrdenie.znova',e.email);toast('Odkaz na potvrdenie je odoslaný');
+  },
+  async admZmazNepotvrdene(){
+    const z=nepotvrdeni(7);if(!z.length)return;
+    if(!confirm(`Zmazať ${pl(z.length,'účet','účty','účtov')} bez potvrdeného e-mailu starších ako 7 dní? Nedá sa to vrátiť.\n\n`+z.slice(0,12).map(u=>'• '+u.name+' — '+mailOf(u.id)).join('\n')+(z.length>12?'\n…':'')))return;
+    let ok=0,chyby=0;
+    for(const u of z){const {error}=await sb.rpc('jobsy_admin_delete_user',{uid:u.id});if(error)chyby++;else ok++;}
+    logA('nepotvrdene.zmazane',pl(ok,'účet','účty','účtov'));
+    await loadAdminData();render();toast(chyby?`Zmazané: ${ok}, nepodarilo sa: ${chyby}`:`Zmazané: ${pl(ok,'účet','účty','účtov')}`,!!chyby);
+  },
+  async admDomena(d,zakazat){
+    d=String(d||'').trim().toLowerCase().replace(/^.*@/,'').replace(/^www\./,'');
+    if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)){toast('Zadaj doménu, napr. kokot.com',true);return;}
+    if(zakazat&&/^(gmail|azet|zoznam|centrum|post|outlook|hotmail|yahoo|icloud|seznam|atlas|pobox)\./.test(d)
+       &&!confirm(`${d} je bežná schránka, ktorú používa veľa ľudí. Naozaj ju zakázať?`))return;
+    const q=zakazat?sb.from('signup_blocked_domains').upsert({domain:d,reason:'zakázal admin'}):sb.from('signup_blocked_domains').delete().eq('domain',d);
+    const {error}=await q;
+    if(error){toast(chybaFn(error)||/signup_blocked/.test(error.message)?'Najprv spusti SQL (časť 9).':'Neuložené: '+error.message,true);return;}
+    logA(zakazat?'domena.zakazana':'domena.povolena',d);
+    const i=$('#dom-new');if(i)i.value='';
+    await loadAdminExtra();render();toast(zakazat?'Doména '+d+' je zakázaná':'Doména '+d+' je znova povolená');
   }
 });
 /* ================= SHELL ================= */
