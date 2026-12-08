@@ -498,7 +498,7 @@ img,svg,video,canvas{max-width:100%}
       <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
     </button>
-    <a class="cta" href="app.html">Sign in</a>
+    <a class="cta" href="app.html?lang=en">Sign in</a>
   </nav>
 </header>
 
@@ -524,7 +524,7 @@ img,svg,video,canvas{max-width:100%}
       </label>
     </div>
     <p id="geo-msg" hidden aria-live="polite"></p>
-    <a id="straz-b" class="straz-b" href="app.html?straz=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
+    <a id="straz-b" class="straz-b" href="app.html?straz=1&amp;lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
    </div>
   </div>
 
@@ -730,7 +730,7 @@ setTimeout(function(){
     sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
       var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'My account';
       var box=document.createElement('span');box.className='acc';
-      var a=document.createElement('a');a.className='who';a.href='app.html';
+      var a=document.createElement('a');a.className='who';a.href='app.html?lang=en';
       a.title='My account';a.textContent='Hi, '+meno;
       var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Sign out';
       b.addEventListener('click',function(){
@@ -881,6 +881,10 @@ function mapRow(r){
 }
 function slugP(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');}
 function odkazP(j){var s=slugP(j.title);return '/ponuka/'+j.id+(s?'-'+s:'');}
+var JAZ_Q='?lang=en';
+var ZOZNAM_URL=location.pathname.indexOf('/ponuka/')===0?'/ponuky-en.html':location.pathname+location.search;
+var PRIDAL=false;
+function idZAdresy(){var m=location.pathname.match(/^\/ponuka\/(\d+)/);if(m)return m[1];var h=location.hash.match(/^#job-(.+)$/);return h?h[1]:null;}
 function L(s){return String(s||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);}
 function dni(c){
   if(!c)return null;
@@ -957,7 +961,7 @@ function vyber(){
 
 function strazOdkaz(){
   var a=document.getElementById('straz-b');if(!a)return;
-  var p=new URLSearchParams({straz:'1'});
+  var p=new URLSearchParams({straz:'1',lang:'en'});
   if(F.cat)p.set('cat',F.cat);if(F.city&&F.city!=='__moja')p.set('city',F.city);
   if(F.km>0&&F.city!=='__moja')p.set('km',F.km);if(F.type)p.set('typ',F.type);if(F.q.trim())p.set('q',F.q.trim().slice(0,60));
   a.href='app.html?'+p.toString();
@@ -982,7 +986,7 @@ function kresli(){
   v.forEach(function(j,i){
     var acc=FARBY[i%FARBY.length],f=cerstvost(j),m=miesta(j);
     var el=document.createElement('a');
-    el.href=odkazP(j);el.className='jc';el.style.setProperty('--acc',acc);
+    el.href=odkazP(j)+JAZ_Q;el.className='jc';el.style.setProperty('--acc',acc);
     el.innerHTML=
       '<div class="tags">'+
         (dni(j.created)!==null&&dni(j.created)<=2?'<span class="tag new">new</span>':'')+
@@ -1289,20 +1293,18 @@ function ldZapis(j){
   var st=document.getElementById('ld-job');
   if(!st){st=document.createElement('script');st.type='application/ld+json';st.id='ld-job';document.head.appendChild(st);}
   var od=j.created?new Date(j.created):new Date();
-  var doKedy=new Date(od.getTime()+60*864e5);
   var remote=/remote|z domu|home/i.test(j.city||'');
   var d={'@context':'https://schema.org','@type':'JobPosting',
     title:j.title,
     description:'<p>'+String(j.descr||j.title).replace(/</g,'&lt;')+'</p>',
     datePosted:od.toISOString().slice(0,10),
-    validThrough:doKedy.toISOString().slice(0,10),
     employmentType:ldTyp(j.type),
     identifier:{'@type':'PropertyValue',name:'Jobsy.sk',value:String(j.id)},
     hiringOrganization:{'@type':'Organization',name:j.company||'Jobsy.sk',sameAs:'https://www.jobsy.sk'},
     jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',
       addressLocality:remote?'Slovensko':(j.city||'Slovensko'),addressCountry:'SK'}},
     directApply:true,
-    url:location.origin+location.pathname+'#job-'+j.id};
+    url:location.origin+odkazP(j)};
   if(remote){d.jobLocationType='TELECOMMUTE';
     d.applicantLocationRequirements={'@type':'Country',name:'Slovakia'};}
   var mz=ldMzda(j.pay); if(mz)d.baseSalary=mz;
@@ -1346,13 +1348,13 @@ function otvor(id,push){
     garantHtml(j)+
     '<button type="button" class="rep-b share-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>'+TX.share+'</button>'+
     repHtml(j)+
-    '<div class="apply"><a href="app.html">I am interested '+SIP+'</a></div>';
+    '<div class="apply"><a href="app.html?lang=en">I am interested '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
   cestaNapoj(j);
   repNapoj(j);
   var shb=panel.querySelector('.share-b');
-  if(shb)shb.addEventListener('click',function(){var u=location.origin+odkazP(j);
+  if(shb)shb.addEventListener('click',function(){var u=location.origin+odkazP(j)+JAZ_Q;
     if(navigator.share){navigator.share({title:j.title,url:u}).catch(function(){});return;}
     var hot=function(){shb.lastChild.textContent=TX.shareOk;setTimeout(function(){shb.lastChild.textContent=TX.share;},2200);};
     if(navigator.clipboard)navigator.clipboard.writeText(u).then(hot,function(){prompt('',u);});else prompt('',u);});
@@ -1360,20 +1362,25 @@ function otvor(id,push){
   ov.classList.add('on');panel.classList.add('on');
   document.body.style.overflow='hidden';
   panel.scrollTop=0;panel.focus();
-  if(push)history.pushState({job:j.id},'','#job-'+j.id);
+  var ciel=odkazP(j)+JAZ_Q;
+  try{
+    if(push){if(location.pathname.indexOf('/ponuka/')!==0)ZOZNAM_URL=location.pathname+location.search;history.pushState({job:j.id},'',ciel);PRIDAL=true;}
+    else if(location.hash||location.pathname!==odkazP(j))history.replaceState({job:j.id},'',ciel);
+  }catch(e){try{if(push){history.pushState({job:j.id},'','#job-'+j.id);PRIDAL=true;}}catch(e2){}}
 }
 function zavri(push){
   ldZmaz();
   ov.classList.remove('on');panel.classList.remove('on');
   document.body.style.overflow='';
   if(predtym&&predtym.focus)predtym.focus();
-  if(push&&location.hash)history.pushState({},'',location.pathname+location.search);
+  if(push){try{if(PRIDAL&&history.state&&history.state.job){PRIDAL=false;history.back();}
+    else if(location.pathname.indexOf('/ponuka/')===0||location.hash)history.replaceState({},'',ZOZNAM_URL);}catch(e){}}
 }
 ov.addEventListener('click',function(){zavri(true);});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('on'))zavri(true);});
 addEventListener('popstate',function(){
-  var h=location.hash.match(/^#job-(.+)$/);
-  if(h)otvor(h[1],false);else zavri(false);
+  var id=idZAdresy();
+  if(id)otvor(id,false);else{PRIDAL=false;zavri(false);}
 });
 
 /* ================= filtre — ovládanie ================= */
@@ -1398,8 +1405,8 @@ kostra(6);
   function hotovo(rows){
     JOBS=(rows||[]).map(mapRow);
     filtre();kresli();
-    var h=location.hash.match(/^#job-(.+)$/);
-    if(h)otvor(h[1],false);
+    var id=idZAdresy();
+    if(id)otvor(id,false);
   }
   if(typeof DEMO!=='undefined'&&DEMO){hotovo(DEMO);return;}
   var done=false;
@@ -1411,8 +1418,8 @@ kostra(6);
       if(!r||r.error||!Array.isArray(r.data))return;
       r.data.forEach(function(x){if(x&&x.c)OVERENE[x.c]=x;});
       if(JOBS.length)kresli();
-      var h=location.hash.match(/^#job-(.+)$/);
-      if(h&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(h[1],false);panel.scrollTop=sc;predtym=pr;}
+      var id=idZAdresy();
+      if(id&&panel.classList.contains('on')){var sc=panel.scrollTop,pr=predtym;otvor(id,false);panel.scrollTop=sc;predtym=pr;}
     },function(){});
     sb.rpc('jobsy_firm_stats').then(function(r){
       if(!r||r.error||!Array.isArray(r.data))return;

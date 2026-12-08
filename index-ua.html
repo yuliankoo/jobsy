@@ -782,6 +782,8 @@ img,svg,video,canvas{max-width:100%}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function odkazJ(j){var t=String(j.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');return '/ponuka/'+j.id+(t?'-'+t:'')+'?lang=uk';}
+
 (function(){
 'use strict';
 /* ===== MZDA — v kartách vždy krátko: suma + jednotka, nikdy dlhý text =====
@@ -1254,7 +1256,7 @@ function karta(j,i){
     '<div class="R">'+
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'<em>брутто</em></div>':'')+
       '<div class="facts">'+fakty+'</div>'+
-      '<a class="go" href="ponuky-ua.html#job-'+esc(j.id)+'">Переглянути '+SIP+'</a>'+
+      '<a class="go" href="'+esc(odkazJ(j))+'">Переглянути '+SIP+'</a>'+
     '</div>';
   return el;
 }

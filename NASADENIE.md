@@ -378,10 +378,25 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Vznikajú z anglických stránok skriptom `tools/ua/build_ua.py` s prekladmi v
   `index_uk.py` a `ponuky_uk.py`. **Keď sa zmení index-en.html alebo ponuky-en.html,
   treba UA verziu vygenerovať znova** (inak ostane stará).
-- Aplikácia (`app.html?lang=uk` alebo prepínač SK/UA na prihlásení a v hornej lište
-  uchádzača): prihlásenie, registrácia a celé rozhranie uchádzača po ukrajinsky.
+- Aplikácia (`app.html?lang=en` / `?lang=uk` alebo prepínač **SK / EN / UA** na prihlásení
+  a v hornej lište uchádzača): prihlásenie, registrácia a celé rozhranie uchádzača po
+  anglicky alebo ukrajinsky. Odkazy z webu do aplikácie nesú jazyk stránky (`?lang=sk|en|uk`).
   Firma a admin ostávajú vždy po slovensky. Voľba jazyka sa pamätá v prehliadači.
 - Neprekladá sa obsah: názvy ponúk, popisy, mená firiem, správy — tie píšu firmy.
   Mzdy, kategórie, mestá a úväzky sa zobrazia po ukrajinsky, hodnoty v databáze ostávajú.
 - Oznam z administrácie: uchádzač v ukrajinčine uvidí anglický text oznamu (ak je vyplnený).
 - E-mail s potvrdením registrácie (Supabase) ostáva po slovensky.
+
+## 22. Adresy ponúk pre Google (nové)
+
+- Každá ponuka má peknú adresu **/ponuka/ID-nazov-ponuky** (napr. `/ponuka/21-vodic-c-e-…`).
+  Keď sa detail otvorí na stránke ponúk, adresa v prehliadači sa zmení na túto — už nikde
+  nie je `#job-21`. Staré odkazy s `#job-21` fungujú a samy sa prepíšu.
+- Úvodná stránka odkazuje priamo na stránky ponúk (Google ich tak nájde aj bez sitemap).
+- Stránka ponuky existuje aj po anglicky a ukrajinsky (`?lang=en`, `?lang=uk`) — kanonická
+  adresa pre Google je vždy slovenská, takže sa nič nezdvojí.
+- Pre Google: JobPosting (mesto aj kraj, mzda, úväzok, firma), drobková navigácia
+  (BreadcrumbList), sitemap.xml so všetkými aktívnymi ponukami. Neaktívna ponuka vráti
+  kód 410 a nezaindexuje sa.
+- Odporúčanie: pridaj jobsy.sk do **Google Search Console** a odošli tam
+  `https://www.jobsy.sk/sitemap.xml` — Google ponuky nájde rýchlejšie.

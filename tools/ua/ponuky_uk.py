@@ -98,8 +98,8 @@ JS = [
  ("zoznam('What you will do',j.tasks)", "zoznam('Що ви будете робити',j.tasks)"),
  ("zoznam('What you need',j.req)", "zoznam('Що потрібно',j.req)"),
  ("zoznam('What you get',j.perks)", "zoznam('Що ви отримаєте',j.perks)"),
- ("href=\"app.html\">I am interested '+SIP", "href=\"app.html?lang=uk\">Мене цікавить '+SIP"),
- ("var p=new URLSearchParams({straz:'1'});", "var p=new URLSearchParams({straz:'1',lang:'uk'});"),
+ ("href=\"app.html?lang=en\">I am interested '+SIP", "href=\"app.html?lang=uk\">Мене цікавить '+SIP"),
+ ("var p=new URLSearchParams({straz:'1',lang:'en'});", "var p=new URLSearchParams({straz:'1',lang:'uk'});"),
  # mzda: ukrajinské jednotky a slová, čísla s medzerou a čiarkou
  ("  var EN=String(document.documentElement.lang||'').slice(0,2)==='en';\n  var J=EN?{mes:'€ / mo',h:'€ / h',den:'€ / day',jedn:'€ one-off'}\n          :{mes:'€ / mes',h:'€ / h',den:'€ / deň',jedn:'€ jednorazovo'};",
   "  var EN=false,UK=true;\n  var J={mes:'€ / міс',h:'€ / год',den:'€ / день',jedn:'€ разово'};"),

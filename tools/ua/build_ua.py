@@ -54,6 +54,8 @@ for x in ('index', 'ponuky'):
     s = s.replace(f"'{x}-en.html#", f"'{x}-ua.html#").replace(f"'{x}-en.html?", f"'{x}-ua.html?").replace(f"\"{x}-en.html\"", f"\"{x}-ua.html\"")
 s = s.replace('action="ponuky-en.html"', 'action="ponuky-ua.html"')
 s = re.sub(r'href="app\.html(?=["#])', 'href="app.html?lang=uk', s)
+s = s.replace("'?lang=en'", "'?lang=uk'").replace("'/ponuky-en.html'", "'/ponuky-ua.html'")
+s = s.replace('app.html?lang=en', 'app.html?lang=uk').replace('lang=en&amp;', 'lang=uk&amp;').replace('&amp;lang=en"', '&amp;lang=uk"').replace("a.href='app.html?lang=en'", "a.href='app.html?lang=uk'")
 s = s.replace("href=\"app.html?lang=uk\"", 'href="app.html?lang=uk"')
 s = s.replace("a.href='app.html'", "a.href='app.html?lang=uk'")
 s = s.replace('@@EN@@', f'{co}-en.html')

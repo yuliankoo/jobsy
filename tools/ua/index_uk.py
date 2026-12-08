@@ -134,7 +134,7 @@ JS = [
   "<p>Щойно компанії додадуть нові вакансії, вони з’являться тут. Створіть профіль і відгукніться серед перших.</p>"),
  ("<em>what it costs you</em>", "<em>скільки це вам коштує</em>"),
  ("<span>Profile<b>3 minutes</b></span><span>Applying<b>one click</b></span>", "<span>Профіль<b>3 хвилини</b></span><span>Відгук<b>один клік</b></span>"),
- ("href=\"app.html\">Create a profile '+SIP+'</a>", "href=\"app.html?lang=uk\">Створити профіль '+SIP+'</a>"),
+ ("href=\"app.html?lang=en\">Create a profile '+SIP+'</a>", "href=\"app.html?lang=uk\">Створити профіль '+SIP+'</a>"),
  ("esc(j.type||'job')", "esc(j.type||'робота')"),
  ("b.textContent=j?j.title:'Jobs';", "b.textContent=j?j.title:'Вакансії';"),
  ("var frazy=['accountant Bratislava','full-time Košice','warehouse — shifts','marketing internship',\n             'weekend job','remote support'];",

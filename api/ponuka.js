@@ -5,6 +5,57 @@ const { WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK } = require('./_spolocne'
 const MZDA = require('./_mzda');
 const TRH = require('./_trh');
 
+/* ---------- jazyky stránky (obsah ponuky píše firma — ten sa neprekladá) ---------- */
+const JAZ = {
+  sk: { zoznam: '/ponuky.html', vsetky: 'Všetky ponuky', pridat: 'Pridať ponuku', ponuky: 'Ponuky', typ: 'Typ', kedy: 'Kedy', nastup: 'Nástup',
+    miesta: 'Voľné miesta', pridane: 'Pridané', hruba: 'v hrubom', mzdaFirmy: 'Mzda podľa firmy:', o: 'O pozícii', robit: 'Čo budeš robiť',
+    potrebujes: 'Čo potrebuješ', mas: 'Čo z toho máš', box: '<b>Koľko dostaneš na ruku?</b> Prepočet na čistú mzdu, odpoveď firmy do 7 dní a prihláška jedným klikom sú v detaile ponuky.',
+    cta: 'Mám záujem — zobraziť a prihlásiť sa →', podobne: 'Podobné ponuky', jobsy: 'spravuje Jobsy', overena: 'Overená firma',
+    neaktivna: 'ponuka už nie je aktívna', nenasla: 'Ponuka sa nenašla', neaktivnaB: 'Táto ponuka už nie je aktívna.',
+    neaktivnaT: 'Firma ju stiahla alebo je už obsadená. Pozri si podobné nižšie alebo <a href="{z}">všetky ponuky</a>.',
+    neaktivnaP: 'Táto ponuka už nie je aktívna. Pozri si podobné ponuky na Jobsy.sk.', nenaslaT: 'Pozri si <a href="{z}">všetky aktuálne ponuky</a>.',
+    chyba: 'Ponuku sa nepodarilo načítať', chybaT: 'Skús to o chvíľu alebo otvor <a href="{z}">všetky ponuky</a>.', firma: 'Firma', locale: 'sk_SK' },
+  en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
+    miesta: 'Open spots', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
+    potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
+    cta: 'I’m interested — view and apply →', podobne: 'Similar jobs', jobsy: 'listed by Jobsy', overena: 'Verified company',
+    neaktivna: 'this job is no longer active', nenasla: 'Job not found', neaktivnaB: 'This job is no longer active.',
+    neaktivnaT: 'The company withdrew it or it has been filled. See similar jobs below or <a href="{z}">all jobs</a>.',
+    neaktivnaP: 'This job is no longer active. See similar jobs on Jobsy.sk.', nenaslaT: 'See <a href="{z}">all current jobs</a>.',
+    chyba: 'The job could not be loaded', chybaT: 'Try again in a moment or open <a href="{z}">all jobs</a>.', firma: 'Company', locale: 'en_GB' },
+  uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
+    miesta: 'Вільні місця', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
+    potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
+    cta: 'Мене цікавить — переглянути й відгукнутися →', podobne: 'Схожі вакансії', jobsy: 'розміщує Jobsy', overena: 'Перевірена компанія',
+    neaktivna: 'вакансія вже неактивна', nenasla: 'Вакансію не знайдено', neaktivnaB: 'Ця вакансія вже неактивна.',
+    neaktivnaT: 'Компанія зняла її або місце вже зайняте. Перегляньте схожі нижче або <a href="{z}">усі вакансії</a>.',
+    neaktivnaP: 'Ця вакансія вже неактивна. Перегляньте схожі вакансії на Jobsy.sk.', nenaslaT: 'Перегляньте <a href="{z}">усі актуальні вакансії</a>.',
+    chyba: 'Не вдалося завантажити вакансію', chybaT: 'Спробуйте за хвилину або відкрийте <a href="{z}">усі вакансії</a>.', firma: 'Компанія', locale: 'uk_UA' }
+};
+const NAZVY = {
+  en: { 'Administratíva': 'Administration', 'Gastro': 'Hospitality', 'Predaj': 'Sales', 'Sklad': 'Warehouse', 'Eventy': 'Events',
+    'Doprava a logistika': 'Transport and logistics', 'Financie a účtovníctvo': 'Finance and accounting', 'Stavebníctvo': 'Construction',
+    'Výroba': 'Manufacturing', 'Zdravotníctvo': 'Healthcare', 'Vzdelávanie': 'Education', 'Zákaznícka podpora': 'Customer support',
+    'Remeslá a služby': 'Trades and services', 'Iné': 'Other', 'plný úväzok': 'full-time', 'skrátený úväzok': 'part-time hours',
+    'brigáda': 'part-time job', 'stáž': 'internship', 'sezónna práca': 'seasonal work', 'na živnosť': 'self-employed (živnosť)',
+    'Iné mesto': 'Other city', 'B. Bystrica': 'Banská Bystrica' },
+  uk: { 'Administratíva': 'Адміністрування', 'Gastro': 'Гастро', 'Predaj': 'Продажі', 'Sklad': 'Склад', 'Eventy': 'Події',
+    'Doprava a logistika': 'Транспорт і логістика', 'Financie a účtovníctvo': 'Фінанси та бухгалтерія', 'Marketing': 'Маркетинг',
+    'Stavebníctvo': 'Будівництво', 'Výroba': 'Виробництво', 'Zdravotníctvo': 'Охорона здоров’я', 'Vzdelávanie': 'Освіта',
+    'Zákaznícka podpora': 'Підтримка клієнтів', 'Remeslá a služby': 'Ремесла та послуги', 'Iné': 'Інше', 'plný úväzok': 'повний робочий день',
+    'skrátený úväzok': 'неповний робочий день', 'brigáda': 'підробіток', 'stáž': 'стажування', 'sezónna práca': 'сезонна робота',
+    'na živnosť': 'як самозайнятий (živnosť)', 'Iné mesto': 'Інше місто', 'Remote': 'Віддалено', 'B. Bystrica': 'Банська Бистриця' }
+};
+const nazov = (L, x) => (NAZVY[L] && NAZVY[L][x]) || x;
+const JEDN = {
+  en: [[/€ \/ mes\b/g, '€ / mo'], [/€ \/ deň\b/g, '€ / day'], [/€ jednorazovo/g, '€ one-off'], [/^od (?=\d)/, 'from '], [/\+ provízia\b/g, '+ commission']],
+  uk: [[/€ \/ mes\b/g, '€ / міс'], [/€ \/ h\b/g, '€ / год'], [/€ \/ deň\b/g, '€ / день'], [/€ jednorazovo/g, '€ разово'], [/^od (?=\d)/, 'від '], [/\+ provízia\b/g, '+ комісія']]
+};
+const mzdaL = (L, x) => (JEDN[L] || []).reduce((a, [re, to]) => a.replace(re, to), String(x || ''));
+const KRAJ = { 'Bratislava': 'Bratislavský kraj', 'Trnava': 'Trnavský kraj', 'Trenčín': 'Trenčiansky kraj', 'Nitra': 'Nitriansky kraj',
+  'Žilina': 'Žilinský kraj', 'B. Bystrica': 'Banskobystrický kraj', 'Prešov': 'Prešovský kraj', 'Košice': 'Košický kraj' };
+const MESTO_PLNE = { 'B. Bystrica': 'Banská Bystrica' };
+
 const datum = d => { const x = new Date(d); return isNaN(x) ? '' : x.getDate() + '. ' + (x.getMonth() + 1) + '. ' + x.getFullYear(); };
 
 function mzdaLd(pay) {
@@ -16,9 +67,10 @@ function mzdaLd(pay) {
   return { '@type': 'MonetaryAmount', currency: 'EUR', value: v };
 }
 
-function stranka({ titul, popis, kanon, ld, telo, kod }) {
+function stranka({ titul, popis, kanon, ld, telo, kod, L = 'sk', drobky }) {
+  const T = JAZ[L];
   return `<!DOCTYPE html>
-<html lang="sk" data-theme="dark">
+<html lang="${L}" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -28,6 +80,7 @@ ${kanon ? `<link rel="canonical" href="${esc(kanon)}">` : ''}
 ${kod !== 200 ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jobsy.sk">
+<meta property="og:locale" content="${T.locale}">
 <meta property="og:title" content="${esc(titul)}">
 <meta property="og:description" content="${esc(popis)}">
 ${kanon ? `<meta property="og:url" content="${esc(kanon)}">` : ''}
@@ -42,6 +95,7 @@ ${kanon ? `<meta property="og:url" content="${esc(kanon)}">` : ''}
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
+${drobky ? `<script type="application/ld+json">${JSON.stringify(drobky).replace(/</g, '\\u003c')}</script>` : ''}
 <style>
 :root[data-theme="dark"]{--paper:#090813;--card:#12101F;--ink:#EEF0FF;--mute:rgba(238,240,255,.56);--edge:rgba(238,240,255,.12);
   --vio:#7B5CFF;--sun:#FFD24A;--ok:#63D7A6;--onSun:#0A0A14;--aura:rgba(123,92,255,.15)}
@@ -124,25 +178,28 @@ footer a{margin-right:1rem}
 </head>
 <body>
 <header class="top"><a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
-<nav><a href="/ponuky.html">Všetky ponuky</a><a href="/app.html">Pridať ponuku</a></nav></header>
+<nav><a href="${T.zoznam}">${T.vsetky}</a><a href="/app.html?lang=${L}">${T.pridat}</a></nav></header>
 <main>${telo}</main>
 <footer><a href="/podmienky.html">Podmienky</a><a href="/sukromie.html">Súkromie</a><a href="mailto:info@jobsy.sk">info@jobsy.sk</a></footer>
 </body>
 </html>`;
 }
 
-function podobneHtml(zoz) {
+function podobneHtml(zoz, L = 'sk') {
   if (!zoz.length) return '';
-  return `<section class="sim"><h2>Podobné ponuky</h2><ul>${zoz.map(j => `<li><a href="${odkaz(j)}">
-    <b>${esc(j.title)}</b><span>${esc(j.company_name || '')}${j.city ? ' · ' + esc(j.city) : ''}</span>
-    ${j.pay ? `<em>${esc(MZDA.kratko(j.pay))}</em>` : ''}</a></li>`).join('')}</ul></section>`;
+  const q = L === 'sk' ? '' : '?lang=' + L;
+  return `<section class="sim"><h2>${JAZ[L].podobne}</h2><ul>${zoz.map(j => `<li><a href="${odkaz(j) + q}">
+    <b>${esc(j.title)}</b><span>${esc(j.company_name || '')}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}</span>
+    ${j.pay ? `<em>${esc(mzdaL(L, MZDA.kratko(j.pay)))}</em>` : ''}</a></li>`).join('')}</ul></section>`;
 }
 
 module.exports = async (req, res) => {
   const id = parseInt(String((req.query && req.query.id) || '').match(/^\d+/), 10);
+  const L = ['en', 'uk'].includes(req.query && req.query.lang) ? req.query.lang : 'sk';
+  const T = JAZ[L], Q = L === 'sk' ? '' : '?lang=' + L, z = s0 => s0.replace(/\{z\}/g, T.zoznam);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  if (!id) { res.statusCode = 404; res.end(stranka({ titul: 'Ponuka sa nenašla | Jobsy.sk', popis: 'Ponuka sa nenašla.', kod: 404,
-    telo: '<h1>Ponuka sa nenašla</h1><p class="note">Pozri si <a href="/ponuky.html">všetky aktuálne ponuky</a>.</p>' })); return; }
+  if (!id) { res.statusCode = 404; res.end(stranka({ L, titul: T.nenasla + ' | Jobsy.sk', popis: T.nenasla + '.', kod: 404,
+    telo: `<h1>${T.nenasla}</h1><p class="note">${z(T.nenaslaT)}</p>` })); return; }
   let j, vsetky = [], overene = [];
   try {
     const [r, a, v] = await Promise.all([
@@ -153,8 +210,8 @@ module.exports = async (req, res) => {
     j = r && r[0]; vsetky = a || []; overene = Array.isArray(v) ? v : [];
   } catch (e) {
     res.statusCode = 503; res.setHeader('Retry-After', '60');
-    res.end(stranka({ titul: 'Jobsy.sk', popis: 'Ponuku sa nepodarilo načítať.', kod: 503,
-      telo: '<h1>Ponuku sa nepodarilo načítať</h1><p class="note">Skús to o chvíľu alebo otvor <a href="/ponuky.html">všetky ponuky</a>.</p>' }));
+    res.end(stranka({ L, titul: 'Jobsy.sk', popis: T.chyba + '.', kod: 503,
+      telo: `<h1>${T.chyba}</h1><p class="note">${z(T.chybaT)}</p>` }));
     return;
   }
   const podobne = jj => vsetky.filter(x => x.id !== (jj && jj.id))
@@ -164,29 +221,30 @@ module.exports = async (req, res) => {
   if (!j || !j.active) {
     res.statusCode = j ? 410 : 404;
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
-    res.end(stranka({ titul: (j ? esc(j.title) + ' — ponuka už nie je aktívna' : 'Ponuka sa nenašla') + ' | Jobsy.sk',
-      popis: 'Táto ponuka už nie je aktívna. Pozri si podobné ponuky na Jobsy.sk.', kod: res.statusCode,
-      telo: `<div class="crumb"><a href="/ponuky.html">Ponuky</a></div>
-        <h1>${j ? esc(j.title) : 'Ponuka sa nenašla'}</h1>
-        <div class="box"><b>Táto ponuka už nie je aktívna.</b> Firma ju stiahla alebo je už obsadená. Pozri si podobné nižšie alebo <a href="/ponuky.html">všetky ponuky</a>.</div>
-        ${podobneHtml(podobne(j))}` }));
+    res.end(stranka({ L, titul: (j ? j.title + ' — ' + T.neaktivna : T.nenasla) + ' | Jobsy.sk',
+      popis: T.neaktivnaP, kod: res.statusCode,
+      telo: `<div class="crumb"><a href="${T.zoznam}">${T.ponuky}</a></div>
+        <h1>${j ? esc(j.title) : T.nenasla}</h1>
+        <div class="box"><b>${T.neaktivnaB}</b> ${z(T.neaktivnaT)}</div>
+        ${podobneHtml(podobne(j), L)}` }));
     return;
   }
 
   const spravny = odkaz(j);
   const pozadovany = '/ponuka/' + String(req.query.id);
   if (pozadovany !== spravny) {                     // starý alebo neúplný odkaz → presmeruj na kanonický
-    res.statusCode = 301; res.setHeader('Location', spravny); res.setHeader('Cache-Control', 's-maxage=300'); res.end(); return;
+    res.statusCode = 301; res.setHeader('Location', spravny + Q); res.setHeader('Cache-Control', 's-maxage=300'); res.end(); return;
   }
 
-  const firma = j.company_name || 'Firma';
+  const firma = j.company_name || T.firma;
   const ov = overene.find(o => o && o.c === j.company_id);
   const ulohy = riadky(j.tasks), pozad = riadky(j.req), benef = riadky(j.perks);
-  const kratko = j.pay ? MZDA.kratko(j.pay) : '', plne = j.pay ? MZDA.plne(j.pay) : '';
+  const kratko = j.pay ? mzdaL(L, MZDA.kratko(j.pay)) : '', plne = j.pay ? MZDA.plne(j.pay) : '';
+  const kratkoSk = j.pay ? MZDA.kratko(j.pay) : '';
   const remote = /remote|z domu|home ?office/i.test(String(j.city || ''));
   const zoz = (n, p) => p.length ? `<section class="sect"><h2>${n}</h2><ul>${p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '';
   const kanon = WEB + spravny;
-  const popis = [j.title, firma, j.city, kratko && kratko + ' v hrubom', String(j.descr || '').replace(/\s+/g, ' ').slice(0, 110)]
+  const popis = [j.title, firma, nazov(L, j.city), kratko && kratko + ' ' + T.hruba, String(j.descr || '').replace(/\s+/g, ' ').slice(0, 110)]
     .filter(Boolean).join(' · ').slice(0, 158);
 
   const ldPopis = [j.descr ? `<p>${esc(j.descr)}</p>` : '',
@@ -204,28 +262,37 @@ module.exports = async (req, res) => {
     directApply: false, url: kanon,
     totalJobOpenings: j.spots > 0 ? j.spots : undefined
   };
-  if (remote) { ld.jobLocationType = 'TELECOMMUTE'; ld.applicantLocationRequirements = { '@type': 'Country', name: 'SK' }; }
-  else ld.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.city || undefined, addressCountry: 'SK' } };
+  if (remote) { ld.jobLocationType = 'TELECOMMUTE'; ld.applicantLocationRequirements = { '@type': 'Country', name: 'Slovakia' }; }
+  else {
+    const obec = j.city && j.city !== 'Iné mesto' ? (MESTO_PLNE[j.city] || j.city) : undefined;
+    ld.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: obec,
+      addressRegion: KRAJ[j.city] || undefined, addressCountry: 'SK' } };
+  }
+  const drobky = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Jobsy.sk', item: WEB + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Ponuky', item: WEB + '/ponuky.html' },
+    { '@type': 'ListItem', position: 3, name: j.title, item: kanon }] };
   const bs = j.pay ? mzdaLd(j.pay) : null; if (bs) ld.baseSalary = bs;
 
-  const fakty = [['Typ', j.type], ['Kedy', j.when_txt], ['Nástup', j.start_txt], ['Voľné miesta', j.spots > 0 ? j.spots : ''], ['Pridané', datum(j.created_at)]]
+  const fakty = [[T.typ, nazov(L, j.type)], [T.kedy, j.when_txt], [T.nastup, j.start_txt], [T.miesta, j.spots > 0 ? j.spots : ''], [T.pridane, datum(j.created_at)]]
     .filter(f => f[1]).map(f => `<div><div class="k">${f[0]}</div><div class="v">${esc(f[1])}</div></div>`).join('');
 
-  const telo = `<div class="crumb"><a href="/ponuky.html">Ponuky</a>${kat(j.cat) ? ' / ' + esc(kat(j.cat)) : ''}${j.city ? ' / ' + esc(j.city) : ''}</div>
-  <div class="tags">${kat(j.cat) ? `<span class="tag a">${esc(kat(j.cat))}</span>` : ''}${j.type ? `<span class="tag">${esc(j.type)}</span>` : ''}${j.city ? `<span class="tag">${esc(j.city)}</span>` : ''}</div>
+  const kt = kat(j.cat);
+  const telo = `<nav class="crumb" aria-label="Navigácia"><a href="${T.zoznam}">${T.ponuky}</a>${kt ? ' / ' + esc(nazov(L, kt)) : ''}${j.city ? ' / ' + esc(nazov(L, j.city)) : ''}</nav>
+  <div class="tags">${kt ? `<span class="tag a">${esc(nazov(L, kt))}</span>` : ''}${j.type ? `<span class="tag">${esc(nazov(L, j.type))}</span>` : ''}${j.city ? `<span class="tag">${esc(nazov(L, j.city))}</span>` : ''}</div>
   <h1>${esc(j.title)}</h1>
-  <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(j.city) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? 'spravuje Jobsy' : 'Overená firma'}</span>` : ''}</div>
-  ${kratko ? `<div class="pay">${esc(kratko)}<small>v hrubom</small></div>` : ''}
-  ${plne ? `<p class="note"><b>Mzda podľa firmy:</b> ${esc(plne)}</p>` : ''}
-  ${j.pay ? `<div id="panel">${TRH.html(j, false)}</div>` : ''}
+  <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? T.jobsy : T.overena}</span>` : ''}</div>
+  ${kratko ? `<div class="pay">${esc(kratko)}<small>${T.hruba}</small></div>` : ''}
+  ${plne && plne !== kratkoSk ? `<p class="note"><b>${T.mzdaFirmy}</b> ${esc(plne)}</p>` : ''}
+  ${j.pay ? `<div id="panel">${TRH.html(j, L === 'sk' ? false : L === 'en' ? true : 'uk')}</div>` : ''}
   ${fakty ? `<div class="facts">${fakty}</div>` : ''}
-  ${j.descr ? `<section class="sect"><h2>O pozícii</h2><p>${esc(j.descr)}</p></section>` : ''}
-  ${zoz('Čo budeš robiť', ulohy)}${zoz('Čo potrebuješ', pozad)}${zoz('Čo z toho máš', benef)}
-  <div class="box"><b>Koľko dostaneš na ruku?</b> Prepočet na čistú mzdu, odpoveď firmy do 7 dní a prihláška jedným klikom sú v detaile ponuky.</div>
-  ${podobneHtml(podobne(j))}
-  <div class="cta"><a href="/ponuky.html#job-${j.id}">Mám záujem — zobraziť a prihlásiť sa →</a></div>`;
+  ${j.descr ? `<section class="sect"><h2>${T.o}</h2><p>${esc(j.descr)}</p></section>` : ''}
+  ${zoz(T.robit, ulohy)}${zoz(T.potrebujes, pozad)}${zoz(T.mas, benef)}
+  <div class="box">${T.box}</div>
+  ${podobneHtml(podobne(j), L)}
+  <div class="cta"><a href="${T.zoznam}#job-${j.id}">${T.cta}</a></div>`;
 
   res.statusCode = 200;
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=86400');
-  res.end(stranka({ titul: `${j.title} — ${firma}${j.city ? ', ' + j.city : ''} | Jobsy.sk`, popis, kanon, ld, telo, kod: 200 }));
+  res.end(stranka({ L, titul: `${j.title} — ${firma}${j.city && j.city !== 'Iné mesto' ? ', ' + nazov(L, j.city) : ''} | Jobsy.sk`, popis, kanon, ld, telo, kod: 200, drobky }));
 };

@@ -579,7 +579,7 @@ img,svg,video,canvas{max-width:100%}
       <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
     </button>
-    <a class="cta" href="app.html">Sign in</a>
+    <a class="cta" href="app.html?lang=en">Sign in</a>
   </nav>
 </header>
 
@@ -712,7 +712,7 @@ img,svg,video,canvas{max-width:100%}
         <p>Full-time or part-time — posting takes five minutes and costs nothing. No credits, bundles or contracts. You see when each applicant can start.</p>
       </div>
       <div class="acts">
-        <a class="btn dark mag" href="app.html">Post a job →</a>
+        <a class="btn dark mag" href="app.html?lang=en">Post a job →</a>
         <a class="btn line mag" href="mailto:info@jobsy.sk">Get in touch</a>
         <div class="price">Posting is free · info@jobsy.sk</div>
       </div>
@@ -745,12 +745,12 @@ img,svg,video,canvas{max-width:100%}
     <div class="col">
       <b>Looking for work</b>
       <a href="ponuky-en.html">Browse job openings</a>
-      <a href="app.html">Create a profile</a>
+      <a href="app.html?lang=en">Create a profile</a>
       <a href="#preco">Why Jobsy</a>
     </div>
     <div class="col">
       <b>For companies</b>
-      <a href="app.html">Pridať ponuku</a>
+      <a href="app.html?lang=en">Pridať ponuku</a>
       <a href="mailto:info@jobsy.sk">info@jobsy.sk</a>
       <a href="podmienky.html">Terms</a>
       <a href="sukromie.html">Privacy</a>
@@ -782,6 +782,8 @@ img,svg,video,canvas{max-width:100%}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function odkazJ(j){var t=String(j.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');return '/ponuka/'+j.id+(t?'-'+t:'')+'?lang=en';}
+
 (function(){
 'use strict';
 /* ===== MZDA — v kartách vždy krátko: suma + jednotka, nikdy dlhý text =====
@@ -976,7 +978,7 @@ setTimeout(function(){
     sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
       var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'My account';
       var box=document.createElement('span');box.className='acc';
-      var a=document.createElement('a');a.className='who';a.href='app.html';
+      var a=document.createElement('a');a.className='who';a.href='app.html?lang=en';
       a.title='My account';a.textContent='Hi, '+meno;
       var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Sign out';
       b.addEventListener('click',function(){
@@ -1254,7 +1256,7 @@ function karta(j,i){
     '<div class="R">'+
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'<em>gross</em></div>':'')+
       '<div class="facts">'+fakty+'</div>'+
-      '<a class="go" href="ponuky-en.html#job-'+esc(j.id)+'">View job '+SIP+'</a>'+
+      '<a class="go" href="'+esc(odkazJ(j))+'">View job '+SIP+'</a>'+
     '</div>';
   return el;
 }
@@ -1265,7 +1267,7 @@ function prazdna(){
     '<p>As soon as companies post more jobs, they show up here. Create a profile and be among the first to apply.</p></div>'+
     '<div class="R"><div class="pay">0 €<em>what it costs you</em></div>'+
     '<div class="facts"><span>Profile<b>3 minutes</b></span><span>Applying<b>one click</b></span></div>'+
-    '<a class="go" href="app.html">Create a profile '+SIP+'</a></div>';
+    '<a class="go" href="app.html?lang=en">Create a profile '+SIP+'</a></div>';
   return el;
 }
 function nakukni(rows){
