@@ -1500,7 +1500,8 @@ function oznacOverene(){
   [].forEach.call(document.querySelectorAll('.jc[data-c]'),function(el){
     if(!OVERENE[el.dataset.c]||el.querySelector('.vb'))return;
     var f=el.querySelector('.firm');
-    if(f)f.insertAdjacentHTML('beforeend','<span class="vb" title="Verified company" aria-label="Verified company"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>');
+    var t=OVERENE[el.dataset.c].j?'listed by Jobsy':'Verified company';
+    if(f)f.insertAdjacentHTML('beforeend','<span class="vb" title="'+t+'" aria-label="'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>');
   });
 }
 /* ---------- dáta ---------- */
