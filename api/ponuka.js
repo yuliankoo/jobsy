@@ -3,6 +3,7 @@
    Prihláška, čistá mzda a nahlásenie ostávajú v interaktívnom detaile na /ponuky.html. */
 const { WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK } = require('./_spolocne');
 const MZDA = require('./_mzda');
+const TRH = require('./_trh');
 
 const datum = d => { const x = new Date(d); return isNaN(x) ? '' : x.getDate() + '. ' + (x.getMonth() + 1) + '. ' + x.getFullYear(); };
 
@@ -87,6 +88,26 @@ h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw
 .cta a{display:flex;justify-content:center;align-items:center;gap:.5rem;max-width:880px;margin:0 auto;background:var(--sun);color:var(--onSun);
   text-decoration:none;font-weight:600;font-size:1.02rem;border-radius:100px;padding:1rem 1.4rem}
 .cta a:hover{filter:brightness(1.05)}
+#panel .trh{margin-top:1.1rem;padding:1rem 1.1rem 1.05rem;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
+#panel .trh-h{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.6rem}
+#panel .trh-h b{font-family:var(--display);font-size:.95rem;letter-spacing:-.01em}
+#panel .trh-h span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#panel .trh-c{font-size:.86rem;color:var(--mute);margin-bottom:.35rem}
+#panel .trh-c b{color:var(--ink);font-weight:600;white-space:nowrap}
+#panel .trh-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.65rem;align-items:center;padding:.55rem 0;
+  border-top:1px solid var(--edge);font-size:.87rem;line-height:1.35}
+#panel .trh-l{color:var(--ink);overflow-wrap:anywhere}
+#panel .trh-v{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+#panel .trh-p{font-family:var(--mono);font-size:.76rem;font-weight:600;padding:.2rem .5rem;border-radius:100px;min-width:4.6em;text-align:center;white-space:nowrap;
+  background:color-mix(in srgb,var(--mute) 16%,transparent);color:var(--ink)}
+#panel .trh-r.ok .trh-p{background:color-mix(in srgb,var(--ok,#63D7A6) 18%,transparent);color:var(--ok,#63D7A6)}
+#panel .trh-r.bad .trh-p{background:color-mix(in srgb,#FF7A85 18%,transparent);color:#FF7A85}
+:root[data-theme="light"] #panel .trh-r.bad .trh-p{color:#C42C3B}
+#panel .trh-warn{margin:.6rem 0 0;padding:.65rem .8rem;border-radius:12px;font-size:.84rem;line-height:1.5;
+  border:1px solid color-mix(in srgb,#FF7A85 45%,var(--edge));background:color-mix(in srgb,#FF7A85 8%,transparent)}
+#panel .trh-src{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
+#panel .trh{margin-top:1.4rem}
+#panel{--display:'Unbounded',sans-serif;--mono:'JetBrains Mono',monospace}
 .box{margin-top:1.6rem;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card);font-size:.92rem;color:var(--mute)}
 .box b{color:var(--ink)}
 .sim{margin-top:2.6rem}
@@ -196,6 +217,7 @@ module.exports = async (req, res) => {
   <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(j.city) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? 'spravuje Jobsy' : 'Overená firma'}</span>` : ''}</div>
   ${kratko ? `<div class="pay">${esc(kratko)}<small>v hrubom</small></div>` : ''}
   ${plne ? `<p class="note"><b>Mzda podľa firmy:</b> ${esc(plne)}</p>` : ''}
+  ${j.pay ? `<div id="panel">${TRH.html(j, false)}</div>` : ''}
   ${fakty ? `<div class="facts">${fakty}</div>` : ''}
   ${j.descr ? `<section class="sect"><h2>O pozícii</h2><p>${esc(j.descr)}</p></section>` : ''}
   ${zoz('Čo budeš robiť', ulohy)}${zoz('Čo potrebuješ', pozad)}${zoz('Čo z toho máš', benef)}
