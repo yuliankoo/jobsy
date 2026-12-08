@@ -27,7 +27,7 @@ async function rpc(fn, body) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return json(res, 405, { error: 'len POST' });
-  const priv = process.env.VAPID_PRIVATE_KEY || '', tajne = process.env.CRON_SECRET || '';
+  const priv = (process.env.VAPID_PRIVATE_KEY || '').trim(), tajne = (process.env.CRON_SECRET || '').trim();
   if (!priv || tajne.length < 32) return json(res, 200, { poslane: 0, dovod: 'upozornenia nie sú nastavené' });
 
   const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');

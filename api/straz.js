@@ -105,10 +105,10 @@ function json(res, kod, o) {
 }
 
 module.exports = async (req, res) => {
-  const tajne = process.env.CRON_SECRET || '';
+  const tajne = (process.env.CRON_SECRET || '').trim();
   if (tajne.length < 32 || (req.headers.authorization || '') !== 'Bearer ' + tajne) return json(res, 401, { error: 'zakázané' });
   const nanecisto = !!(req.query && req.query.nanecisto === '1');
-  const kluc = process.env.RESEND_API_KEY || '';
+  const kluc = (process.env.RESEND_API_KEY || '').replace(/\s+/g, '');
   if (!nanecisto && !kluc) return json(res, 503, { error: 'chýba RESEND_API_KEY' });
 
   /* ?skuska=1 — pošle ukážkový e-mail len na info@jobsy.sk (overenie Resend kľúča a domény) */
