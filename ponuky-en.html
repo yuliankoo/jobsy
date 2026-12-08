@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Job openings and part-time work | Jobsy.sk</title>
 <meta name="description" content="Current job openings from across Slovakia. Filter by city and job type. Pay on every listing.">
-<link rel="canonical" href="https://jobsy.sk/ponuky-en.html">
-<link rel="alternate" hreflang="sk" href="https://jobsy.sk/ponuky.html">
-<link rel="alternate" hreflang="en" href="https://jobsy.sk/ponuky-en.html">
+<link rel="canonical" href="https://www.jobsy.sk/ponuky-en.html">
+<link rel="alternate" hreflang="sk" href="https://www.jobsy.sk/ponuky.html">
+<link rel="alternate" hreflang="en" href="https://www.jobsy.sk/ponuky-en.html">
 <meta property="og:site_name" content="Jobsy.sk">
 <meta property="og:locale" content="en_GB">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jobsy.sk/ponuky.html">
+<meta property="og:url" content="https://www.jobsy.sk/ponuky.html">
 <meta property="og:title" content="Job openings and part-time work — Jobsy.sk">
 <meta property="og:description" content="Current job openings from across Slovakia.">
-<meta property="og:image" content="https://jobsy.sk/og/jobsy-og.jpg?v=5">
+<meta property="og:image" content="https://www.jobsy.sk/og/jobsy-og.jpg?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jobsy.sk/og/jobsy-og.jpg?v=5">
+<meta name="twitter:image" content="https://www.jobsy.sk/og/jobsy-og.jpg?v=5">
 <meta name="theme-color" content="#090813">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -195,6 +195,7 @@ main{position:relative;z-index:2;padding:calc(140px + env(safe-area-inset-top,0p
   transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .35s;
   opacity:0;transform:translateY(22px)}
 .jc.in{opacity:1;transform:none}
+a.jc{color:inherit;text-decoration:none}
 .jc:hover{transform:translateY(-6px);box-shadow:var(--shadowBig);border-color:var(--acc)}
 .jc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--acc,var(--vio))}
 .jc::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
@@ -324,6 +325,8 @@ main{position:relative;z-index:2;padding:calc(140px + env(safe-area-inset-top,0p
 #panel .rep-b svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #panel .rep-b:hover,#panel .rep-b:focus-visible{color:var(--ink)}
 #panel .rep-b[hidden]{display:none}
+#panel .share-b{margin:1.1rem 1.2rem 0 0}
+#panel .share-b+.rep{display:inline-block;vertical-align:top}
 #panel .rep-f{margin-top:.6rem;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
 #panel .rep-f>b{display:block;font-family:var(--display);font-size:.95rem;letter-spacing:-.01em;margin-bottom:.5rem}
 #panel .rep-f label{display:flex;gap:.65rem;align-items:flex-start;font-size:.88rem;line-height:1.45;padding:.4rem 0;cursor:pointer}
@@ -830,6 +833,8 @@ function mapRow(r){
     spots:parseInt(r.spots,10)||0,created:r.created_at,descr:r.descr||'',
     tasks:L(r.tasks),req:L(r.req),perks:L(r.perks)};
 }
+function slugP(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');}
+function odkazP(j){var s=slugP(j.title);return '/ponuka/'+j.id+(s?'-'+s:'');}
 function L(s){return String(s||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);}
 function dni(c){
   if(!c)return null;
@@ -913,8 +918,8 @@ function kresli(){
   list.innerHTML='';
   v.forEach(function(j,i){
     var acc=FARBY[i%FARBY.length],f=cerstvost(j),m=miesta(j);
-    var el=document.createElement('button');
-    el.type='button';el.className='jc';el.style.setProperty('--acc',acc);
+    var el=document.createElement('a');
+    el.href=odkazP(j);el.className='jc';el.style.setProperty('--acc',acc);
     el.innerHTML=
       '<div class="tags">'+
         (dni(j.created)!==null&&dni(j.created)<=2?'<span class="tag new">new</span>':'')+
@@ -927,7 +932,7 @@ function kresli(){
       (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
       '<div class="foot"><span>'+esc([f,m].filter(Boolean).join(' · '))+'</span>'+
         '<span class="go">Details '+SIP+'</span></div>';
-    el.addEventListener('click',function(){otvor(j.id,true);});
+    el.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button===1)return;e.preventDefault();otvor(j.id,true);});
     el.addEventListener('pointermove',function(e){
       var r=el.getBoundingClientRect();
       el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
@@ -940,7 +945,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',segAria:'Type of employment'};
+var TX={najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',share:'Share this listing',shareOk:'Link copied',segAria:'Type of employment'};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){
@@ -1085,7 +1090,7 @@ function ldZapis(j){
     validThrough:doKedy.toISOString().slice(0,10),
     employmentType:ldTyp(j.type),
     identifier:{'@type':'PropertyValue',name:'Jobsy.sk',value:String(j.id)},
-    hiringOrganization:{'@type':'Organization',name:j.company||'Jobsy.sk',sameAs:'https://jobsy.sk'},
+    hiringOrganization:{'@type':'Organization',name:j.company||'Jobsy.sk',sameAs:'https://www.jobsy.sk'},
     jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',
       addressLocality:remote?'Slovensko':(j.city||'Slovensko'),addressCountry:'SK'}},
     directApply:true,
@@ -1130,11 +1135,17 @@ function otvor(id,push){
     zoznam('What you get',j.perks)+
     overHtml(j)+
     garantHtml(j)+
+    '<button type="button" class="rep-b share-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>'+TX.share+'</button>'+
     repHtml(j)+
     '<div class="apply"><a href="app.html">I am interested '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
   repNapoj(j);
+  var shb=panel.querySelector('.share-b');
+  if(shb)shb.addEventListener('click',function(){var u=location.origin+odkazP(j);
+    if(navigator.share){navigator.share({title:j.title,url:u}).catch(function(){});return;}
+    var hot=function(){shb.lastChild.textContent=TX.shareOk;setTimeout(function(){shb.lastChild.textContent=TX.share;},2200);};
+    if(navigator.clipboard)navigator.clipboard.writeText(u).then(hot,function(){prompt('',u);});else prompt('',u);});
   ldZapis(j);
   ov.classList.add('on');panel.classList.add('on');
   document.body.style.overflow='hidden';

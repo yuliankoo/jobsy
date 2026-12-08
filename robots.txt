@@ -12,4 +12,4 @@ Allow: /icon-512.png
 Allow: /apple-touch-icon.png
 Allow: /og/
 
-Sitemap: https://jobsy.sk/sitemap.xml
+Sitemap: https://www.jobsy.sk/sitemap.xml

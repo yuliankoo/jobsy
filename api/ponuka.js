@@ -1,0 +1,209 @@
+/* Samostatná stránka ponuky pre vyhľadávače: /ponuka/123-nazov-ponuky
+   Vykreslí sa na serveri (Google ju vidí celú), s údajmi JobPosting.
+   Prihláška, čistá mzda a nahlásenie ostávajú v interaktívnom detaile na /ponuky.html. */
+const { WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK } = require('./_spolocne');
+const MZDA = require('./_mzda');
+
+const datum = d => { const x = new Date(d); return isNaN(x) ? '' : x.getDate() + '. ' + (x.getMonth() + 1) + '. ' + x.getFullYear(); };
+
+function mzdaLd(pay) {
+  const x = MZDA.rozober(pay);
+  if (!x || x.j === 'jedn') return null;
+  const unit = { mes: 'MONTH', h: 'HOUR', den: 'DAY' }[x.j] || (x.od < 40 ? 'HOUR' : x.od < 300 ? 'DAY' : 'MONTH');
+  const v = { '@type': 'QuantitativeValue', unitText: unit };
+  if (x.do) { v.minValue = x.od; v.maxValue = x.do; } else if (x.odp) { v.minValue = x.od; } else { v.value = x.od; }
+  return { '@type': 'MonetaryAmount', currency: 'EUR', value: v };
+}
+
+function stranka({ titul, popis, kanon, ld, telo, kod }) {
+  return `<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(titul)}</title>
+<meta name="description" content="${esc(popis)}">
+${kanon ? `<link rel="canonical" href="${esc(kanon)}">` : ''}
+${kod !== 200 ? '<meta name="robots" content="noindex">' : ''}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jobsy.sk">
+<meta property="og:title" content="${esc(titul)}">
+<meta property="og:description" content="${esc(popis)}">
+${kanon ? `<meta property="og:url" content="${esc(kanon)}">` : ''}
+<meta property="og:image" content="${WEB}/og/jobsy-og.jpg?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090813">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
+<style>
+:root[data-theme="dark"]{--paper:#090813;--card:#12101F;--ink:#EEF0FF;--mute:rgba(238,240,255,.56);--edge:rgba(238,240,255,.12);
+  --vio:#7B5CFF;--sun:#FFD24A;--ok:#63D7A6;--onSun:#0A0A14;--aura:rgba(123,92,255,.15)}
+:root[data-theme="light"]{--paper:#F7F4ED;--card:#FFFFFF;--ink:#15141F;--mute:#6D6A7C;--edge:#E6E0D4;
+  --vio:#5B3BF0;--sun:#F5B81F;--ok:#12A374;--onSun:#15141F;--aura:rgba(91,59,240,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.65;
+  -webkit-font-smoothing:antialiased;min-height:100svh;
+  background-image:radial-gradient(55% 40% at 85% -5%,var(--aura),transparent 60%)}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:880px;margin:0 auto;
+  padding:18px clamp(18px,5vw,40px)}
+.logo{font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;letter-spacing:-.02em}
+.logo b{color:var(--sun)}
+.top nav{display:flex;gap:.4rem;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-size:.88rem;padding:.5rem .85rem;border:1px solid var(--edge);border-radius:100px;white-space:nowrap}
+@media(max-width:440px){.top nav a+a{display:none}}
+.top nav a:hover{border-color:var(--sun)}
+main{max-width:880px;margin:0 auto;padding:12px clamp(18px,5vw,40px) 120px}
+.crumb{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1rem}
+.crumb a{text-decoration:none}.crumb a:hover{color:var(--ink)}
+.tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem}
+.tag{font-size:.75rem;font-weight:600;border-radius:100px;padding:.25rem .7rem;border:1px solid var(--edge);color:var(--mute)}
+.tag.a{color:var(--vio);border-color:color-mix(in srgb,var(--vio) 45%,transparent);background:color-mix(in srgb,var(--vio) 10%,transparent)}
+h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.12;letter-spacing:-.03em;overflow-wrap:anywhere}
+.firm{margin-top:.6rem;color:var(--mute);font-size:1.02rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.ver{display:inline-flex;align-items:center;gap:.35rem;color:var(--ok);font-weight:600;font-size:.85rem}
+.ver i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#08150f;font-style:normal;font-size:10px}
+.pay{margin-top:1.4rem;font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.6rem,5vw,2.2rem);color:var(--sun);letter-spacing:-.02em}
+.pay small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-top:.2rem}
+.note{color:var(--mute);font-size:.9rem;margin-top:.5rem}
+.facts{display:flex;flex-wrap:wrap;margin-top:1.6rem;border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:var(--card)}
+.facts>div{flex:1 1 140px;padding:.9rem 1rem;box-shadow:0 0 0 .5px var(--edge)}
+.facts .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.facts .v{font-weight:500;margin-top:.2rem;overflow-wrap:anywhere}
+.sect{margin-top:2rem}
+.sect h2{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:.7rem}
+.sect p{white-space:pre-line;overflow-wrap:anywhere}
+.sect ul{list-style:none;display:flex;flex-direction:column;gap:.45rem}
+.sect li{padding-left:1.2rem;position:relative;overflow-wrap:anywhere}
+.sect li::before{content:'';position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--vio)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:14px clamp(18px,5vw,40px) calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--paper) 65%,transparent)}
+.cta a{display:flex;justify-content:center;align-items:center;gap:.5rem;max-width:880px;margin:0 auto;background:var(--sun);color:var(--onSun);
+  text-decoration:none;font-weight:600;font-size:1.02rem;border-radius:100px;padding:1rem 1.4rem}
+.cta a:hover{filter:brightness(1.05)}
+.box{margin-top:1.6rem;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card);font-size:.92rem;color:var(--mute)}
+.box b{color:var(--ink)}
+.sim{margin-top:2.6rem}
+.sim h2{font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.2rem;letter-spacing:-.02em;margin-bottom:.9rem}
+.sim ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem}
+.sim a{display:block;text-decoration:none;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card);height:100%}
+.sim a:hover{border-color:var(--sun)}
+.sim b{display:block;font-weight:600;overflow-wrap:anywhere}
+.sim span{display:block;color:var(--mute);font-size:.86rem;margin-top:.2rem}
+.sim em{display:block;font-style:normal;color:var(--sun);font-weight:600;font-size:.9rem;margin-top:.35rem}
+footer{max-width:880px;margin:0 auto;padding:0 clamp(18px,5vw,40px) 140px;color:var(--mute);font-size:.82rem}
+footer a{margin-right:1rem}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
+<nav><a href="/ponuky.html">Všetky ponuky</a><a href="/app.html">Pridať ponuku</a></nav></header>
+<main>${telo}</main>
+<footer><a href="/podmienky.html">Podmienky</a><a href="/sukromie.html">Súkromie</a><a href="mailto:info@jobsy.sk">info@jobsy.sk</a></footer>
+</body>
+</html>`;
+}
+
+function podobneHtml(zoz) {
+  if (!zoz.length) return '';
+  return `<section class="sim"><h2>Podobné ponuky</h2><ul>${zoz.map(j => `<li><a href="${odkaz(j)}">
+    <b>${esc(j.title)}</b><span>${esc(j.company_name || '')}${j.city ? ' · ' + esc(j.city) : ''}</span>
+    ${j.pay ? `<em>${esc(MZDA.kratko(j.pay))}</em>` : ''}</a></li>`).join('')}</ul></section>`;
+}
+
+module.exports = async (req, res) => {
+  const id = parseInt(String((req.query && req.query.id) || '').match(/^\d+/), 10);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (!id) { res.statusCode = 404; res.end(stranka({ titul: 'Ponuka sa nenašla | Jobsy.sk', popis: 'Ponuka sa nenašla.', kod: 404,
+    telo: '<h1>Ponuka sa nenašla</h1><p class="note">Pozri si <a href="/ponuky.html">všetky aktuálne ponuky</a>.</p>' })); return; }
+  let j, vsetky = [], overene = [];
+  try {
+    const [r, a, v] = await Promise.all([
+      sb('/rest/v1/jobs?select=*&id=eq.' + id),
+      sb('/rest/v1/jobs?select=id,title,company_name,company_id,city,pay,cat&active=eq.true&order=created_at.desc&limit=200'),
+      sb('/rest/v1/rpc/jobsy_verified_firms', {}).catch(() => [])
+    ]);
+    j = r && r[0]; vsetky = a || []; overene = Array.isArray(v) ? v : [];
+  } catch (e) {
+    res.statusCode = 503; res.setHeader('Retry-After', '60');
+    res.end(stranka({ titul: 'Jobsy.sk', popis: 'Ponuku sa nepodarilo načítať.', kod: 503,
+      telo: '<h1>Ponuku sa nepodarilo načítať</h1><p class="note">Skús to o chvíľu alebo otvor <a href="/ponuky.html">všetky ponuky</a>.</p>' }));
+    return;
+  }
+  const podobne = jj => vsetky.filter(x => x.id !== (jj && jj.id))
+    .map(x => ({ x, s: (jj && kat(x.cat) === kat(jj.cat) ? 2 : 0) + (jj && x.city && x.city === jj.city ? 1 : 0) }))
+    .sort((a, b) => b.s - a.s).slice(0, 4).map(o => o.x);
+
+  if (!j || !j.active) {
+    res.statusCode = j ? 410 : 404;
+    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
+    res.end(stranka({ titul: (j ? esc(j.title) + ' — ponuka už nie je aktívna' : 'Ponuka sa nenašla') + ' | Jobsy.sk',
+      popis: 'Táto ponuka už nie je aktívna. Pozri si podobné ponuky na Jobsy.sk.', kod: res.statusCode,
+      telo: `<div class="crumb"><a href="/ponuky.html">Ponuky</a></div>
+        <h1>${j ? esc(j.title) : 'Ponuka sa nenašla'}</h1>
+        <div class="box"><b>Táto ponuka už nie je aktívna.</b> Firma ju stiahla alebo je už obsadená. Pozri si podobné nižšie alebo <a href="/ponuky.html">všetky ponuky</a>.</div>
+        ${podobneHtml(podobne(j))}` }));
+    return;
+  }
+
+  const spravny = odkaz(j);
+  const pozadovany = '/ponuka/' + String(req.query.id);
+  if (pozadovany !== spravny) {                     // starý alebo neúplný odkaz → presmeruj na kanonický
+    res.statusCode = 301; res.setHeader('Location', spravny); res.setHeader('Cache-Control', 's-maxage=300'); res.end(); return;
+  }
+
+  const firma = j.company_name || 'Firma';
+  const ov = overene.find(o => o && o.c === j.company_id);
+  const ulohy = riadky(j.tasks), pozad = riadky(j.req), benef = riadky(j.perks);
+  const kratko = j.pay ? MZDA.kratko(j.pay) : '', plne = j.pay ? MZDA.plne(j.pay) : '';
+  const remote = /remote|z domu|home ?office/i.test(String(j.city || ''));
+  const zoz = (n, p) => p.length ? `<section class="sect"><h2>${n}</h2><ul>${p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '';
+  const kanon = WEB + spravny;
+  const popis = [j.title, firma, j.city, kratko && kratko + ' v hrubom', String(j.descr || '').replace(/\s+/g, ' ').slice(0, 110)]
+    .filter(Boolean).join(' · ').slice(0, 158);
+
+  const ldPopis = [j.descr ? `<p>${esc(j.descr)}</p>` : '',
+    ulohy.length ? `<p><strong>Čo budeš robiť</strong></p><ul>${ulohy.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
+    pozad.length ? `<p><strong>Čo potrebuješ</strong></p><ul>${pozad.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
+    benef.length ? `<p><strong>Čo z toho máš</strong></p><ul>${benef.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '']
+    .join('') || `<p>${esc(j.title)}</p>`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'JobPosting',
+    title: j.title, description: ldPopis,
+    datePosted: String(j.created_at || '').slice(0, 10) || undefined,
+    employmentType: UVAZOK[j.type] || undefined,
+    hiringOrganization: { '@type': 'Organization', name: ov && ov.n ? ov.n : firma },
+    identifier: { '@type': 'PropertyValue', name: 'Jobsy.sk', value: String(j.id) },
+    directApply: false, url: kanon,
+    totalJobOpenings: j.spots > 0 ? j.spots : undefined
+  };
+  if (remote) { ld.jobLocationType = 'TELECOMMUTE'; ld.applicantLocationRequirements = { '@type': 'Country', name: 'SK' }; }
+  else ld.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.city || undefined, addressCountry: 'SK' } };
+  const bs = j.pay ? mzdaLd(j.pay) : null; if (bs) ld.baseSalary = bs;
+
+  const fakty = [['Typ', j.type], ['Kedy', j.when_txt], ['Nástup', j.start_txt], ['Voľné miesta', j.spots > 0 ? j.spots : ''], ['Pridané', datum(j.created_at)]]
+    .filter(f => f[1]).map(f => `<div><div class="k">${f[0]}</div><div class="v">${esc(f[1])}</div></div>`).join('');
+
+  const telo = `<div class="crumb"><a href="/ponuky.html">Ponuky</a>${kat(j.cat) ? ' / ' + esc(kat(j.cat)) : ''}${j.city ? ' / ' + esc(j.city) : ''}</div>
+  <div class="tags">${kat(j.cat) ? `<span class="tag a">${esc(kat(j.cat))}</span>` : ''}${j.type ? `<span class="tag">${esc(j.type)}</span>` : ''}${j.city ? `<span class="tag">${esc(j.city)}</span>` : ''}</div>
+  <h1>${esc(j.title)}</h1>
+  <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(j.city) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? 'spravuje Jobsy' : 'Overená firma'}</span>` : ''}</div>
+  ${kratko ? `<div class="pay">${esc(kratko)}<small>v hrubom</small></div>` : ''}
+  ${plne ? `<p class="note"><b>Mzda podľa firmy:</b> ${esc(plne)}</p>` : ''}
+  ${fakty ? `<div class="facts">${fakty}</div>` : ''}
+  ${j.descr ? `<section class="sect"><h2>O pozícii</h2><p>${esc(j.descr)}</p></section>` : ''}
+  ${zoz('Čo budeš robiť', ulohy)}${zoz('Čo potrebuješ', pozad)}${zoz('Čo z toho máš', benef)}
+  <div class="box"><b>Koľko dostaneš na ruku?</b> Prepočet na čistú mzdu, odpoveď firmy do 7 dní a prihláška jedným klikom sú v detaile ponuky.</div>
+  ${podobneHtml(podobne(j))}
+  <div class="cta"><a href="/ponuky.html#job-${j.id}">Mám záujem — zobraziť a prihlásiť sa →</a></div>`;
+
+  res.statusCode = 200;
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=86400');
+  res.end(stranka({ titul: `${j.title} — ${firma}${j.city ? ', ' + j.city : ''} | Jobsy.sk`, popis, kanon, ld, telo, kod: 200 }));
+};
