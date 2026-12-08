@@ -771,6 +771,9 @@ img,svg,video,canvas{max-width:100%}
 .straz-fa{grid-column:1/-1;display:flex;gap:.5rem;flex-wrap:wrap}
 @media(max-width:760px){.straz-f{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.straz-h{gap:.8rem}}
+.push-ok{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 1rem;padding:.6rem .9rem;
+  border:1px solid rgba(99,215,166,.35);border-radius:12px;font-size:.86rem;color:var(--mute)}
+.push-ok .lnk{background:none;border:0;color:var(--paper);text-decoration:underline;cursor:pointer;font:inherit;font-size:.84rem;padding:.3rem}
 </style>
 </head>
 <body>
@@ -1469,7 +1472,7 @@ window.act={
     }
     await loadRealProfile(data.user);
   },
-  logout(){if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
+  logout(){pushOdhlas();PUSH.stav='';if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
   tab(t){tab=t;if(typeof ADM!=='undefined')ADM.sel.clear();if(modal&&modal.type==='cmd')modal=null;render();},
   filtCat(c){f.cat=c;render();},
   filt(){f.city=$('#f-city').value;f.q=$('#f-q').value;render();},
@@ -1477,9 +1480,10 @@ window.act={
     if(me.real){
       /* poistka proti dvojitej prihláške aj keď v databáze chýba unikátny index */
       if((R.apps||[]).some(a=>String(a.jobId)===String(jobId)&&a.workerId===me.id))return;
-      const {error}=await sb.from('applications')
-        .insert({job_id:jobId,worker_id:me.id,status:'wait'});
+      const {data:np,error}=await sb.from('applications')
+        .insert({job_id:jobId,worker_id:me.id,status:'wait'}).select('id').single();
       if(error&&!/duplicate|unique/i.test(error.message)){alert('Prihlásenie zlyhalo: '+error.message);return;}
+      if(np)pushOznam('prihlaska',np.id);
       await loadRealData();render();return;
     }
     if(DB.apps.some(a=>a.jobId===jobId&&a.workerId===me.id))return;
@@ -1497,7 +1501,8 @@ window.act={
         const txt=st==='ok'
           ?`Tvoja prihláška na „${a.jobTitle}" bola prijatá 🎉 Ozvi sa mi tu v správach ohľadom nástupu.`
           :`Ďakujeme za prihlášku na „${a.jobTitle}", tentokrát sme vybrali niekoho iného. Skús ďalšie ponuky!`;
-        await sb.from('messages').insert({sender_id:me.id,receiver_id:a.workerId,body:txt});
+        const {data:m}=await sb.from('messages').insert({sender_id:me.id,receiver_id:a.workerId,body:txt}).select('id').single();
+        if(m)pushOznam('msg',m.id);
       }
       await loadRealData();await loadRealChat();render();return;
     }
@@ -1624,6 +1629,7 @@ window.act={
       if(data&&!R.msgs.some(x=>x.id===data.id))
         R.msgs.push({id:data.id,from:data.sender_id,to:data.receiver_id,
           text:data.body,ts:new Date(data.created_at).getTime()});
+      if(data)pushOznam('msg',data.id);
       render();return;
     }
     DB.msgs.push({id:++uid,from:me.id,to:chatWith,text:txt,ts:Date.now()});
@@ -1830,6 +1836,7 @@ function viewChat(){
     return `
     <h1 class="h-page">Správy</h1>
     <div class="sub">Správy chodia naživo — druhá strana ich vidí okamžite.</div>
+    ${me.role!=='admin'?pushPanel():''}
     <div class="chat">
       <div class="contacts">
         ${contacts.length?contacts.map(c=>`
@@ -3272,6 +3279,75 @@ Object.assign(window.act,{
     await loadStraz();render();toast('Strážca je zmazaný');
   }
 });
+/* ================= UPOZORNENIA (web push) =================
+   Odber sa ukladá cez jobsy_push_uloz. Po správe/prihláške prehliadač odosielateľa
+   zavolá /api/push — server sám zistí, komu poslať (odbery iných ľudí sem nikdy nejdú). */
+const VAPID_PUB='BDRQSx-tw9USQD3o5ktRWTFkx89wJ4W718N256pRZz85qlGH338xwlUgzO020n4hCsEiW9AeHD7PoftKsVyzFtw';
+const PUSH={stav:'',busy:false};
+const pushPodpora=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.isSecureContext;
+const iosBezPlochy=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+function b64u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0));}
+async function pushZisti(){
+  try{
+    if(!pushPodpora()){PUSH.stav=iosBezPlochy()?'ios':'nie';return;}
+    if(Notification.permission==='denied'){PUSH.stav='zakaz';return;}
+    const reg=await navigator.serviceWorker.getRegistration('/');
+    const sub=reg&&await reg.pushManager.getSubscription();
+    PUSH.stav=sub&&Notification.permission==='granted'?'zap':'vyp';
+  }catch(e){PUSH.stav='nie';}
+}
+async function pushOdhlas(){ /* pri odhlásení: zariadenie už nemá dostávať upozornenia tohto účtu */
+  try{
+    if(!pushPodpora())return;
+    const reg=await navigator.serviceWorker.getRegistration('/');
+    const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){if(sb)await sb.rpc('jobsy_push_zrus',{p_endpoint:sub.endpoint});await sub.unsubscribe();}
+  }catch(e){}
+}
+async function pushOznam(typ,id){
+  try{
+    if(!sb||!id)return;
+    const {data}=await sb.auth.getSession();
+    const t=data&&data.session&&data.session.access_token;if(!t)return;
+    fetch('/api/push',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},
+      body:JSON.stringify({typ,id})}).catch(()=>{});
+  }catch(e){}
+}
+function pushPanel(){
+  if(!me||!me.real)return '';
+  if(!PUSH.stav){pushZisti().then(()=>{if(me&&tab==='chat'&&!modal)render();});return '';}
+  const st=PUSH.stav;
+  if(st==='nie')return '';
+  if(st==='zap')return `<div class="push-ok"><span>🔔 Upozornenia na nové správy sú zapnuté na tomto zariadení.</span><button class="lnk" type="button" onclick="act.pushVyp()">Vypnúť</button></div>`;
+  const txt=st==='ios'?'Na iPhone pridaj Jobsy na plochu (v Safari: Zdieľať → Pridať na plochu), otvor ho z plochy a tu zapni upozornenia.'
+    :st==='zakaz'?'Upozornenia máš pre jobsy.sk v prehliadači zablokované. Povoľ ich v nastaveniach stránky (ikona zámku pri adrese) a obnov stránku.'
+    :me.role==='company'?'Keď ti uchádzač napíše alebo sa prihlási na ponuku, telefón ti hneď pípne — aj keď Jobsy nemáš otvorené.'
+    :'Keď ti firma odpíše alebo rozhodne o prihláške, telefón ti hneď pípne — aj keď Jobsy nemáš otvorené.';
+  return `<div class="panel ver-p push-p"><div class="ver-ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
+    <div class="ver-b"><b>Upozornenia do telefónu</b><span>${txt}</span>
+    ${st==='vyp'?`<div class="ver-a"><button class="btn p s" type="button" onclick="act.pushZap()" ${PUSH.busy?'disabled':''}>${PUSH.busy?'Zapínam…':'Zapnúť upozornenia'}</button></div>`:''}</div></div>`;
+}
+Object.assign(window.act,{
+  async pushZap(){
+    if(PUSH.busy||!sb)return;PUSH.busy=true;render();
+    try{
+      const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      await navigator.serviceWorker.ready;
+      const pr=await Notification.requestPermission();
+      if(pr!=='granted'){PUSH.busy=false;PUSH.stav=pr==='denied'?'zakaz':'vyp';render();toast('Bez povolenia upozornenia nepôjdu.',true);return;}
+      let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});
+      const j=sub.toJSON();
+      const {error}=await sb.rpc('jobsy_push_uloz',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});
+      if(error)throw error;
+      PUSH.stav='zap';toast('Upozornenia sú zapnuté');
+    }catch(e){
+      toast(chybaFn(e)||/jobsy_push_uloz/.test(String(e&&e.message))?'Upozornenia sa zapnú po spustení SQL (časť 12).':'Nepodarilo sa zapnúť upozornenia: '+(e&&e.message||e),true);
+    }
+    PUSH.busy=false;render();
+  },
+  async pushVyp(){await pushOdhlas();PUSH.stav='vyp';render();toast('Upozornenia sú vypnuté');}
+});
 /* ================= SHELL ================= */
 const KRATKE={users:'Ľudia',tools:'Nástroje'};
 const IKONY={
@@ -3374,6 +3450,8 @@ async function loadRealProfile(user){
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
   OV.edit=false;OV.vysl=null;OV.ico='';
   err='';tab='overview';
+  try{const qt=new URLSearchParams(location.search).get('tab');
+    if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
   await loadRealData();
   await loadRealChat();
   if(me.role==='admin'){await loadAdminData();adminLive();}
