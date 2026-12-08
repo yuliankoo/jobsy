@@ -707,6 +707,48 @@ img,svg,video,canvas{max-width:100%}
   padding:.25rem .3rem .25rem .6rem;border:1px solid var(--rule);border-radius:100px}
 .dom-chips button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 .2rem}
 .dom-chips button:hover{color:var(--bad)}
+.paste{margin:.2rem 0 1rem;border:1px dashed rgba(124,92,255,.55);border-radius:14px;padding:.75rem .9rem;background:rgba(124,92,255,.06)}
+.paste summary{cursor:pointer;font-weight:600;font-size:.92rem;list-style:none;display:flex;gap:.5rem;align-items:center}
+.paste summary::-webkit-details-marker{display:none}
+.paste summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(124,92,255,.25);font-size:14px;flex:0 0 auto}
+.paste[open] summary::before{content:'−'}
+.paste textarea{margin-top:.7rem;min-height:140px}
+.paste-a{display:flex;gap:.5rem;margin-top:.6rem}
+#j-paste-msg b{color:var(--paper)}
+.prof-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.4rem;align-items:start}
+@media(max-width:900px){.prof-wrap{grid-template-columns:1fr}}
+.prof label:not(.toggle):not(.chip-c){display:block}
+.toggle{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border:1px solid rgba(99,215,166,.38);border-radius:14px;
+  background:rgba(99,215,166,.06);cursor:pointer;margin-bottom:.6rem}
+.toggle input{width:20px;height:20px;accent-color:var(--ok);margin-top:.15rem;flex:0 0 auto}
+.toggle b{display:block;font-size:.98rem}
+.toggle small{display:block;color:var(--mute);font-size:.82rem;line-height:1.45;margin-top:.15rem;font-family:var(--body);letter-spacing:0;text-transform:none}
+.chips-c{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.chip-c,.toggle{font-family:var(--body);font-size:inherit;letter-spacing:0;text-transform:none;margin:0;color:var(--paper)}
+.chip-c{display:inline-flex;cursor:pointer;position:relative}
+.chip-c input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.chip-c span{display:inline-block;padding:.45rem .8rem;border:1px solid var(--rule);border-radius:100px;font-size:.84rem;min-height:36px;line-height:1.5}
+.chip-c input:checked+span{background:var(--sun);color:#0A0A14;border-color:var(--sun);font-weight:600}
+.chip-c input:focus-visible+span{outline:2px solid var(--sun);outline-offset:2px}
+.prof-prev .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 .6rem}
+.kand{display:flex;flex-direction:column;gap:.7rem}
+.kand-h{display:flex;gap:.8rem;align-items:center}
+.kand-h .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(124,92,255,.2);color:#C9BBFF;font-weight:700;flex:0 0 auto}
+:root[data-theme="light"] .kand-h .av{background:rgba(123,92,255,.14);color:#5236C9}
+:root[data-theme="light"] .toggle{background:rgba(30,150,100,.07);border-color:rgba(30,150,100,.4)}
+.kand-h b{display:block;font-size:1.02rem}
+.kand-h small{color:var(--mute);font-size:.8rem}
+.kand-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.kand-bio{font-size:.92rem;line-height:1.55;overflow-wrap:anywhere;margin:0}
+.kand-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem .9rem;margin:0}
+.kand-f dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kand-f dd{margin:0;font-size:.9rem;overflow-wrap:anywhere}
+.kand-a{display:flex;gap:.5rem}
+.kand-filt{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:.5rem;margin-bottom:1rem}
+@media(max-width:700px){.kand-filt{grid-template-columns:1fr 1fr}.kand-filt input{grid-column:1/-1}.kand-filt .btn{grid-column:1/-1}}
+.kand-sum{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute);margin-bottom:.6rem}
+.kand-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+@media(max-width:700px){.kand-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1106,6 +1148,105 @@ async function kontrolaEmailu(em,meno){
   return {ok:true,em};
 }
 let errBtn=null,fixVal='';
+/* ===== VLOŽENIE INZERÁTU — rozpoznanie textu (bez AI) ===== */
+const bezD=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function rozoberInzerat(txt){
+  let t=String(txt||'').replace(/\r/g,'').replace(/ /g,' ').replace(/[ \t]+/g,' ').trim();
+  if(!t)return null;
+  const lines=t.split('\n').map(x=>x.trim());
+  const HL={
+    tasks:/^(pracovn[áa] n[áa]pl[ňn]|n[áa]pl[ňn] pr[áa]ce|n[áa]pl[ňn]|popis pr[áa]ce|popis pracovnej|[čc]o bude[šs] robi[ťt]|[čc]o budete robi[ťt]|zodpovednos|va[šs]e [úu]lohy|tvoje [úu]lohy|hlavn[ée] [úu]lohy|[úu]lohy|n[áa]pl[ňn] pozície)/i,
+    req:/^(po[žz]iadavk|po[žz]adujeme|[čc]o potrebuje|[čc]o od teba|[čc]o od v[áa]s|o[čc]ak[áa]vame|predpoklad|kvalifik|vhodn[ýy] kandid[áa]t|koho h[ľl]ad[áa]me|požadované|vzdelanie a sk)/i,
+    perks:/^(pon[úu]kame|benefit|zamestnaneck[ée] v[ýy]hody|v[ýy]hody|[čc]o z toho m[áa][šs]|[čc]o z[ií]ska[šs]|[čc]o od n[áa]s|na[šs]a ponuka)/i,
+    desc:/^(o poz[íi]cii|popis poz[íi]cie|o n[áa]s|o firme|o spolo[čc]nosti|kto sme|inform[áa]cie o poz)/i};
+  const KV={
+    pay:/^(mzda|plat|odmena|mzdov[ée] podmienky|platov[ée] podmienky|z[áa]kladn[áa] zlo[žz]ka mzdy|hodinov[áa] mzda|mesa[čc]n[áa] mzda|ohodnotenie|finan[čc]n[ée] ohodnotenie|salary)\b/i,
+    city:/^(miesto v[ýy]konu pr[áa]ce|miesto pr[áa]ce|miesto|lokalita|pracovisko|adresa pracoviska|location)\b/i,
+    type:/^(typ pracovn[ée]ho pomeru|druh pracovn[ée]ho pomeru|pracovn[ýy] pomer|typ [úu]v[äa]zku|[úu]v[äa]zok|typ pr[áa]ce|druh pr[áa]ce)\b/i,
+    start:/^(n[áa]stup|term[íi]n n[áa]stupu|d[áa]tum n[áa]stupu|za[čc]iatok)\b/i,
+    when:/^(pracovn[ýy] [čc]as|pracovn[áa] doba|smennos[ťt]|zmeny|pracovn[ée] hodiny)\b/i,
+    spots:/^(po[čc]et vo[ľl]n[ýy]ch miest|po[čc]et miest|vo[ľl]n[ée] miesta|po[čc]et pracovn[ýy]ch miest)\b/i,
+    title:/^(pracovn[áa] poz[íi]cia|poz[íi]cia|ponuka pr[áa]ce|n[áa]zov poz[íi]cie|job title)\b/i};
+  const odrazka=s=>s.replace(/^([•·▪◦●○■□✓✔➤►\-–—*+]|\d{1,2}[.)])\s*/,'').trim();
+  const out={tasks:[],req:[],perks:[],desc:[]},kv={};
+  let sek='desc',titul='',prvy=true;
+  let caka=null;
+  for(const raw of lines){
+    if(!raw){continue;}
+    const l=raw.replace(/\s*:\s*$/,'');
+    if(caka){if(!kv[caka])kv[caka]=raw;caka=null;prvy=false;continue;}
+    /* kľúč: hodnota (hodnota môže byť aj na ďalšom riadku) */
+    let k=null,v='';
+    for(const [n,re] of Object.entries(KV)){const m=raw.match(re);
+      if(m){const zvysok=raw.slice(m[0].length);
+        if(/^\s*[:\-–]/.test(zvysok)||(!zvysok.trim()&&raw.length<45)||(/^(start|when|spots|pay)$/.test(n)&&/^\s/.test(zvysok)&&raw.length<60)){k=n;v=zvysok.replace(/^\s*[:\-–]\s*/,'').trim();break;}}}
+    if(k){if(v){if(!kv[k])kv[k]=v;}else caka=k;prvy=false;continue;}
+    /* nadpis sekcie (prípadne s hodnotou za dvojbodkou) */
+    let h=null;const bez=odrazka(raw);
+    for(const [n,re] of Object.entries(HL)){if(re.test(bez)&&bez.length<70){h=n;break;}}
+    if(h){sek=h;prvy=false;const za=bez.split(/:\s*/).slice(1).join(': ').trim();if(za)out[sek].push(odrazka(za));continue;}
+    if(prvy&&!titul&&l.length<=90&&!/[.!?]$/.test(l)){titul=l;prvy=false;continue;}
+    prvy=false;
+    const pol=odrazka(raw);
+    if(!pol)continue;
+    if(sek==='desc')out.desc.push(raw);else out[sek].push(pol);
+  }
+  if(kv.title)titul=kv.title;
+  titul=titul.replace(/^(pracovn[áa] poz[íi]cia|poz[íi]cia|ponuka pr[áa]ce)\s*[:\-–]\s*/i,'').replace(/\s*\((m|ž|m\/ž|ž\/m|m\/f|f\/m)\)\s*$/i,'').trim();
+  if(titul)titul=titul.charAt(0).toUpperCase()+titul.slice(1);
+  const cely=bezD(t);
+  /* mzda */
+  let pay=null,payZdroj='';
+  const skusMzdu=v=>{const x=MZDA.rozober(v);if(x&&x.od>=2&&x.od<100000){if(!x.j){if(/mesa[cč]|mesacne|brutto\/mes|\/mes|month/i.test(bezD(v)))x.j='mes';else if(/hod|\/h\b/i.test(bezD(v)))x.j='h';}return x;}return null;};
+  if(kv.pay){pay=skusMzdu(kv.pay);payZdroj=kv.pay;}
+  if(!pay)for(const l of lines){if(/€|\beur\b|\beur[oa]\b/i.test(l)&&/\d/.test(l)&&!/poplat|kauci|z[áa]loh|preplat|pr[ií]spevok|stravn|bonus za odpor/i.test(l)){const x=skusMzdu(l);if(x){pay=x;payZdroj=l;break;}}}
+  /* mesto */
+  const MESTA=[['Bratislava',/bratislav/],['Trnava',/trnav/],['Trenčín',/trencin/],['Nitra',/\bnitr/],['Žilina',/zilin/],
+    ['B. Bystrica',/banska bystric|b\. ?bystric/],['Prešov',/presov/],['Košice',/kosic/]];
+  let city='';
+  const hladajMesto=s=>{const b=bezD(s);for(const [m,re] of MESTA)if(re.test(b))return m;return '';};
+  if(kv.city)city=hladajMesto(kv.city)||(/home ?office|z domu|remote|na dia[lľ]ku/i.test(bezD(kv.city))?'Remote':'Iné mesto');
+  if(!city){city=hladajMesto(titul+' '+t.slice(0,1200));if(!city&&/(pr[áa]ca z domu|home ?office|plne remote|100 ?% remote|na dia[lľ]ku|remote)/i.test(t))city='Remote';}
+  /* typ úväzku */
+  const TYP=[['brigáda',/brigad|dohod[ae] o brigadnickej|dohod[ae] o vykonani|dobps/],['stáž',/\bstaz|internship|trainee/],
+    ['sezónna práca',/sezon/],['na živnosť',/zivnost|szco|\bzl\b|na faktur/],['skrátený úväzok',/skraten|ciastocn|part[- ]?time|polovicn/],
+    ['plný úväzok',/plny uvazok|plnom uvazku|\btpp\b|hlavny pracovny pomer|full[- ]?time|trvaly pracovny pomer/]];
+  let typ='';
+  const hladajTyp=s=>{const b=bezD(s);for(const [n,re] of TYP)if(re.test(b))return n;return '';};
+  if(kv.type)typ=hladajTyp(kv.type);
+  if(!typ)typ=hladajTyp(titul+' '+t);
+  /* kategória */
+  const KAT=[['Doprava a logistika',/vodic|sofer|kurier|doprav|logist|dispecer|c\+e|\bvzv\b|vysokozdvizn|rozvoz/],
+    ['Sklad',/sklad|expedi|picking|balen|baliar|zaskladn/],
+    ['Gastro',/casnik|caśnicka|kuchar|barist|barman|cisnik|cisnick|restaur|kaviar|gastro|pizz|pomocn[ay] sil[ay] v kuchyni|kuchyn/],
+    ['IT',/programator|developer|vyvojar|frontend|backend|full ?stack|softver|devops|\bit\b|tester|qa engineer|data analyst|sietov/],
+    ['Predaj',/predav|predaj|obchodn|sales|pokladn|account manager|merchandis/],
+    ['Financie a účtovníctvo',/uctov|ekonom|financ|mzdov|controlling|audit|fakturant/],
+    ['Marketing',/marketing|social media|\bseo\b|copywrit|\bppc\b|grafik|content/],
+    ['Stavebníctvo',/stavb|stavebn|murar|tesar|elektrikar|instalater|obkladac|zatepl/],
+    ['Výroba',/vyrob|operator vyroby|montaz|zvarac|\bcnc\b|strojnik|lisovac|linka|kontrolor kvality/],
+    ['Zdravotníctvo',/sestr|osetrovat|lekar|zdravot|opatrovat|farmac|lekaren|fyzioterap/],
+    ['Vzdelávanie',/ucitel|lektor|vychovavat|asistent ucitela|doucov|korepetit|skolsk/],
+    ['Zákaznícka podpora',/zakaznick|call ?cent|helpdesk|customer|klientsk[ae] linky|infolink/],
+    ['Administratíva',/administrativ|recepcn|asistent|office manager|sekretar|referent/],
+    ['Eventy',/event|hostes|promoter|festival|animator/],
+    ['Remeslá a služby',/upratov|kadernik|kozmetic|udrzb|automechanik|zahrad|cistiar|pradiar|domovnik/]];
+  let cat='',naj=0;
+  const tb=bezD(titul);
+  for(const [n,re] of KAT){const g=new RegExp(re.source,'g');const s=(tb.match(g)||[]).length*3+(cely.match(g)||[]).length;if(s>naj){naj=s;cat=n;}}
+  /* nástup, čas, miesta */
+  const start=(kv.start||'').slice(0,60)||(()=>{const m=t.match(/n[áa]stup\s*(mo[žz]n[ýy]\s*)?(ihne[ďd]|od\s+[^\n.,;]{3,30}|[^\n.,;]{0,4}\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4})/i);return m?m[2].trim():'';})();
+  const when=(kv.when||'').slice(0,80);
+  let spots=0;
+  if(kv.spots){const m=kv.spots.match(/\d+/);if(m)spots=parseInt(m[0]);}
+  if(!spots){const m=cely.match(/(\d{1,3})\s*(volnych|volne|pracovnych)\s*(pracovnych\s*)?miest/);if(m)spots=parseInt(m[1]);}
+  if(!(spots>0&&spots<1000))spots=0;
+  /* popis */
+  const desc=out.desc.filter(x=>x&&x!==titul).join('\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,1800);
+  return {titul:titul.slice(0,90),cat,city,typ,pay,payZdroj,start,when,spots,desc,
+    tasks:out.tasks.slice(0,20),req:out.req.slice(0,20),perks:out.perks.slice(0,20)};
+}
+/* ===== /VLOŽENIE INZERÁTU ===== */
 /* ================= ACTIONS ================= */
 window.act={
   async login(e){
@@ -1178,6 +1319,33 @@ window.act={
     if(data&&data.user)await loadRealProfile(data.user);else render();
   },
   setRole(r){regRole=r;render();},
+  vlozInzerat(){
+    const r=rozoberInzerat(($('#j-paste')||{}).value);
+    const msg=$('#j-paste-msg');
+    if(!r){if(msg)msg.textContent='Najprv vlož text inzerátu.';return;}
+    const vyp=[],chyba=[];
+    const set=(id,v,nazov)=>{const e=$('#'+id);if(e&&v!=null&&v!==''){e.value=v;if(nazov)vyp.push(nazov);}};
+    set('j-title',r.titul,'názov');
+    if(r.cat&&CATS.includes(r.cat))set('j-cat',r.cat,'kategóriu');
+    if(r.city&&CITIES.includes(r.city))set('j-city',r.city,'mesto');
+    if(r.typ&&TYPY.includes(r.typ))set('j-type',r.typ,'typ úväzku');
+    if(r.pay){
+      set('j-od',MZDA.pekne(r.pay.od),'mzdu');
+      const d=$('#j-do');if(d)d.value=r.pay.do?MZDA.pekne(r.pay.do):'';
+      set('j-jed',r.pay.j&&r.pay.j!=='jedn'?r.pay.j:(r.pay.j==='jedn'?'jedn':r.pay.od<40?'h':r.pay.od<300?'den':'mes'));
+      const dp=$('#j-dop');if(dp)dp.value=String(r.pay.dop||'').slice(0,14);
+      if(act.payPrev)act.payPrev();
+    }
+    set('j-when',r.when,'pracovný čas');set('j-start',r.start,'nástup');
+    if(r.spots)set('j-spots',r.spots,'počet miest');
+    set('j-desc',r.desc,'popis');
+    set('j-tasks',r.tasks.join('\n'),'náplň');set('j-req',r.req.join('\n'),'požiadavky');set('j-perks',r.perks.join('\n'),'benefity');
+    if(!r.titul)chyba.push('názov');if(!r.pay)chyba.push('mzdu');if(!r.city)chyba.push('mesto');if(!r.desc)chyba.push('krátky popis');
+    if(msg)msg.innerHTML=(vyp.length?'<b>Vyplnené:</b> '+esc(vyp.join(', '))+'. ':'Z textu sa nepodarilo nič rozpoznať. ')
+      +(chyba.length?'Doplň ešte '+esc(chyba.join(', '))+'. ':'')+'Pred zverejnením všetko skontroluj.';
+    modal.paste=true;
+    const t=$('#j-title');if(t&&!t.value)t.focus();
+  },
   async register(e){
     e.preventDefault();
     const n=$('#r-name').value.trim(),em=$('#r-email').value.trim(),pw=$('#r-pass').value;
@@ -1625,6 +1793,7 @@ function viewChat(){
 }
 
 function viewWorker(){
+  if(tab==='profil')return viewProfil();
   const real=!!me.real;
   const jobsSrc=real?R.jobs:DB.jobs;
   const myApps=real?R.apps:DB.apps.filter(a=>a.workerId===me.id);
@@ -1638,6 +1807,9 @@ function viewWorker(){
       ${statCard('Prijaté',myApps.filter(a=>a.status==='ok').length)}
       ${statCard('Správy',msgCount())}
     </div>
+    ${real&&PROF.loaded&&!PROF.err&&!(PROF.data&&PROF.data.otvoreny)?`<div class="panel ver-p" style="margin-bottom:1.6rem"><div class="ver-ic">${SV_PROF}</div><div class="ver-b"><b>Nech ťa firmy nájdu samy</b>
+      <span>Doplň krátky profil a zapni „Firmy ma môžu osloviť“. Firmy ti napíšu cez Správy — e-mail ani telefón neuvidia.</span>
+      <div class="ver-a"><button class="btn p s" onclick="act.tab('profil')">Doplniť profil</button></div></div></div>`:''}
     <h1 class="h-page" style="font-size:1.15rem">Odporúčané pre teba</h1>
     <div class="sub">Podľa mesta a kategórií, kde si ešte nebol/a.</div>
     <div class="grid g2">${rec.map(j=>jobCard(j,true)).join('')||'<div class="sub">Zatiaľ žiadne ponuky.</div>'}</div>`;
@@ -1683,6 +1855,7 @@ function viewWorker(){
 }
 
 function viewCompany(){
+  if(tab==='kandidati')return viewKandidati();
   const real=!!me.real;
   const myJobs=real?R.jobs.filter(j=>j.companyId===me.id):DB.jobs.filter(j=>j.companyId===me.id);
   const myApps=real?R.apps:DB.apps.filter(a=>myJobs.some(j=>j.id===a.jobId));
@@ -2109,6 +2282,10 @@ function viewModal(){
       <h3>${modal.kopia?'Kópia ponuky':j?'Upraviť ponuku':'Nová ponuka'}</h3>
       <form onsubmit="act.saveJob(event)">
         ${me.role==='admin'?admFirmaPole(j):''}
+        ${!j?`<details class="paste" ${modal.paste?'open':''}><summary>Máte hotový inzerát? Vložte text a formulár sa vyplní sám</summary>
+          <textarea id="j-paste" placeholder="Sem vložte celý text inzerátu — z webu, e-mailu alebo dokumentu…" aria-label="Text hotového inzerátu"></textarea>
+          <div class="paste-a"><button type="button" class="btn g s" onclick="act.vlozInzerat()">Vyplniť formulár</button></div>
+          <div class="hint" id="j-paste-msg" aria-live="polite"></div></details>`:''}
         <label>Názov pozície</label><input id="j-title" value="${j?esc(j.title):''}" placeholder="napr. Skladník, Junior účtovník, Barista">
         <label>Kategória</label>
         <select id="j-cat" translate="no">${CATS.map(c=>`<option value="${c}" ${j&&j.cat===c?'selected':''}>${c}</option>`).join('')}</select>
@@ -2812,9 +2989,114 @@ Object.assign(window.act,{
     await loadAdminExtra();render();toast(zakazat?'Doména '+d+' je zakázaná':'Doména '+d+' je znova povolená');
   }
 });
+/* ================= PROFIL UCHÁDZAČA A KANDIDÁTI =================
+   Údaje sú v tabuľke worker_profiles (vidí ich len uchádzač a admin).
+   Firmy ich dostanú cez jobsy_kandidati — len od ľudí so zapnutým oslovením. */
+const PROF={data:null,loaded:false,busy:false,err:''};
+const KAND={list:null,cat:'',city:'',q:'',busy:false,err:''};
+async function loadProfil(){
+  if(!sb||!me||!me.real||me.role!=='worker')return;
+  const {data,error}=await sb.from('worker_profiles').select('*').eq('id',me.id).limit(1);
+  PROF.loaded=true;PROF.err=error?(/worker_profiles|schema cache|does not exist/i.test(error.message)?'sql':error.message):'';
+  PROF.data=Array.isArray(data)&&data[0]?data[0]:null;
+}
+async function loadKandidati(){
+  if(!sb||!me)return;
+  KAND.busy=true;render();
+  const {data,error}=await sb.rpc('jobsy_kandidati',{p_cat:KAND.cat||null,p_city:KAND.city||null,p_q:KAND.q||null});
+  KAND.busy=false;
+  KAND.err=error?(chybaFn(error)?'Vyhľadávanie kandidátov sa zapne po spustení SQL (časť 10).':'Nepodarilo sa načítať: '+error.message):'';
+  KAND.list=Array.isArray(data)?data:[];
+  render();
+}
+const SV_PROF='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c1-3.8 3.8-5.8 7.2-5.8s6.2 2 7.2 5.8"/></svg>';
+const SV_KAND='<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.9-3.4 3.4-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9"/><circle cx="17.2" cy="16.2" r="2.7"/><path d="M19.2 18.2 21 20"/></svg>';
+function viewProfil(){
+  if(!PROF.loaded){loadProfil().then(render);return `<h1 class="h-page">Môj profil</h1><div class="sub">Načítavam…</div>`;}
+  if(PROF.err==='sql')return `<h1 class="h-page">Môj profil</h1><div class="panel"><p class="sub" style="margin:0">Profil sa zapne po spustení SQL (časť 10).</p></div>`;
+  const d=PROF.data||{};
+  const hl=new Set(d.hladam||[]);
+  const nahlad=d.otvoreny?kandKarta({name:me.name,city:me.city,bio:d.bio,zrucnosti:d.zrucnosti,jazyky:d.jazyky,vodicak:d.vodicak,dostupnost:d.dostupnost,hladam:d.hladam,updated_at:d.updated_at},true):'';
+  return `<h1 class="h-page">Môj profil</h1>
+  <div class="sub">Vyplň pár riadkov a zapni „Firmy ma môžu osloviť“ — firmy, ktoré hľadajú ľudí ako ty, ti napíšu samy.</div>
+  <div class="prof-wrap">
+  <form class="panel prof" onsubmit="act.ulozProfil(event)">
+    <label class="toggle"><input type="checkbox" id="p-otv" ${d.otvoreny?'checked':''}>
+      <span><b>Firmy ma môžu osloviť</b><small>Firmy uvidia tvoje meno, mesto a údaje nižšie — nikdy nie e-mail ani telefón. Napíšu ti cez Správy. Kedykoľvek to vypneš.</small></span></label>
+    <label for="p-name">Meno a priezvisko</label><input id="p-name" maxlength="60" value="${esc(me.name)}" autocomplete="name">
+    <label for="p-city">Mesto</label><select id="p-city" translate="no"><option value="" disabled ${CITIES.includes(me.city)?'':'selected'}>Vyber mesto</option>${CITIES.map(c=>`<option ${me.city===c?'selected':''}>${c}</option>`).join('')}</select>
+    <label for="p-bio">O mne</label><textarea id="p-bio" maxlength="600" placeholder="Kto si, čo vieš a akú prácu hľadáš — 2 až 3 vety.">${esc(d.bio||'')}</textarea>
+    <label>Akú prácu hľadám <small class="dim">(najviac 6)</small></label>
+    <div class="chips-c">${CATS.map(c=>`<label class="chip-c"><input type="checkbox" name="p-hl" value="${esc(c)}" ${hl.has(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div>
+    <label for="p-zr">Zručnosti</label><input id="p-zr" maxlength="300" value="${esc(d.zrucnosti||'')}" placeholder="napr. Excel, VZV, barista, kasa">
+    <label for="p-jaz">Jazyky</label><input id="p-jaz" maxlength="120" value="${esc(d.jazyky||'')}" placeholder="napr. slovenčina, angličtina B2">
+    <label for="p-vod">Vodičský preukaz</label><input id="p-vod" maxlength="40" value="${esc(d.vodicak||'')}" placeholder="napr. B, C+E (nepovinné)">
+    <label for="p-dost">Kedy môžem pracovať</label><input id="p-dost" maxlength="120" value="${esc(d.dostupnost||'')}" placeholder="napr. od januára, víkendy, plný úväzok">
+    <div style="margin-top:1.3rem"><button class="btn p" type="submit" ${PROF.busy?'disabled':''}>${PROF.busy?'Ukladám…':'Uložiť profil'}</button></div>
+  </form>
+  ${nahlad?`<div class="prof-prev"><div class="lbl">Takto ťa vidia firmy</div>${nahlad}</div>`:''}
+  </div>`;
+}
+function kandKarta(k,nahlad){
+  const f=[['Zručnosti',k.zrucnosti],['Jazyky',k.jazyky],['Vodičák',k.vodicak],['Kedy môže',k.dostupnost]].filter(x=>x[1]);
+  return `<div class="panel kand">
+    <div class="kand-h"><div class="av">${esc(String(k.name||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase())}</div>
+      <div><b>${esc(k.name)}</b><small>${esc(k.city||'')}${k.updated_at?' · profil aktualizovaný '+kedy(new Date(k.updated_at).getTime()):''}</small></div></div>
+    ${(k.hladam||[]).length?`<div class="kand-tags">${k.hladam.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>`:''}
+    ${k.bio?`<p class="kand-bio">${esc(k.bio)}</p>`:''}
+    ${f.length?`<dl class="kand-f">${f.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}
+    ${nahlad?'':`<div class="kand-a"><button class="btn p s" onclick="act.oslov('${k.id}')">Napísať správu</button></div>`}
+  </div>`;
+}
+function viewKandidati(){
+  if(KAND.list===null&&!KAND.busy)loadKandidati();
+  const l=KAND.list||[];
+  return `<h1 class="h-page">Kandidáti</h1>
+  <div class="sub">Ľudia, ktorí si zapli „Firmy ma môžu osloviť“. Napíš im cez Správy — e-mail ani telefón neuvidíš, kým ti ho sami nedajú.</div>
+  <form class="kand-filt" onsubmit="act.kandHladaj(event)">
+    <select id="k-cat" aria-label="Kategória" translate="no"><option value="">Každá práca</option>${CATS.map(c=>`<option ${KAND.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+    <select id="k-city" aria-label="Mesto" translate="no"><option value="">Každé mesto</option>${CITIES.map(c=>`<option ${KAND.city===c?'selected':''}>${c}</option>`).join('')}</select>
+    <input id="k-q" placeholder="Hľadať, napr. VZV, nemčina" value="${esc(KAND.q)}" aria-label="Hľadať v profiloch">
+    <button class="btn g s" type="submit">Hľadať</button>
+  </form>
+  ${KAND.err?`<div class="panel"><p class="sub" style="margin:0">${esc(KAND.err)}</p></div>`
+    :KAND.busy&&!l.length?'<div class="sub">Hľadám…</div>'
+    :l.length?`<div class="kand-sum">${pl(l.length,'kandidát','kandidáti','kandidátov')}</div><div class="kand-list">${l.map(k=>kandKarta(k,false)).join('')}</div>`
+    :`<div class="panel"><p class="sub" style="margin:0">${KAND.cat||KAND.city||KAND.q?'Takýto kandidát zatiaľ nie je. Skús menej filtrov.':'Zatiaľ si oslovenie nezapol nikto. Uchádzačov k tomu pozývame v ich profile — kandidáti sa tu objavia postupne.'}</p></div>`}`;
+}
+Object.assign(window.act,{
+  async ulozProfil(e){
+    e.preventDefault();if(PROF.busy||!sb)return;
+    const name=($('#p-name').value||'').trim().replace(/\s+/g,' ');
+    if(!/^[\p{L}][\p{L}'’.\-]*(\s+[\p{L}][\p{L}'’.\-]*)+$/u.test(name)||lenZle(name)){toast('Napíš meno aj priezvisko.',true);return;}
+    const hladam=[...document.querySelectorAll('input[name="p-hl"]:checked')].map(x=>x.value);
+    if(hladam.length>6){toast('Vyber najviac 6 druhov práce.',true);return;}
+    const z={id:me.id,otvoreny:$('#p-otv').checked,bio:$('#p-bio').value.trim().slice(0,600)||null,
+      zrucnosti:$('#p-zr').value.trim().slice(0,300)||null,jazyky:$('#p-jaz').value.trim().slice(0,120)||null,
+      vodicak:$('#p-vod').value.trim().slice(0,40)||null,dostupnost:$('#p-dost').value.trim().slice(0,120)||null,hladam};
+    if(z.otvoreny&&!z.bio&&!hladam.length){toast('Aby ťa firmy našli, napíš pár slov o sebe alebo vyber, akú prácu hľadáš.',true);return;}
+    const city=$('#p-city').value;
+    if(!city){toast('Vyber mesto.',true);return;}
+    PROF.busy=true;render();
+    let {error}=await sb.from('profiles').update({name,city}).eq('id',me.id);
+    if(!error)({error}=await sb.from('worker_profiles').upsert(z));
+    PROF.busy=false;
+    if(error){toast(chybaFn(error)||/worker_profiles/.test(error.message)?'Profil sa zapne po spustení SQL (časť 10).':'Neuložené: '+error.message,true);render();return;}
+    me.name=name;me.city=city;PROF.data=Object.assign({},z,{updated_at:new Date().toISOString()});
+    render();toast(z.otvoreny?'Profil je uložený — firmy ťa môžu osloviť':'Profil je uložený');
+  },
+  kandHladaj(e){if(e)e.preventDefault();KAND.cat=$('#k-cat').value;KAND.city=$('#k-city').value;KAND.q=$('#k-q').value.trim();loadKandidati();},
+  oslov(id){
+    const k=(KAND.list||[]).find(x=>x.id===id);if(!k)return;
+    if(!R.contacts.some(c=>c.id===id))R.contacts.push({id,name:k.name,role:'worker',city:k.city});
+    act.chat(id);
+    setTimeout(()=>{const i=$('#c-inp');if(i&&!i.value){i.value='Dobrý deň, '+String(k.name).split(' ')[0]+', našli sme váš profil na Jobsy a radi by sme vám ponúkli prácu. ';i.focus();}},50);
+  }
+});
 /* ================= SHELL ================= */
 const KRATKE={users:'Ľudia',tools:'Nástroje'};
 const IKONY={
+  profil:SV_PROF,kandidati:SV_KAND,
   overview:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.9-3.3 3.3-5 6.2-5s5.3 1.7 6.2 5"/><path d="M15.8 4.9a3.2 3.2 0 0 1 0 6.2M17.6 14.6c1.8.7 2.9 2.3 3.4 4.9"/></svg>',
   jobs:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.6"/><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7M3 12.6h18"/></svg>',
@@ -2823,8 +3105,8 @@ const IKONY={
   tools:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>'
 };
 const TABS={
-  worker:[['overview','Prehľad'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy']],
-  company:[['overview','Prehľad'],['jobs','Moje ponuky'],['chat','Správy']],
+  worker:[['overview','Prehľad'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy'],['profil','Profil']],
+  company:[['overview','Prehľad'],['jobs','Moje ponuky'],['kandidati','Kandidáti'],['chat','Správy']],
   admin:[['overview','Prehľad'],['users','Používatelia'],['jobs','Ponuky'],['apps','Prihlášky'],['chat','Správy'],['tools','Nástroje']]
 };
 function render(){
@@ -2918,6 +3200,8 @@ async function loadRealProfile(user){
   if(me.role==='admin'){await loadAdminData();adminLive();}
   subscribeChat();
   render();
+  PROF.loaded=false;PROF.data=null;KAND.list=null;
+  if(me.role==='worker')loadProfil().then(()=>{if(me&&tab==='overview'&&!modal)render();});
   /* firma čaká na overenie → ukáž jej názov z registra */
   if(me.role==='company'&&me.ico&&!me.icoOk&&RPO.platne(me.ico))
     RPO.hladaj(me.ico).then(()=>{if(me&&me.role==='company'&&tab==='overview'&&!modal)render();});
