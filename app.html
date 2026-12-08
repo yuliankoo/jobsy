@@ -779,6 +779,26 @@ img,svg,video,canvas{max-width:100%}
 .a-lang button{border:0;background:none;color:var(--mute);font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;padding:.35rem .6rem;border-radius:100px;cursor:pointer;min-height:30px}
 .a-lang button.on{background:var(--sun);color:#0A0A14;font-weight:600}
 .tgl.lng{font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.06em}
+/* horná lišta na počítači: logo vľavo, sekcie v strede, ovládanie vpravo pokope */
+.top-r{display:flex;align-items:center;gap:.75rem}
+@media(min-width:761px){
+  .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.2rem;row-gap:.55rem}
+  .top .logo{grid-column:1;grid-row:1;white-space:nowrap}
+  .top nav{grid-column:2;grid-row:1;justify-self:center;flex-wrap:nowrap;min-width:0}
+  .top-r{grid-column:3;grid-row:1;justify-self:end}
+  .uchip,.uchip *{white-space:nowrap}
+  .uchip .nm{max-width:16vw;overflow:hidden;text-overflow:ellipsis}
+}
+/* užšie okno: sekcie v druhom riadku (pri 4 sekciách až pod 1024 px, pri 5–6 pod 1280 px) */
+@media(min-width:761px) and (max-width:1023px){
+  .top nav{grid-column:1/-1;grid-row:2;flex-wrap:wrap;justify-content:center}
+  .top-r{grid-column:2/-1}
+}
+@media(min-width:1024px) and (max-width:1279px){
+  .top.n5 nav,.top.n6 nav{grid-column:1/-1;grid-row:2;flex-wrap:wrap;justify-content:center}
+  .top.n5 .top-r,.top.n6 .top-r{grid-column:2/-1}
+}
+@media(max-width:760px){.top-r{display:contents}}
 </style>
 </head>
 <body>
@@ -3575,9 +3595,10 @@ function render(){
     ${me.real
   ?''
   :'<div class="banner">Demo režim — dáta sa po obnovení stránky resetujú.</div>'}
-    <div class="top">
+    <div class="top n${tabs.length}">
       <a class="logo" href="${uaOn()?'index-ua.html':'index.html'}">jobsy<b>.</b>sk</a>
       <nav class="tabs" aria-label="Sekcie">${tabBtns}</nav>
+      <div class="top-r">
       ${me.role==='admin'&&me.real?`<button class="tgl srch-b" onclick="act.cmd()" aria-label="Hľadať (Ctrl K)" title="Hľadať všade (Ctrl K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>`:''}
       ${me.role==='worker'?`<button class="tgl lng" onclick="act.jazyk('${LANG==='uk'?'sk':'uk'}')" aria-label="${LANG==='uk'?'Slovenčina':'Українська'}" title="${LANG==='uk'?'Slovenčina':'Українська'}" data-nt>${LANG==='uk'?'SK':'UA'}</button>`:''}
       <button class="tgl" onclick="act.theme()" aria-label="Prepnúť svetlý a tmavý režim">
@@ -3588,6 +3609,7 @@ function render(){
         <span class="nm">${esc(me.name)}</span>
         <span class="role">${me.role==='worker'?'pracovník':me.role==='company'?'firma':'admin'}</span>
         <button class="out" onclick="act.logout()" aria-label="Odhlásiť sa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>odhlásiť</span></button>
+      </div>
       </div>
     </div>
     <div class="page">
