@@ -749,6 +749,28 @@ img,svg,video,canvas{max-width:100%}
 .kand-sum{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute);margin-bottom:.6rem}
 .kand-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
 @media(max-width:700px){.kand-list{grid-template-columns:1fr}}
+.panel.straz{margin-bottom:1.4rem;border-color:rgba(255,210,74,.32);background:linear-gradient(90deg,rgba(255,210,74,.07),transparent)}
+.straz-h{display:flex;gap:1rem;align-items:flex-start}
+.straz .ver-ic{background:rgba(255,210,74,.14);color:var(--sun)}
+.straz .ver-b>span b{color:var(--paper);font-weight:600;overflow-wrap:anywhere}
+.straz-l{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.straz-l li{display:flex;align-items:center;gap:.7rem;padding:.55rem .6rem .55rem .9rem;border:1px solid var(--rule);border-radius:14px}
+.straz-l li.off .straz-n{color:var(--mute);text-decoration:line-through}
+.straz-n{flex:1;min-width:0;font-size:.9rem;overflow-wrap:anywhere}
+.straz-t{position:relative;display:inline-flex;width:44px;height:26px;flex:0 0 auto;cursor:pointer;margin:0}
+.straz-t input{position:absolute;opacity:0;width:1px;height:1px}
+.straz-t i{position:absolute;inset:0;border-radius:100px;background:var(--rule);transition:background .2s}
+.straz-t i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);transition:transform .2s}
+.straz-t input:checked+i{background:var(--ok)}
+.straz-t input:checked+i::after{transform:translateX(18px);background:#0A0A14}
+.straz-t input:focus-visible+i{outline:2px solid var(--sun);outline-offset:2px}
+.straz-x{width:36px;height:36px;flex:0 0 auto;border:0;border-radius:10px;background:none;color:var(--mute);font-size:1.3rem;cursor:pointer}
+.straz-x:hover{color:var(--bad);background:rgba(255,122,133,.1)}
+.straz-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-top:1rem}
+.straz-f input{grid-column:1/-1}
+.straz-fa{grid-column:1/-1;display:flex;gap:.5rem;flex-wrap:wrap}
+@media(max-width:760px){.straz-f{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.straz-h{gap:.8rem}}
 </style>
 </head>
 <body>
@@ -1895,6 +1917,7 @@ function viewWorker(){
     return `
     <h1 class="h-page">Ponuky</h1>
     <div class="sub">${list.length} aktívnych ponúk.</div>
+    ${strazPanel()}
     <div class="filters">
       ${['Všetko',...CATS].map(c=>`<button class="fchip ${f.cat===c?'on':''}" onclick="act.filtCat('${c}')">${c}</button>`).join('')}
       <select id="f-cat" class="f-cat-m" translate="no" aria-label="Kategória" onchange="act.filtCat(this.value)">${['Všetko',...CATS].map(c=>`<option value="${c}" ${f.cat===c?'selected':''}>${c==='Všetko'?'Kategória: všetky':c}</option>`).join('')}</select>
@@ -3166,6 +3189,89 @@ Object.assign(window.act,{
     setTimeout(()=>{const i=$('#c-inp');if(i&&!i.value){i.value='Dobrý deň, '+String(k.name).split(' ')[0]+', našli sme váš profil na Jobsy a radi by sme vám ponúkli prácu. ';i.focus();}},50);
   }
 });
+/* ================= STRÁŽCA PONÚK =================
+   Uchádzač si uloží filter (najviac 5). Raz denne mu /api/straz pošle e-mail s novými ponukami. */
+const STRAZ={list:null,err:'',busy:false,form:null};
+const KM_VOLBY=[0,30,50,100];
+const SV_ZVON='<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+(function(){ /* príchod z ponuky.html: app.html?straz=1&cat=…&city=…&km=…&typ=…&q=… */
+  try{
+    const u=new URLSearchParams(location.search);
+    if(u.get('straz')==='1'){
+      const z={cat:u.get('cat')||'',city:u.get('city')||'',km:+u.get('km')||0,typ:u.get('typ')||'',q:(u.get('q')||'').slice(0,60)};
+      sessionStorage.setItem('jobsy_straz_novy',JSON.stringify(z));
+      history.replaceState(null,'',location.pathname+location.hash);
+    }
+  }catch(e){}
+})();
+function strazPopis(a){
+  const c=[];
+  if(a.cat)c.push(a.cat);
+  if(a.city)c.push(a.city+(a.km>0?' + '+a.km+' km':''));
+  if(a.typ)c.push(a.typ);
+  if(a.q)c.push('„'+a.q+'“');
+  return c.join(' · ')||'Všetky nové ponuky';
+}
+async function loadStraz(){
+  if(!sb||!me||!me.real||me.role!=='worker')return;
+  const {data,error}=await sb.from('job_alerts').select('id,cat,city,km,typ,q,active,created_at').order('created_at',{ascending:true});
+  STRAZ.err=error?(/job_alerts|schema cache|does not exist/i.test(error.message)?'sql':error.message):'';
+  STRAZ.list=Array.isArray(data)?data:[];
+}
+function strazPanel(){
+  if(!me||!me.real)return '';
+  if(STRAZ.list===null){loadStraz().then(()=>{if(me&&tab==='jobs'&&!modal)render();});return '';}
+  if(STRAZ.err==='sql')return '';
+  const l=STRAZ.list,fm=STRAZ.form;
+  const form=fm?`<form class="straz-f" onsubmit="act.strazUloz(event)">
+      <select id="s-cat" aria-label="Kategória" translate="no"><option value="">Každá kategória</option>${CATS.map(c=>`<option ${fm.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+      <select id="s-city" aria-label="Mesto" translate="no" onchange="act.strazKm()"><option value="">Každé mesto</option>${CITIES.map(c=>`<option ${fm.city===c?'selected':''}>${c}</option>`).join('')}</select>
+      <select id="s-km" aria-label="Okolie" ${fm.city&&fm.city!=='Remote'&&fm.city!=='Iné mesto'?'':'disabled'}>${KM_VOLBY.map(n=>`<option value="${n}" ${fm.km===n?'selected':''}>${n?'+ okolie do '+n+' km':'Len toto mesto'}</option>`).join('')}</select>
+      <select id="s-typ" aria-label="Úväzok" translate="no"><option value="">Každý úväzok</option>${TYPY.map(t=>`<option ${fm.typ===t?'selected':''}>${t}</option>`).join('')}</select>
+      <input id="s-q" maxlength="60" placeholder="Slovo v ponuke, napr. VZV (nepovinné)" value="${esc(fm.q||'')}" aria-label="Slovo v ponuke">
+      <div class="straz-fa"><button class="btn p s" type="submit" ${STRAZ.busy?'disabled':''}>${STRAZ.busy?'Ukladám…':'Uložiť strážcu'}</button>
+        <button class="btn g s" type="button" onclick="act.strazZrus()">Zrušiť</button></div>
+    </form>`:'';
+  return `<div class="panel straz">
+    <div class="straz-h"><div class="ver-ic">${SV_ZVON}</div>
+      <div class="ver-b"><b>Strážca ponúk</b><span>Raz denne ti pošleme e-mail na <b>${esc(me.email||'')}</b>, keď pribudne ponuka podľa tvojho filtra. Nič nové = žiadny e-mail.</span></div></div>
+    ${l.length?`<ul class="straz-l">${l.map(a=>`<li class="${a.active?'':'off'}"><span class="straz-n">${esc(strazPopis(a))}</span>
+        <label class="straz-t" title="${a.active?'Vypnúť':'Zapnúť'}"><input type="checkbox" ${a.active?'checked':''} onchange="act.strazPrepni(${a.id},this.checked)" aria-label="Strážca ${esc(strazPopis(a))} zapnutý"><i></i></label>
+        <button class="straz-x" type="button" onclick="act.strazZmaz(${a.id})" aria-label="Zmazať strážcu ${esc(strazPopis(a))}">×</button></li>`).join('')}</ul>`:''}
+    ${form||(l.length<5?`<div class="ver-a"><button class="btn ${l.length?'g':'p'} s" type="button" onclick="act.strazNovy()">+ ${l.length?'Pridať ďalšieho':'Zapnúť strážcu podľa filtra'}</button></div>`:'<p class="ver-msg">Máš 5 strážcov — viac sa nedá. Niektorého zmaž, ak chceš nový.</p>')}
+  </div>`;
+}
+Object.assign(window.act,{
+  strazNovy(z){
+    STRAZ.form=z||{cat:f.cat!=='Všetko'?f.cat:'',city:f.city!=='Všetko'?f.city:'',km:0,typ:'',q:(f.q||'').trim().slice(0,60)};
+    render();const el=$('#s-cat');if(el)el.focus();
+  },
+  strazZrus(){STRAZ.form=null;render();},
+  strazKm(){const c=$('#s-city').value,k=$('#s-km');k.disabled=!c||c==='Remote'||c==='Iné mesto';if(k.disabled)k.value='0';},
+  async strazUloz(e){
+    e.preventDefault();if(STRAZ.busy||!sb)return;
+    const city=$('#s-city').value;
+    const z={user_id:me.id,cat:$('#s-cat').value||null,city:city||null,km:city&&city!=='Remote'&&city!=='Iné mesto'?(+$('#s-km').value||0):0,
+      typ:$('#s-typ').value||null,q:$('#s-q').value.trim().slice(0,60)||null};
+    if((STRAZ.list||[]).some(a=>a.cat===z.cat&&a.city===z.city&&a.km===z.km&&a.typ===z.typ&&(a.q||null)===z.q)){toast('Takého strážcu už máš.',true);return;}
+    STRAZ.busy=true;render();
+    const {error}=await sb.from('job_alerts').insert(z);
+    STRAZ.busy=false;
+    if(error){toast(/Najviac 5/.test(error.message)?'Najviac 5 strážcov ponúk.':/job_alerts|schema cache/.test(error.message)?'Strážca sa zapne po spustení SQL (časť 11).':'Neuložené: '+error.message,true);render();return;}
+    STRAZ.form=null;await loadStraz();render();
+    toast('Strážca je zapnutý — prvý e-mail príde, keď pribudne nová ponuka');
+  },
+  async strazPrepni(id,on){
+    const {error}=await sb.from('job_alerts').update({active:on}).eq('id',id);
+    if(error){toast('Nepodarilo sa: '+error.message,true);}
+    await loadStraz();render();
+  },
+  async strazZmaz(id){
+    const {error}=await sb.from('job_alerts').delete().eq('id',id);
+    if(error){toast('Nepodarilo sa zmazať: '+error.message,true);return;}
+    await loadStraz();render();toast('Strážca je zmazaný');
+  }
+});
 /* ================= SHELL ================= */
 const KRATKE={users:'Ľudia',tools:'Nástroje'};
 const IKONY={
@@ -3273,7 +3379,9 @@ async function loadRealProfile(user){
   if(me.role==='admin'){await loadAdminData();adminLive();}
   subscribeChat();
   render();
-  PROF.loaded=false;PROF.data=null;KAND.list=null;
+  PROF.loaded=false;PROF.data=null;KAND.list=null;STRAZ.list=null;STRAZ.form=null;
+  if(me.role==='worker'){let z=null;try{z=JSON.parse(sessionStorage.getItem('jobsy_straz_novy')||'null');sessionStorage.removeItem('jobsy_straz_novy');}catch(e){}
+    if(z){tab='jobs';loadStraz().then(()=>{act.strazNovy({cat:CATS.includes(z.cat)?z.cat:'',city:CITIES.includes(z.city)?z.city:'',km:KM_VOLBY.includes(z.km)?z.km:0,typ:TYPY.includes(z.typ)?z.typ:'',q:z.q||''});});}}
   if(me.role==='worker')loadProfil().then(()=>{if(me&&tab==='overview'&&!modal)render();});
   /* firma čaká na overenie → ukáž jej názov z registra */
   if(me.role==='company'&&me.ico&&!me.icoOk&&RPO.platne(me.ico))

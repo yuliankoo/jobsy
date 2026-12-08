@@ -1,6 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/ponuka/:id", "destination": "/api/ponuka?id=:id" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
-  ]
-}
+{"rewrites": [{"source": "/ponuka/:id", "destination": "/api/ponuka?id=:id"}, {"source": "/sitemap.xml", "destination": "/api/sitemap"}], "crons": [{"path": "/api/straz", "schedule": "0 6 * * *"}]}

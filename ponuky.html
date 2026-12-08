@@ -317,6 +317,13 @@ a.jc{color:inherit;text-decoration:none}
 #panel .cs-b:hover{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 10%,transparent)}
 #panel .cs-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 #panel .cs-n{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
+.straz-b{display:inline-flex;align-items:center;gap:.55rem;margin-top:.9rem;padding:.55rem 1rem .55rem .7rem;border-radius:100px;
+  border:1px solid color-mix(in srgb,var(--sun) 45%,var(--edge));background:color-mix(in srgb,var(--sun) 8%,transparent);
+  color:var(--ink);text-decoration:none;font-size:.86rem;line-height:1.3;max-width:100%}
+.straz-b:hover{background:color-mix(in srgb,var(--sun) 16%,transparent)}
+.straz-b svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--sun);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.straz-b b{font-weight:600}
+.straz-b small{display:block;color:var(--mute);font-size:.76rem}
 #panel .pnote{font-size:.84rem;line-height:1.55;color:var(--mute);margin:.9rem 0 0;
   padding:.75rem .9rem;border:1px solid var(--edge);border-radius:12px}
 #panel .pnote b{color:var(--ink);font-weight:600}
@@ -515,6 +522,7 @@ img,svg,video,canvas{max-width:100%}
       </label>
     </div>
     <p id="geo-msg" hidden aria-live="polite"></p>
+    <a id="straz-b" class="straz-b" href="app.html?straz=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
    </div>
   </div>
 
@@ -945,7 +953,16 @@ function vyber(){
   }).map(function(x){return x.j;});
 }
 
+function strazOdkaz(){
+  var a=document.getElementById('straz-b');if(!a)return;
+  var p=new URLSearchParams({straz:'1'});
+  if(F.cat)p.set('cat',F.cat);if(F.city&&F.city!=='__moja')p.set('city',F.city);
+  if(F.km>0&&F.city!=='__moja')p.set('km',F.km);if(F.type)p.set('typ',F.type);if(F.q.trim())p.set('q',F.q.trim().slice(0,60));
+  a.href='app.html?'+p.toString();
+  document.getElementById('straz-bt').textContent=TX.strazB;document.getElementById('straz-bs').textContent=TX.strazS;
+}
 function kresli(){
+  strazOdkaz();
   var v=vyber();
   document.getElementById('cnt').textContent=v.length;
   document.getElementById('cntw').textContent=v.length===1?'ponuka':(v.length<5?'ponuky':'ponúk');
@@ -989,7 +1006,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={csT:'Cesta do práce',csSub:'trasa v Mapách Google',csVzd:'≈ {n} km vzdušnou čiarou',csOd:'Odkiaľ pôjdeš?',csPh:'napr. Pezinok alebo tvoja adresa',csAuto:'Autom',csMhd:'MHD / vlakom',csNote:'Trasa sa otvorí v Mapách Google. Presnú adresu pracoviska ti povie firma.',csTu:'v meste',csMoja:'📍 Moja poloha',csLen:'Len toto mesto',csPlus:'+ okolie do {n} km',csDo:'do {n} km odo mňa',csGeo:'Zisťujem polohu…',csGeoErr:'Polohu sa nepodarilo zistiť. Vyber mesto zo zoznamu.',csBlizko:'Najbližšie',csKmAria:'Vzdialenosť',najnovsie:'Najnovšie',najvyssia:'Najvyššia mzda',zoradit:'Zoradiť',fast1:'odpovedá do 1 dňa',fast2:'odpovedá do 2 dní',gTitle:'Odpoveď do 7 dní',gText:'Firma má na odpoveď 7 dní. Ak sa neozve, prihlášku uzavrieme — v prehľade prihlášok hneď uvidíš, ako to dopadlo.',gStat:'Táto firma zvyčajne odpovedá do {t} · {p}',gDen:'1 dňa',gDni:'{n} dní',gVsetky:'na všetky prihlášky',gZ:'na {y} z 10 prihlášok',ntTitle:'Koľko dostaneš na ruku',ntSub:'orientačne · rok {r}',tpp:'Zamestnanec',stu:'Študent na dohodu',hodin:'Hodín za mesiac',dni:'Dní za mesiac',mes:'v čistom za mesiac',jedn:'v čistom',zHrubej:'z {g} v hrubom',noteTpp:'Odvody 14,4 % (sociálne 9,4 % a zdravotné 5 %) a daň 19 % (pri vyšších príjmoch viac) po odpočítaní nezdaniteľnej časti {nczd} € mesačne. Bez daňového bonusu na deti a iných úľav — presnú sumu ti povie zamestnávateľ.',noteStu:'Pri dohode o brigádnickej práci študentov platíš 7 % len zo sumy nad {oop} € mesačne (odvodová úľava, uplatníš ju u jedného zamestnávateľa) a zdravotné poistenie za teba platí štát. Daň 19 % po odpočítaní nezdaniteľnej časti {nczd} € mesačne, ak si ju u zamestnávateľa uplatníš.',limit:'Na študentskú dohodu môžeš pracovať priemerne najviac 20 hodín týždenne.',zivnost:'Pri spolupráci na živnosť si dane a odvody platíš sám — suma je pred zdanením.',vb:'Overená firma',vTitle:'Overená firma',vText:'Firmu sme skontrolovali v registri právnických osôb a overili, že ponuku pridala naozaj ona.',vIco:'IČO',sTitle:'Firma zatiaľ nie je overená',sText:'Nikdy neplať za prácu, školenie ani „registráciu“ a neposielaj kópiu dokladov, číslo účtu ani karty skôr, než podpíšeš zmluvu.',rep:'Nahlásiť ponuku',repQ:'Čo je s ponukou zle?',r1:'Chce odo mňa peniaze (poplatok, kaucia, školenie)',r2:'Firma asi neexistuje alebo sa za niekoho vydáva',r3:'Pýta citlivé údaje (doklady, číslo účtu, karta)',r4:'Diskriminácia (vek, pohlavie, pôvod…)',r5:'Iné',repNote:'Podrobnosti (nepovinné)',repSend:'Odoslať',repCancel:'Zrušiť',repOk:'Ďakujeme. Pozrieme sa na to a ak ide o podvod, ponuku stiahneme.',repDone:'Túto ponuku si už nahlásil — ďakujeme, pozrieme sa na ňu.',repPick:'Vyber, čo je s ponukou zle.',repErr:'Nepodarilo sa odoslať. Napíš nám prosím na',repSubj:'Nahlásenie ponuky',jTitle:'Inzerát spravuje Jobsy',jText:'Túto ponuku zverejnil priamo tím Jobsy a ručí za ňu. Ak máš otázku, napíš nám na info@jobsy.sk.',jChip:'spravuje Jobsy',share:'Zdieľať ponuku',shareOk:'Odkaz je skopírovaný',segAria:'Spôsob zamestnania'};
+var TX={strazB:'Posielať mi nové ponuky e-mailom',strazS:'raz denne, len keď pribudne niečo nové',csT:'Cesta do práce',csSub:'trasa v Mapách Google',csVzd:'≈ {n} km vzdušnou čiarou',csOd:'Odkiaľ pôjdeš?',csPh:'napr. Pezinok alebo tvoja adresa',csAuto:'Autom',csMhd:'MHD / vlakom',csNote:'Trasa sa otvorí v Mapách Google. Presnú adresu pracoviska ti povie firma.',csTu:'v meste',csMoja:'📍 Moja poloha',csLen:'Len toto mesto',csPlus:'+ okolie do {n} km',csDo:'do {n} km odo mňa',csGeo:'Zisťujem polohu…',csGeoErr:'Polohu sa nepodarilo zistiť. Vyber mesto zo zoznamu.',csBlizko:'Najbližšie',csKmAria:'Vzdialenosť',najnovsie:'Najnovšie',najvyssia:'Najvyššia mzda',zoradit:'Zoradiť',fast1:'odpovedá do 1 dňa',fast2:'odpovedá do 2 dní',gTitle:'Odpoveď do 7 dní',gText:'Firma má na odpoveď 7 dní. Ak sa neozve, prihlášku uzavrieme — v prehľade prihlášok hneď uvidíš, ako to dopadlo.',gStat:'Táto firma zvyčajne odpovedá do {t} · {p}',gDen:'1 dňa',gDni:'{n} dní',gVsetky:'na všetky prihlášky',gZ:'na {y} z 10 prihlášok',ntTitle:'Koľko dostaneš na ruku',ntSub:'orientačne · rok {r}',tpp:'Zamestnanec',stu:'Študent na dohodu',hodin:'Hodín za mesiac',dni:'Dní za mesiac',mes:'v čistom za mesiac',jedn:'v čistom',zHrubej:'z {g} v hrubom',noteTpp:'Odvody 14,4 % (sociálne 9,4 % a zdravotné 5 %) a daň 19 % (pri vyšších príjmoch viac) po odpočítaní nezdaniteľnej časti {nczd} € mesačne. Bez daňového bonusu na deti a iných úľav — presnú sumu ti povie zamestnávateľ.',noteStu:'Pri dohode o brigádnickej práci študentov platíš 7 % len zo sumy nad {oop} € mesačne (odvodová úľava, uplatníš ju u jedného zamestnávateľa) a zdravotné poistenie za teba platí štát. Daň 19 % po odpočítaní nezdaniteľnej časti {nczd} € mesačne, ak si ju u zamestnávateľa uplatníš.',limit:'Na študentskú dohodu môžeš pracovať priemerne najviac 20 hodín týždenne.',zivnost:'Pri spolupráci na živnosť si dane a odvody platíš sám — suma je pred zdanením.',vb:'Overená firma',vTitle:'Overená firma',vText:'Firmu sme skontrolovali v registri právnických osôb a overili, že ponuku pridala naozaj ona.',vIco:'IČO',sTitle:'Firma zatiaľ nie je overená',sText:'Nikdy neplať za prácu, školenie ani „registráciu“ a neposielaj kópiu dokladov, číslo účtu ani karty skôr, než podpíšeš zmluvu.',rep:'Nahlásiť ponuku',repQ:'Čo je s ponukou zle?',r1:'Chce odo mňa peniaze (poplatok, kaucia, školenie)',r2:'Firma asi neexistuje alebo sa za niekoho vydáva',r3:'Pýta citlivé údaje (doklady, číslo účtu, karta)',r4:'Diskriminácia (vek, pohlavie, pôvod…)',r5:'Iné',repNote:'Podrobnosti (nepovinné)',repSend:'Odoslať',repCancel:'Zrušiť',repOk:'Ďakujeme. Pozrieme sa na to a ak ide o podvod, ponuku stiahneme.',repDone:'Túto ponuku si už nahlásil — ďakujeme, pozrieme sa na ňu.',repPick:'Vyber, čo je s ponukou zle.',repErr:'Nepodarilo sa odoslať. Napíš nám prosím na',repSubj:'Nahlásenie ponuky',jTitle:'Inzerát spravuje Jobsy',jText:'Túto ponuku zverejnil priamo tím Jobsy a ručí za ňu. Ak máš otázku, napíš nám na info@jobsy.sk.',jChip:'spravuje Jobsy',share:'Zdieľať ponuku',shareOk:'Odkaz je skopírovaný',segAria:'Spôsob zamestnania'};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){

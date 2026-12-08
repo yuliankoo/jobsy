@@ -317,6 +317,13 @@ a.jc{color:inherit;text-decoration:none}
 #panel .cs-b:hover{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 10%,transparent)}
 #panel .cs-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 #panel .cs-n{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
+.straz-b{display:inline-flex;align-items:center;gap:.55rem;margin-top:.9rem;padding:.55rem 1rem .55rem .7rem;border-radius:100px;
+  border:1px solid color-mix(in srgb,var(--sun) 45%,var(--edge));background:color-mix(in srgb,var(--sun) 8%,transparent);
+  color:var(--ink);text-decoration:none;font-size:.86rem;line-height:1.3;max-width:100%}
+.straz-b:hover{background:color-mix(in srgb,var(--sun) 16%,transparent)}
+.straz-b svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--sun);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.straz-b b{font-weight:600}
+.straz-b small{display:block;color:var(--mute);font-size:.76rem}
 #panel .pnote{font-size:.84rem;line-height:1.55;color:var(--mute);margin:.9rem 0 0;
   padding:.75rem .9rem;border:1px solid var(--edge);border-radius:12px}
 #panel .pnote b{color:var(--ink);font-weight:600}
@@ -515,6 +522,7 @@ img,svg,video,canvas{max-width:100%}
       </label>
     </div>
     <p id="geo-msg" hidden aria-live="polite"></p>
+    <a id="straz-b" class="straz-b" href="app.html?straz=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
    </div>
   </div>
 
@@ -945,7 +953,16 @@ function vyber(){
   }).map(function(x){return x.j;});
 }
 
+function strazOdkaz(){
+  var a=document.getElementById('straz-b');if(!a)return;
+  var p=new URLSearchParams({straz:'1'});
+  if(F.cat)p.set('cat',F.cat);if(F.city&&F.city!=='__moja')p.set('city',F.city);
+  if(F.km>0&&F.city!=='__moja')p.set('km',F.km);if(F.type)p.set('typ',F.type);if(F.q.trim())p.set('q',F.q.trim().slice(0,60));
+  a.href='app.html?'+p.toString();
+  document.getElementById('straz-bt').textContent=TX.strazB;document.getElementById('straz-bs').textContent=TX.strazS;
+}
 function kresli(){
+  strazOdkaz();
   var v=vyber();
   document.getElementById('cnt').textContent=v.length;
   document.getElementById('cntw').textContent=v.length===1?'job':'jobs';
@@ -989,7 +1006,7 @@ function kresli(){
 }
 
 /* ================= garancia odpovede a čistá mzda ================= */
-var TX={csT:'Getting there',csSub:'route in Google Maps',csVzd:'≈ {n} km as the crow flies',csOd:'Where are you coming from?',csPh:'e.g. Pezinok or your address',csAuto:'By car',csMhd:'Public transport',csNote:'The route opens in Google Maps. The company will tell you the exact workplace address.',csTu:'in town',csMoja:'📍 My location',csLen:'This city only',csPlus:'+ within {n} km',csDo:'within {n} km of me',csGeo:'Finding your location…',csGeoErr:'Could not get your location. Pick a city from the list.',csBlizko:'Nearest',csKmAria:'Distance',najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',share:'Share this listing',shareOk:'Link copied',segAria:'Type of employment'};
+var TX={strazB:'Email me new jobs like these',strazS:'once a day, only when something new comes up',csT:'Getting there',csSub:'route in Google Maps',csVzd:'≈ {n} km as the crow flies',csOd:'Where are you coming from?',csPh:'e.g. Pezinok or your address',csAuto:'By car',csMhd:'Public transport',csNote:'The route opens in Google Maps. The company will tell you the exact workplace address.',csTu:'in town',csMoja:'📍 My location',csLen:'This city only',csPlus:'+ within {n} km',csDo:'within {n} km of me',csGeo:'Finding your location…',csGeoErr:'Could not get your location. Pick a city from the list.',csBlizko:'Nearest',csKmAria:'Distance',najnovsie:'Newest',najvyssia:'Highest pay',zoradit:'Sort',fast1:'replies within a day',fast2:'replies within 2 days',gTitle:'A reply within 7 days',gText:'The company has 7 days to reply. If it does not, we close the application — you will see the outcome in your applications right away.',gStat:'This company usually replies within {t} · {p}',gDen:'a day',gDni:'{n} days',gVsetky:'to every application',gZ:'to {y} of 10 applications',ntTitle:'Your take-home pay',ntSub:'estimate · {r}',tpp:'Employee',stu:'Student agreement',hodin:'Hours per month',dni:'Days per month',mes:'net per month',jedn:'net',zHrubej:'from {g} gross',noteTpp:'Contributions of 14.4% (social 9.4% and health 5%) and 19% income tax (more on higher incomes) after the {nczd} € monthly tax-free allowance. Child tax credits and other reliefs are not included — your employer will confirm the exact amount.',noteStu:'On a student work agreement (dohoda o brigádnickej práci študentov) you pay 7% only on the part above {oop} € a month (relief with one employer), and the state pays your health insurance. 19% income tax after the {nczd} € monthly allowance, if you claim it with the employer.',limit:'A student agreement allows at most 20 hours a week on average.',zivnost:'As a self-employed contractor (živnosť) you pay tax and contributions yourself — the amount is before tax.',vb:'Verified company',vTitle:'Verified company',vText:'We checked this company in the Slovak business register and confirmed that the listing really comes from it.',vIco:'Company ID',sTitle:'This company is not verified yet',sText:'Never pay for a job, training or “registration”, and do not send copies of your ID, bank account or card details before you sign a contract.',rep:'Report this listing',repQ:'What is wrong with this listing?',r1:'They want money from me (fee, deposit, training)',r2:'The company seems fake or impersonates someone',r3:'They ask for sensitive data (ID, bank account, card)',r4:'Discrimination (age, gender, origin…)',r5:'Something else',repNote:'Details (optional)',repSend:'Send',repCancel:'Cancel',repOk:'Thank you. We will look into it and take the listing down if it is a scam.',repDone:'You have already reported this listing — thank you, we will look into it.',repPick:'Pick what is wrong with the listing.',repErr:'Could not send it. Please email us at',repSubj:'Listing report',jTitle:'Listed by Jobsy',jText:'This listing was posted directly by the Jobsy team and we stand behind it. Questions? Email info@jobsy.sk.',jChip:'listed by Jobsy',share:'Share this listing',shareOk:'Link copied',segAria:'Type of employment'};
 function firma(j){var s=j&&j.companyId?FIRMY[j.companyId]:null;return s&&typeof s.p==='number'?s:null;}
 function rychla(j){var s=firma(j);return s&&s.h!=null&&s.h<=48&&s.p>=0.8?s:null;}
 function odpovedTxt(s){
