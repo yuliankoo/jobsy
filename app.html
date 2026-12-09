@@ -31,6 +31,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:root{color-scheme:dark}:root[data-theme="light"]{color-scheme:light}
+select option,select optgroup{background:var(--panel2);color:var(--paper)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--paper);background:var(--panel2);
   border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;width:100%;outline:none;
   transition:border-color .25s}
@@ -129,12 +131,15 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .tag.exp{background:rgba(238,240,255,.06);color:var(--mute);border:1px dashed var(--rule)}
 .tag.wait.urg{background:rgba(255,122,133,.14);color:var(--bad)}
 .grid.st2{}
+@media(min-width:1001px){.grid.st5{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.st5 .stat .v{font-size:1.7rem}}
+@media(min-width:761px) and (max-width:1000px){.grid.st5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.grid.g3.st2{grid-template-columns:1fr 1fr}.grid.st2 .stat .v{font-size:1.45rem}}
 .panel.lehota{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-bottom:1.4rem;
   border-color:rgba(255,210,74,.35);background:linear-gradient(90deg,rgba(255,210,74,.08),transparent)}
 .panel.lehota.urg{border-color:rgba(255,122,133,.4);background:linear-gradient(90deg,rgba(255,122,133,.1),transparent)}
 .panel.lehota b{font-family:var(--display);font-weight:600;font-size:1rem;flex:1 1 100%}
 .panel.lehota span{color:var(--mute);font-size:.88rem;line-height:1.5;flex:1 1 320px}
+.urg-t{color:var(--sun);font-weight:600}
 
 .tag.off{background:rgba(255,107,107,.12);color:var(--bad)}
 .tag.act{background:rgba(74,222,128,.14);color:var(--ok)}
@@ -388,6 +393,7 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .auth input::placeholder{color:rgba(237,235,250,.34)}
 .auth input:focus,.auth select:focus{border-color:var(--sun);background:rgba(237,235,250,.08);
   box-shadow:0 0 0 4px rgba(255,210,74,.15)}
+.mesto-t{margin-top:.5rem}
 .auth select{appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
   background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
@@ -762,6 +768,55 @@ img,svg,video,canvas{max-width:100%}
 .kand-h b{display:block;font-size:1.02rem}
 .kand-h small{color:var(--mute);font-size:.8rem}
 .kand-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+/* ---------- firma: karty uchádzačov ---------- */
+.uch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:.9rem;margin-top:1rem}
+.uch{background:var(--panel2);border:1px solid var(--rule);border-radius:16px;padding:1.1rem;display:flex;flex-direction:column;gap:.65rem;min-width:0}
+.uch.wait{border-color:rgba(255,210,74,.38);box-shadow:inset 3px 0 0 var(--sun)}
+.uch.ok{box-shadow:inset 3px 0 0 var(--ok)}
+.uch-h{display:flex;align-items:center;gap:.75rem;min-width:0}
+.uch-av{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;
+  font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--vio),#B98BFF);letter-spacing:.02em}
+.uch-av.anon{background:linear-gradient(135deg,#2A2640,#4A4373)}
+.uch-n{flex:1;min-width:0}
+.uch-n b{display:block;font-weight:600;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uch-n small{display:block;color:var(--mute);font-size:.82rem;margin-top:.1rem}
+.uch-meta{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.uch-meta .urg{color:var(--sun)}
+.uch-meta .job{color:var(--paper)}
+.uch-bio{color:var(--paper);font-size:.9rem;line-height:1.5;margin:0;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.uch-f{display:flex;flex-wrap:wrap;gap:.35rem}
+.uch-f>span{font-size:.78rem;padding:.28rem .65rem;border-radius:100px;background:rgba(238,240,255,.05);border:1px solid var(--rule);
+  color:var(--paper);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uch-f>span i{font-style:normal;color:var(--mute);margin-right:.3rem}
+.uch-empty{font-size:.86rem;color:var(--mute);margin:0}
+.uch-a{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:.35rem;border-top:1px solid var(--rule)}
+.uch-a .btn{padding:.6rem 1rem}
+.uch-more{background:none;border:0;padding:0;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--vio);align-self:flex-start}
+.uch-more:hover{color:var(--sun)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.8rem 0 .2rem}
+.sec-h h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0}
+.sec-h .sub{margin:0}
+.fj-list{display:grid;gap:.6rem;margin-top:.9rem}
+.fj{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1.1rem}
+.fj-t{flex:1 1 220px;min-width:0}
+.fj-t b{display:block;font-family:var(--display);font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fj-t small{color:var(--mute);font-size:.82rem}
+.fj-c{display:flex;gap:.4rem;flex-wrap:wrap}
+.fj-c span{font-family:var(--mono);font-size:11px;padding:.3rem .65rem;border-radius:100px;border:1px solid var(--rule);color:var(--mute)}
+.fj-c span.w{color:var(--sun);border-color:rgba(255,210,74,.4)}
+.fj-c span.o{color:var(--ok);border-color:rgba(99,215,166,.4)}
+.ok-box{display:flex;align-items:center;gap:.9rem;background:linear-gradient(90deg,rgba(99,215,166,.1),transparent);border-color:rgba(99,215,166,.3)}
+.ok-box svg{flex:0 0 28px}
+.job-uch-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.job-uch-h b{color:var(--paper);font-weight:500}
+.uch-modal .uch-h{margin-bottom:.4rem}
+.uch-modal .kand-bio{margin:.2rem 0 .8rem}
+.uch-modal .uch-a{margin-top:1rem}
+.uch-hist{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.35rem}
+.uch-hist li{display:flex;justify-content:space-between;gap:.8rem;font-size:.86rem;align-items:center}
+:root[data-theme="light"] .uch-f>span{background:rgba(21,20,31,.04)}
+:root[data-theme="light"] .uch.wait{border-color:rgba(184,134,0,.45)}
 .kand-bio{font-size:.92rem;line-height:1.55;overflow-wrap:anywhere;margin:0}
 .kand-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem .9rem;margin:0}
 .kand-f dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
@@ -1179,6 +1234,25 @@ const CATS=['Administratíva','Gastro','IT','Predaj','Sklad','Eventy',
   'Zdravotníctvo','Vzdelávanie','Zákaznícka podpora','Remeslá a služby','Iné'];
 const TYPY=['plný úväzok','skrátený úväzok','brigáda','stáž','sezónna práca','na živnosť'];
 const CITIES=['Bratislava','Trnava','Trenčín','Nitra','Žilina','B. Bystrica','Prešov','Košice','Iné mesto','Remote'];
+/* výber mesta s políčkom na vlastné mesto pri „Iné mesto“ (registrácia, profil) */
+const MESTO_SYNC="var t=document.getElementById(this.id+'-t');if(t){t.hidden=this.value!=='Iné mesto';if(!t.hidden&&!t.value)t.focus();}";
+function mestoVolba(id,akt,prazdne){
+  const vlastne=!!akt&&akt!=='—'&&!CITIES.includes(akt);
+  const sel=c=>(vlastne?c==='Iné mesto':akt===c)?'selected':'';
+  return `<select id="${id}" translate="no" data-keep onchange="${MESTO_SYNC}">${prazdne&&!akt?'<option value="" disabled selected>Vyber mesto</option>':''}${CITIES.map(c=>`<option value="${c}" ${sel(c)}>${c}</option>`).join('')}</select>
+    <input id="${id}-t" class="mesto-t" maxlength="40" autocomplete="address-level2" placeholder="Napíš názov mesta alebo obce" value="${vlastne?esc(akt):''}" ${vlastne||akt==='Iné mesto'?'':'hidden'}>`;
+}
+const MESTO_ALIAS={'banská bystrica':'B. Bystrica','banska bystrica':'B. Bystrica','trencin':'Trenčín','zilina':'Žilina','presov':'Prešov','kosice':'Košice'};
+function mestoHodnota(id){
+  const el=document.getElementById(id);const v=el?el.value:'';
+  if(v!=='Iné mesto')return {city:v};
+  const t=((document.getElementById(id+'-t')||{}).value||'').trim().replace(/\s+/g,' ');
+  if(!t)return {err:'Napíš, z ktorého mesta alebo obce si.'};
+  const z=CITIES.find(c=>c.toLowerCase()===t.toLowerCase())||MESTO_ALIAS[t.toLowerCase()];
+  if(z)return {city:z};
+  if(!/^[\p{L}][\p{L} .'’\-]{1,39}$/u.test(t))return {err:'Názov mesta napíš len písmenami — napríklad Senec.'};
+  return {city:t.charAt(0).toLocaleUpperCase('sk')+t.slice(1)};
+}
 let uid=100;
 const DB={
   users:[
@@ -1594,12 +1668,14 @@ window.act={
     if(regRole==='worker'&&!/^[\p{L}][\p{L}'’.\-]*(\s+[\p{L}][\p{L}'’.\-]*)+$/u.test(n)){err='Napíš meno aj priezvisko — napríklad Jana Nováková.';render();return;}
     if(regRole==='company'&&!/\p{L}.*\p{L}/u.test(n)){err='Doplň názov firmy.';render();return;}
     if(pw.length<6){err='Heslo musí mať aspoň 6 znakov.';render();return;}
+    const mh=mestoHodnota('r-city');
+    if(mh.err){err=mh.err;render();const t=document.getElementById('r-city-t');if(t)t.focus();return;}
     if(!sb){err='Nepodarilo sa pripojiť. Skontroluj internet a skús to znova.';render();return;}
     busy=true;err='';render();
     const k=await kontrolaEmailu(em,n);
     if(!k.ok){busy=false;err=k.chyba;fixVal=k.oprava||'';errBtn=k.oprava?{t:'Opraviť na '+k.oprava,on:'act.fixMail()'}:null;render();return;}
     const {data,error}=await sb.auth.signUp({email:k.em,password:pw,
-      options:{data:{role:regRole,name:n,city:$('#r-city').value},
+      options:{data:{role:regRole,name:n,city:mh.city},
                emailRedirectTo:location.origin+location.pathname}});
     busy=false;
     if(error){
@@ -1766,6 +1842,8 @@ window.act={
   },
   closeModal(){modal=null;render();},
   jobDet(id){modal={type:'jobdet',id:+id};render();},
+  uchProfil(id){modal={type:'uch',id:+id};render();},
+  firmaJob(id){tab='jobs';modal=null;render();setTimeout(()=>{const e=document.getElementById('fjob-'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);},
   prihlaskaOk(kam){const j=modal&&modal.jobId?R.jobs.find(x=>x.id===modal.jobId):null;modal=null;
     if(kam==='chat'&&j&&j.companyId){act.chat(j.companyId);return;}
     tab=kam==='apps'?'apps':'overview';render();window.scrollTo(0,0);},
@@ -1927,7 +2005,7 @@ function viewAuth(){
       <label for="r-pass">Heslo</label>
       ${pwField('r-pass','aspoň 6 znakov','new-password')}
       <label for="r-city">Mesto</label>
-      <select id="r-city" translate="no">${CITIES.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+      ${mestoVolba('r-city','Bratislava')}
       ${hlasky}
       ${btn('Vytvoriť účet')}
       <p class="a-legal">Registráciou súhlasíš s <a href="podmienky.html">podmienkami</a> a <a href="sukromie.html">ochranou súkromia</a>.</p>
@@ -2127,34 +2205,44 @@ function viewCompany(){
   const najblizsia=cakaju.length?lehota(cakaju[0])-Date.now():Infinity;
   const mo=mojaOdpoved(myApps);
   if(tab==='overview'){
+    const ukaz=cakaju.slice(0,4);
+    const nove=myApps.filter(a=>Date.now()-a.ts<7*DEN).length;
     return `
-    <h1 class="h-page">${esc(me.name)}${me.icoOk?VB:''}</h1>
-    <div class="sub">Prehľad náboru.</div>
-    ${overeniePanel()}
-    ${firmaHodnPanel()}
-    <div class="grid g3 st2" style="margin-bottom:1.6rem">
+    <div class="sec-h" style="margin-top:0"><div><h1 class="h-page" style="margin-bottom:.2rem">${esc(me.name)}${me.icoOk?VB:''}</h1>
+      <div class="sub" style="margin:0">Prehľad náboru${nove?` · ${nove===1?'1 nová prihláška':nove<5?nove+' nové prihlášky':nove+' nových prihlášok'} za posledný týždeň`:''}.</div></div>
+      <button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button></div>
+    <div class="grid g3 st2 st5" style="margin:1.4rem 0 .4rem">
       ${statCard('Aktívne ponuky',myJobs.filter(j=>j.active).length,'z '+myJobs.length)}
       ${statCard('Uchádzači',myApps.length)}
       ${statCard('Čakajú na rozhodnutie',cakaju.length)}
       ${statCard('Odpovedáš na',mo.pct==null?'—':mo.pct+' %',mo.n?'z '+mo.n+(mo.n===1?' uzavretej':' uzavretých'):'')}
       ${statCard('Zvyčajná odpoveď',dobaTxt(mo.hod))}
     </div>
-    ${cakaju.length?`<div class="panel lehota${najblizsia<=2*DEN?' urg':''}">
-      <b>${cakaju.length===1?'1 prihláška čaká':cakaju.length<5?cakaju.length+' prihlášky čakajú':cakaju.length+' prihlášok čaká'} na tvoju odpoveď</b>
-      <span>Uchádzačom garantujeme odpoveď do 7 dní. Najbližšia lehota: ${zostavaTxt(cakaju[0])}. Po nej sa prihláška uzavrie ako „bez odpovede“ a ráta sa do tvojej štatistiky, ktorú vidia uchádzači.</span>
-      <button class="btn p s" onclick="act.tab('jobs')">Odpovedať</button>
-    </div>`:''}
-    <button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button>`;
+    ${cakaju.length?`
+    <div class="sec-h"><h2>Čakajú na tvoju odpoveď</h2>${cakaju.length>ukaz.length?`<button class="btn g s" onclick="act.tab('jobs')">Všetky (${cakaju.length})</button>`:''}</div>
+    <div class="sub" style="margin:.3rem 0 0">Uchádzačom garantujeme odpoveď do 7 dní. Najbližšia lehota: <b class="${najblizsia<=2*DEN?'urg-t':''}">${zostavaTxt(cakaju[0])}</b>. Po nej sa prihláška uzavrie ako „bez odpovede“ a ráta sa do štatistiky, ktorú vidia uchádzači.</div>
+    <div class="uch-grid">${ukaz.map(a=>uchKarta(a,{job:true})).join('')}</div>`
+    :myApps.length?`<div class="panel ok-box" style="margin-top:1.4rem"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--ok)"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#06140E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>Na všetky prihlášky si odpovedal(a)</b><div class="sub" style="margin:.15rem 0 0">Nové prihlášky sa ukážu tu a príde ti aj e-mail.</div></div></div>`:''}
+    ${myJobs.length?`
+    <div class="sec-h"><h2>Tvoje ponuky</h2></div>
+    <div class="fj-list">${myJobs.map(j=>{const ap=myApps.filter(a=>a.jobId===j.id);const w=ap.filter(a=>stavP(a)==='wait').length,o=ap.filter(a=>a.status==='ok').length;
+      return `<div class="fj"><div class="fj-t"><b>${esc(j.title)}</b><small>${esc(j.city)} · ${j.active?'aktívna':'pozastavená'} · ${esc(MZDA.kratko(j.pay))}</small></div>
+        <div class="fj-c"><span>${ap.length===1?'1 uchádzač':ap.length+' uchádzačov'}</span>${w?`<span class="w">${w} čaká</span>`:''}${o?`<span class="o">${o} prijatý${o>1?'ch':''}</span>`:''}</div>
+        <button class="btn g s" onclick="act.firmaJob(${j.id})">${ap.length?'Uchádzači':'Detail'}</button></div>`;}).join('')}</div>`
+    :`<div class="panel" style="margin-top:1.4rem"><b>Pridaj prvú ponuku</b><div class="sub" style="margin:.3rem 0 .9rem">Inzerovanie je zadarmo. Uchádzači uvidia mzdu, firmu aj to, že odpovedáš do 7 dní.</div><button class="btn p s" onclick="act.openJobForm()">+ Nová ponuka</button></div>`}
+    <div style="margin-top:1.8rem">${overeniePanel()}${firmaHodnPanel()}</div>`;
   }
   if(tab==='jobs'){
     return `
     <h1 class="h-page">Moje ponuky</h1>
-    <div class="sub">Uchádzačov schvaľuješ priamo tu. Na každú prihlášku odpovedz do 7 dní.</div>
+    <div class="sub">Uchádzačov schvaľuješ priamo tu — pri každom vidíš profil, odkiaľ je a dokedy mu treba odpovedať.</div>
     <div style="margin-bottom:1.2rem"><button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button></div>
     <div class="grid" style="gap:1.2rem">
     ${myJobs.map(j=>{
-      const apps=myApps.filter(a=>a.jobId===j.id);
-      return `<div class="panel">
+      const apps=uchZorad(myApps.filter(a=>a.jobId===j.id));
+      const w=apps.filter(a=>stavP(a)==='wait').length,o=apps.filter(a=>a.status==='ok').length;
+      return `<div class="panel" id="fjob-${j.id}" style="scroll-margin-top:90px">
         <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
           <div>
             <div class="jmeta" style="margin-bottom:.5rem"><span class="pill vio">${esc(j.cat)}</span><span class="pill">${esc(j.city)}</span><span class="tag ${j.active?'act':'off'}">${j.active?'aktívna':'pozastavená'}</span></div>
@@ -2169,21 +2257,9 @@ function viewCompany(){
         </div>
         ${firmaPonukaExtra(j)}
         ${apps.length?`
-        <div class="rt" style="margin-top:1rem"><table class="tbl"><thead><tr><th>Uchádzač</th><th>Mesto</th><th>Podaná</th><th>Stav</th><th></th></tr></thead><tbody>
-        ${apps.map(a=>{
-          if(a.anon)return anonRiadok(a);
-          const wName=real?a.workerName:(U(a.workerId)?U(a.workerId).name:'—');
-          const wCity=real?a.workerCity:(U(a.workerId)?U(a.workerId).city:'—');
-          return `<tr>
-            <td><b>${esc(wName)}</b></td><td data-l="Mesto">${esc(wCity||'—')}</td><td data-l="Podaná">${fmtT(a.ts)}</td>
-            <td data-l="Stav">${tagP(a,'c')}</td>
-            <td class="acts" style="white-space:nowrap">
-              ${a.status==='wait'?`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať</button>
-              <button class="btn no s" onclick="act.decide(${a.id},'no')">Zamietnuť</button>`
-              :a.autoClosed?`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať aj tak</button>`:''}
-              <button class="btn g s" onclick="act.chat('${a.workerId}')">Chat</button>
-            </td></tr>`;}).join('')}
-        </tbody></table></div>`:'<div class="sub" style="margin:1rem 0 0">Zatiaľ žiadni uchádzači.</div>'}
+        <div class="job-uch-h"><span>Uchádzači</span><b>${apps.length}</b>${w?`<span class="tag wait">${w} čaká na odpoveď</span>`:''}${o?`<span class="tag ok">${o} prijatý${o>1?'ch':''}</span>`:''}</div>
+        <div class="uch-grid">${apps.map(a=>uchKarta(a)).join('')}</div>`
+        :'<div class="sub" style="margin:1rem 0 0">Zatiaľ žiadni uchádzači. Keď sa niekto prihlási, príde ti e-mail a uvidíš ho tu aj s profilom.</div>'}
       </div>`;}).join('')||'<div class="sub">Zatiaľ žiadne ponuky — pridaj prvú.</div>'}
     </div>`;
   }
@@ -2548,6 +2624,7 @@ function viewModal(){
   if(modal.type==='recenzia')return viewRecenziaModal();
   if(modal.type==='jobdet')return viewJobDetModal();
   if(modal.type==='prihlaskaOk')return viewPrihlaskaOk();
+  if(modal.type==='uch')return viewUchModal();
   const j=modal.job;
   const pz=j?MZDA.rozober(j.pay):null;
   return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()">
@@ -3300,7 +3377,7 @@ function viewProfil(){
       <span><b>Firmy ma môžu osloviť</b><small>Firmy uvidia tvoje meno, mesto a údaje nižšie — nikdy nie e-mail ani telefón. Napíšu ti cez Správy. Kedykoľvek to vypneš.</small></span></label>
     ${profilExtra(d)}
     <label for="p-name">Meno a priezvisko</label><input id="p-name" maxlength="60" value="${esc(me.name)}" autocomplete="name">
-    <label for="p-city">Mesto</label><select id="p-city" translate="no"><option value="" disabled ${CITIES.includes(me.city)?'':'selected'}>Vyber mesto</option>${CITIES.map(c=>`<option ${me.city===c?'selected':''}>${c}</option>`).join('')}</select>
+    <label for="p-city">Mesto</label>${mestoVolba('p-city',me.city&&me.city!=='—'?me.city:'',true)}
     <label for="p-bio">O mne</label><textarea id="p-bio" maxlength="600" placeholder="Kto si, čo vieš a akú prácu hľadáš — 2 až 3 vety.">${esc(d.bio||'')}</textarea>
     <label>Akú prácu hľadám <small class="dim">(najviac 6)</small></label>
     <div class="chips-c">${CATS.map(c=>`<label class="chip-c"><input type="checkbox" name="p-hl" value="${esc(c)}" ${hl.has(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div>
@@ -3352,7 +3429,9 @@ Object.assign(window.act,{
       vodicak:$('#p-vod').value.trim().slice(0,40)||null,dostupnost:$('#p-dost').value.trim().slice(0,120)||null,hladam,
       anonym:!!($('#p-anon')||{}).checked,surne:!!($('#p-surne')||{}).checked,surne_km:+(($('#p-skm')||{}).value||30)};
     if(z.otvoreny&&!z.bio&&!hladam.length){toast('Aby ťa firmy našli, napíš pár slov o sebe alebo vyber, akú prácu hľadáš.',true);return;}
-    const city=$('#p-city').value;
+    const mh=mestoHodnota('p-city');
+    if(mh.err){toast(mh.err,true);return;}
+    const city=mh.city;
     if(!city){toast('Vyber mesto.',true);return;}
     PROF.busy=true;render();
     let {error}=await sb.from('profiles').update({name,city}).eq('id',me.id);
@@ -3855,9 +3934,12 @@ async function fnPoNacitani(){
     FN.mojeRec={};(rec||[]).forEach(r=>{FN.mojeRec[r.app_id]=r;});
     if(!FN.hodn)await fnNacitajHodn();
   }else if(me.role==='company'){
-    const [an,sk,su,rf]=await Promise.all([fnRpc('jobsy_anonymne'),fnRpc('jobsy_skusky_firmy'),
+    const [an,sk,su,rf,pp]=await Promise.all([fnRpc('jobsy_anonymne'),fnRpc('jobsy_skusky_firmy'),
       sb.from('surne').select('*').order('created_at',{ascending:false}).limit(50).then(r=>r.error?null:r.data,()=>null),
-      fnRpc('jobsy_recenzie_firmy',{p_company:me.id})]);
+      fnRpc('jobsy_recenzie_firmy',{p_company:me.id}),fnRpc('jobsy_profily_prihlasok')]);
+    if(Array.isArray(pp)){const mp=new Map(pp.map(x=>[String(x.app_id),x]));
+      R.apps.forEach(a=>{const x=mp.get(String(a.id));if(!x)return;a.profOk=true;a.clenOd=x.clen_od||null;
+        a.prof={bio:x.bio,zrucnosti:x.zrucnosti,jazyky:x.jazyky,vodicak:x.vodicak,dostupnost:x.dostupnost,hladam:x.hladam||[]};});}
     FN.firmaSk=Array.isArray(sk)?sk:null;FN.surne=Array.isArray(su)?su:null;FN.recFirma=rf&&typeof rf==='object'?rf:null;
     if(Array.isArray(an)){
       const uz=new Set(R.apps.map(a=>String(a.id)));
@@ -3866,7 +3948,7 @@ async function fnPoNacitani(){
           jobTitle:(R.jobs.find(j=>j.id===a.job_id)||{}).title||'—',autoClosed:!!a.auto_closed,
           decidedAt:a.decided_at?new Date(a.decided_at).getTime():null,anon:true,
           workerName:a.prezyvka,workerCity:a.city||'—',
-          prof:{bio:a.bio,zrucnosti:a.zrucnosti,jazyky:a.jazyky,vodicak:a.vodicak,dostupnost:a.dostupnost,hladam:a.hladam||[]}});});
+          profOk:true,prof:{bio:a.bio,zrucnosti:a.zrucnosti,jazyky:a.jazyky,vodicak:a.vodicak,dostupnost:a.dostupnost,hladam:a.hladam||[]}});});
       R.apps.sort((x,y)=>y.ts-x.ts);
     }
   }
@@ -4070,7 +4152,7 @@ function viewPenazenka(){
     </div>
     <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" required>
     <datalist id="pen-firmy">${firmy.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
-    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no">${PEN_DOH.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
+    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep>${PEN_DOH.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
     <div style="margin-top:1.1rem"><button class="btn p" type="submit" ${FN.penBusy?'disabled':''}>${FN.penBusy?'Ukladám…':'Pridať zárobok'}</button></div>
   </form>
   <div class="panel rt pen-z" style="padding:.4rem 0">
@@ -4151,6 +4233,74 @@ function viewSurneModal(){
 }
 
 /* ---------- 5) firma: anonymná prihláška v tabuľke ---------- */
+/* ================= FIRMA: KARTY UCHÁDZAČOV ================= */
+const KSM={'Bratislava':[48.1486,17.1077],'Trnava':[48.3774,17.5872],'Trenčín':[48.8945,18.0444],'Nitra':[48.3069,18.0864],
+  'Žilina':[49.2231,18.7394],'B. Bystrica':[48.7363,19.1462],'Prešov':[48.9985,21.2339],'Košice':[48.7164,21.2611]};
+function vzdTxt(a,b){
+  if(!a||!b||b==='Remote'||b==='Iné mesto')return '';
+  if(a===b)return 'z mesta, kde je práca';
+  const x=KSM[a],y=KSM[b];if(!x||!y)return '';
+  const r=Math.PI/180,dl=(y[0]-x[0])*r,dg=(y[1]-x[1])*r;
+  const h=Math.sin(dl/2)**2+Math.cos(x[0]*r)*Math.cos(y[0]*r)*Math.sin(dg/2)**2;
+  return '≈ '+Math.round(2*6371*Math.asin(Math.sqrt(h)))+' km od miesta práce';
+}
+const iniTxt=m=>String(m||'').trim().split(/\s+/).map(x=>x.charAt(0)).join('').slice(0,2).toUpperCase()||'?';
+function uchFakty(p){return [['Zručnosti',p.zrucnosti],['Jazyky',p.jazyky],['Vodičák',p.vodicak],['Kedy môže',p.dostupnost]].filter(x=>x[1]);}
+function uchAkcie(a,vModale){
+  const st=stavP(a),b=[];
+  if(a.anon){
+    if(st==='wait'||st==='exp')b.push(`<button class="btn ok s" onclick="act.odhal(${a.id})" title="Uvidíte meno a môžete si písať">Mám záujem</button>`);
+    if(a.status==='wait')b.push(`<button class="btn no s" onclick="act.anonZamietni(${a.id})">Zamietnuť</button>`);
+  }else{
+    if(a.status==='wait'&&st==='wait'){b.push(`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať</button>`);
+      b.push(`<button class="btn no s" onclick="act.decide(${a.id},'no')">Zamietnuť</button>`);}
+    else if(st==='exp')b.push(`<button class="btn ok s" onclick="act.decide(${a.id},'ok')">Prijať aj tak</button>`);
+    if(a.workerId)b.push(`<button class="btn g s" onclick="act.chat('${a.workerId}')">Napísať</button>`);
+  }
+  return b.join('');
+}
+function uchKarta(a,opt){
+  opt=opt||{};
+  const st=stavP(a),p=a.prof||{},j=R.jobs.find(x=>x.id===a.jobId);
+  const meno=a.workerName||'—',km=vzdTxt(a.workerCity,j&&j.city),f=uchFakty(p);
+  const prazdny=!a.profOk?false:(!p.bio&&!f.length&&!(p.hladam||[]).length);
+  return `<div class="uch ${st}" id="uch-${a.id}">
+    <div class="uch-h"><div class="uch-av${a.anon?' anon':''}" aria-hidden="true">${a.anon?'?':esc(iniTxt(meno))}</div>
+      <div class="uch-n"><b>${esc(meno)}</b><small>${esc(a.workerCity||'—')}${km?' · '+esc(km):''}</small></div></div>
+    <div class="uch-meta">${tagP(a,'c')}${a.anon?'<span class="tag anon" title="Meno uvidíte, keď kliknete Mám záujem">anonymná</span>':''}${opt.job?`<span class="job">${esc(a.jobTitle||(j&&j.title)||'')}</span>`:''}<span>prihláška ${fmtT(a.ts)}</span></div>
+    ${appSkuskaInfo(a)}
+    ${(p.hladam||[]).length?`<div class="kand-tags">${p.hladam.slice(0,4).map(c=>`<span class="pill">${esc(c)}</span>`).join('')}</div>`:''}
+    ${p.bio?`<p class="uch-bio">${esc(p.bio)}</p>`:''}
+    ${f.length?`<div class="uch-f">${f.map(x=>`<span title="${esc(x[0]+': '+x[1])}"><i>${x[0]}</i>${esc(x[1])}</span>`).join('')}</div>`:''}
+    ${prazdny?`<p class="uch-empty">Profil zatiaľ nevyplnil(a).${a.anon?'':' Opýtaj sa v správe na skúsenosti a kedy môže nastúpiť.'}</p>`:''}
+    <button class="uch-more" type="button" onclick="act.uchProfil(${a.id})">Celý profil →</button>
+    <div class="uch-a">${uchAkcie(a,false)}</div>
+  </div>`;
+}
+function uchZorad(apps){
+  const poradie={wait:0,exp:1,ok:2,no:3};
+  return apps.slice().sort((x,y)=>(poradie[stavP(x)]-poradie[stavP(y)])||(stavP(x)==='wait'?x.ts-y.ts:y.ts-x.ts));
+}
+function viewUchModal(){
+  const a=R.apps.find(x=>x.id===modal.id);
+  if(!a){modal=null;return '';}
+  const p=a.prof||{},j=R.jobs.find(x=>x.id===a.jobId),f=uchFakty(p),km=vzdTxt(a.workerCity,j&&j.city);
+  const dalsie=a.anon?[]:R.apps.filter(x=>x.workerId&&x.workerId===a.workerId);
+  const od=a.clenOd?new Date(a.clenOd).toLocaleDateString('sk-SK',{month:'long',year:'numeric'}):'';
+  return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()"><div class="modal uch-modal" role="dialog" aria-modal="true" aria-labelledby="uch-mh">
+    <div class="uch-h"><div class="uch-av${a.anon?' anon':''}" aria-hidden="true">${a.anon?'?':esc(iniTxt(a.workerName))}</div>
+      <div class="uch-n"><b id="uch-mh">${esc(a.workerName||'—')}</b><small>${esc(a.workerCity||'—')}${km?' · '+esc(km):''}</small></div>${tagP(a,'c')}</div>
+    <div class="uch-meta" style="margin-bottom:1rem"><span class="job">${esc(a.jobTitle||(j&&j.title)||'')}</span><span>prihláška ${fmtT(a.ts)}</span>${od?`<span>na Jobsy od ${esc(od)}</span>`:''}</div>
+    ${a.anon?'<p class="hint" style="margin-top:0">Anonymná prihláška — meno a možnosť písať si uvidíte, keď kliknete „Mám záujem“.</p>':''}
+    ${(p.hladam||[]).length?`<div class="kand-tags" style="margin-bottom:.7rem">${p.hladam.map(c=>`<span class="pill">${esc(c)}</span>`).join('')}</div>`:''}
+    ${p.bio?`<p class="kand-bio">${esc(p.bio)}</p>`:''}
+    ${f.length?`<dl class="kand-f">${f.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}
+    ${!p.bio&&!f.length&&!(p.hladam||[]).length?'<p class="uch-empty">Profil zatiaľ nevyplnil(a). Napíšte mu/jej a opýtajte sa na skúsenosti, dostupnosť a kedy môže nastúpiť.</p>':''}
+    ${dalsie.length>1?`<div class="job-uch-h">Prihlášky k vašim ponukám</div><ul class="uch-hist">${dalsie.map(x=>`<li><span>${esc(x.jobTitle||'')}</span>${tagP(x,'c')}</li>`).join('')}</ul>`:''}
+    ${appSkuskaInfo(a)}
+    <div class="uch-a">${uchAkcie(a,true)}<button class="btn g s" onclick="act.closeModal()">Zavrieť</button></div>
+  </div></div>`;
+}
 function anonProfil(a){
   const p=a.prof||{};
   const f=[['Zručnosti',p.zrucnosti],['Jazyky',p.jazyky],['Vodičák',p.vodicak],['Kedy môže',p.dostupnost]].filter(x=>x[1]);
@@ -4186,7 +4336,7 @@ function profilExtra(d){
       <span><b>Súrne zmeny v okolí</b><small>Keď firma nablízku hľadá ľudí na dnes alebo zajtra, dostaneš upozornenie do telefónu a e-mail. Najviac 2 za deň. Upozornenia do telefónu si zapneš v Správach.</small></span></label>
     <label for="p-skm">Súrne zmeny do vzdialenosti</label>
     <select id="p-skm">${[10,20,30,50].map(n=>`<option value="${n}" ${(d.surne_km||30)===n?'selected':''}>${n} km</option>`).join('')}</select>
-    ${me.city==='Iné mesto'||me.city==='Remote'?'<p class="hint">Súrne zmeny fungujú, keď máš v profile vybrané konkrétne mesto.</p>':''}`;
+    ${!CITIES.includes(me.city)||me.city==='Iné mesto'||me.city==='Remote'?'<p class="hint">Súrne zmeny fungujú, keď máš v profile vybrané jedno z krajských miest.</p>':''}`;
 }
 
 /* ---------- 4) firma: hodnotenia na prehľade ---------- */
@@ -4252,9 +4402,10 @@ Object.assign(window.act,{
     if(k-z>14*36e5){toast('Skúšobná zmena môže trvať najviac 14 hodín.',true);return;}
     if(z<Date.now()+36e5){toast('Termín musí byť aspoň o hodinu neskôr.',true);return;}
     const m=Math.max(1,Math.min(20,parseInt($('#skn-m').value,10)||1));
+    const miesto=($('#skn-k').value||'').trim().slice(0,120)||null,pozn=($('#skn-p').value||'').trim().slice(0,200)||null;
     FN.busy=true;render();
     const {error}=await sb.from('skusky').insert({job_id:modal.id,company_id:me.id,zaciatok:z.toISOString(),koniec:k.toISOString(),miest:m,
-      miesto:($('#skn-k').value||'').trim().slice(0,120)||null,pozn:($('#skn-p').value||'').trim().slice(0,200)||null});
+      miesto,pozn});
     FN.busy=false;
     if(error){toast(/skusky|schema cache/.test(error.message)?'Skúšobné zmeny sa zapnú po spustení SQL (časť 14).':error.message,true);render();return;}
     modal=null;await loadRealData();render();toast('Termín je pridaný — uchádzači si ho môžu rezervovať');
@@ -4293,8 +4444,9 @@ Object.assign(window.act,{
     const v=modal.v||{};
     if(!v.h){toast('Vyber počet hviezdičiek.',true);return;}
     if(!v.p||!v.m){toast('Odpovedz na obe otázky.',true);return;}
+    const text=($('#rc-t').value||'').trim()||null;
     FN.busy=true;render();
-    const {error}=await sb.rpc('jobsy_recenzia_uloz',{p_app:modal.app,p_hviezdy:v.h,p_platili:v.p,p_mzda:v.m,p_text:($('#rc-t').value||'').trim()||null});
+    const {error}=await sb.rpc('jobsy_recenzia_uloz',{p_app:modal.app,p_hviezdy:v.h,p_platili:v.p,p_mzda:v.m,p_text:text});
     FN.busy=false;
     if(error){toast(chybaFn(error)?'Hodnotenia sa zapnú po spustení SQL (časť 16).':error.message,true);render();return;}
     modal=null;FN.hodn=null;await loadRealData();render();toast('Ďakujeme — hodnotenie je uložené');
@@ -4335,8 +4487,9 @@ Object.assign(window.act,{
     if(!firma){toast('Napíš, od ktorej firmy sú peniaze.',true);return;}
     if(!(suma>0&&suma<=50000)){toast('Zadaj sumu v eurách, napr. 180.',true);return;}
     if(hodiny!=null&&!(hodiny>0&&hodiny<=400)){toast('Hodiny: číslo od 0 do 400.',true);return;}
-    FN.penBusy=true;render();
+    /* hodnoty čítame PRED render() — render formulár prekreslí a výber by sa vrátil na prvú možnosť */
     const z={user_id:me.id,datum,firma,suma:Math.round(suma*100)/100,hodiny:hodiny==null?null:Math.round(hodiny*10)/10,dohoda:$('#pen-t').value};
+    FN.penBusy=true;render();
     const {error}=await sb.from('penazenka').insert(z);
     FN.penBusy=false;
     if(error){toast(/penazenka|schema cache/.test(error.message)?'Peňaženka sa zapne po spustení SQL (časť 13).':'Neuložené: '+error.message,true);render();return;}
@@ -4450,7 +4603,9 @@ Object.assign(EN,{
  'Súrne zmeny v okolí':'Urgent shifts nearby',
  'Keď firma nablízku hľadá ľudí na dnes alebo zajtra, dostaneš upozornenie do telefónu a e-mail. Najviac 2 za deň. Upozornenia do telefónu si zapneš v Správach.':'When a company nearby needs people for today or tomorrow, you get a phone notification and an e-mail. At most 2 a day. Turn on phone notifications in Chat.',
  'Súrne zmeny do vzdialenosti':'Urgent shifts within',
- 'Súrne zmeny fungujú, keď máš v profile vybrané konkrétne mesto.':'Urgent shifts work when your profile has a specific city.',
+ 'Súrne zmeny fungujú, keď máš v profile vybrané jedno z krajských miest.':'Urgent shifts work when your profile has one of the regional cities selected.',
+ 'Napíš názov mesta alebo obce':'Type your town or village','Napíš, z ktorého mesta alebo obce si.':'Type the town or village you’re from.',
+ 'Názov mesta napíš len písmenami — napríklad Senec.':'Use only letters for the town name — e.g. Senec.',
  'anonymná':'anonymous','Firma zatiaľ nevidí tvoje meno':'The company cannot see your name yet',
  'Skúšobná zmena bola':'Trial shift was',
  'Tento termín už máš rezervovaný':'You have already booked this time','Termín je rezervovaný — firma dostala správu':'Booked — the company got a message',
@@ -4516,7 +4671,9 @@ Object.assign(UK,{
  'Súrne zmeny v okolí':'Термінові зміни поблизу',
  'Keď firma nablízku hľadá ľudí na dnes alebo zajtra, dostaneš upozornenie do telefónu a e-mail. Najviac 2 za deň. Upozornenia do telefónu si zapneš v Správach.':'Коли компанія поблизу шукає людей на сьогодні чи завтра, ви отримаєте сповіщення на телефон і e-mail. Не більше 2 на день. Сповіщення на телефон увімкніть у Чаті.',
  'Súrne zmeny do vzdialenosti':'Термінові зміни на відстані до',
- 'Súrne zmeny fungujú, keď máš v profile vybrané konkrétne mesto.':'Термінові зміни працюють, коли у профілі вибране конкретне місто.',
+ 'Súrne zmeny fungujú, keď máš v profile vybrané jedno z krajských miest.':'Термінові зміни працюють, коли у профілі вибране одне з обласних міст.',
+ 'Napíš názov mesta alebo obce':'Введіть назву міста або села','Napíš, z ktorého mesta alebo obce si.':'Напишіть, з якого ви міста або села.',
+ 'Názov mesta napíš len písmenami — napríklad Senec.':'Назву міста пишіть лише літерами — наприклад, Senec.',
  'anonymná':'анонімний','Firma zatiaľ nevidí tvoje meno':'Компанія ще не бачить вашого імені',
  'Skúšobná zmena bola':'Пробна зміна була',
  'Tento termín už máš rezervovaný':'Цей час у вас уже заброньовано','Termín je rezervovaný — firma dostala správu':'Заброньовано — компанія отримала повідомлення',
@@ -4570,7 +4727,11 @@ function render(){
   app.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{
     if(el.type!=='file'&&!/^adm-q-/.test(el.id))hodnoty[el.id]=el.value;});
   const obnov=()=>{
-    Object.keys(hodnoty).forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=hodnoty[id];});
+    Object.keys(hodnoty).forEach(id=>{const el=document.getElementById(id);if(!el)return;
+      if(el.tagName==='SELECT'&&el.hasAttribute('data-keep')){
+        if(el.value!==hodnoty[id]&&[...el.options].some(o=>o.value===hodnoty[id])){el.value=hodnoty[id];if(el.onchange)el.onchange.call(el);}
+        return;}
+      if(!el.value)el.value=hodnoty[id];});
     if(fid){const el=document.getElementById(fid);
       if(el){el.focus({preventScroll:true});try{if(sel!=null)el.setSelectionRange(sel,sel);}catch(e){}}}
   };

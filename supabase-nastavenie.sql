@@ -1732,6 +1732,57 @@ revoke all on function public.jobsy_email_pripomienky_hotovo(text, uuid[]) from 
 grant execute on function public.jobsy_email_pripomienky_hotovo(text, uuid[]) to anon, authenticated;
 
 -- ------------------------------------------------------------
+-- 19) Profil uchádzača pri prihláške — firma vidí profil ľudí,
+--     ktorí sa prihlásili na JEJ ponuky (tak to hovorí aj Ochrana súkromia, čl. 4).
+--     Anonymné prihlášky bez „Mám záujem“ ide cez jobsy_anonymne (bez mena).
+--     Kandidáti: filter „Iné mesto“ nájde aj ľudí s vlastným mestom (napr. Senec).
+-- ------------------------------------------------------------
+create or replace function public.jobsy_profily_prihlasok()
+returns table(app_id bigint, bio text, zrucnosti text, jazyky text, vodicak text, dostupnost text,
+              hladam text[], upravene timestamptz, clen_od timestamptz, prihlasok_u_nas int)
+language sql stable security definer set search_path = public as $$
+  select a.id, w.bio, w.zrucnosti, w.jazyky, w.vodicak, w.dostupnost, coalesce(w.hladam, '{}'), w.updated_at, p.created_at,
+         (select count(*)::int from public.applications a2 join public.jobs j2 on j2.id = a2.job_id
+           where a2.worker_id = a.worker_id and j2.company_id = auth.uid())
+    from public.applications a
+    join public.jobs j on j.id = a.job_id
+    join public.profiles p on p.id = a.worker_id
+    left join public.worker_profiles w on w.id = a.worker_id
+   where j.company_id = auth.uid()
+     and (not coalesce(a.anonym, false) or a.odhalene_at is not null)
+   order by a.created_at desc
+   limit 500;
+$$;
+revoke all on function public.jobsy_profily_prihlasok() from public, anon;
+grant execute on function public.jobsy_profily_prihlasok() to authenticated;
+
+create or replace function public.jobsy_kandidati(p_cat text default null, p_city text default null, p_q text default null)
+returns table(id uuid, name text, city text, bio text, zrucnosti text, jazyky text, vodicak text,
+              dostupnost text, hladam text[], updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.name, p.city, w.bio, w.zrucnosti, w.jazyky, w.vodicak, w.dostupnost, w.hladam, w.updated_at
+    from public.worker_profiles w
+    join public.profiles p on p.id = w.id
+    join auth.users u on u.id = p.id
+   where w.otvoreny
+     and p.role = 'worker' and not coalesce(p.blocked, false)
+     and u.email_confirmed_at is not null
+     and exists (select 1 from public.profiles ja
+                  where ja.id = auth.uid() and ja.role in ('company', 'admin') and not coalesce(ja.blocked, false))
+     and (coalesce(p_cat, '') = '' or p_cat = any(w.hladam))
+     and (coalesce(p_city, '') = '' or p.city = p_city
+          or (p_city = 'Iné mesto' and coalesce(p.city, '') not in
+              ('', 'Bratislava', 'Trnava', 'Trenčín', 'Nitra', 'Žilina', 'B. Bystrica', 'Prešov', 'Košice', 'Remote')))
+     and (coalesce(p_q, '') = '' or concat_ws(' ', p.name, p.city, w.bio, w.zrucnosti, w.jazyky, w.vodicak, w.dostupnost,
+                                              array_to_string(w.hladam, ' ')) ilike '%' || p_q || '%')
+   order by w.updated_at desc
+   limit 100;
+$$;
+revoke all on function public.jobsy_kandidati(text, text, text) from public;
+revoke execute on function public.jobsy_kandidati(text, text, text) from anon;
+grant execute on function public.jobsy_kandidati(text, text, text) to authenticated;
+
+-- ------------------------------------------------------------
 -- Kontrola — tu uvidíš skutočné počty z databázy
 -- ------------------------------------------------------------
 select public.jobsy_stats() as kontrola,
