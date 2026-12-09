@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stránka sa nenašla | Jobsy.sk</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A14">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A14;--paper:#EEF0FF;--mute:rgba(238,240,255,.62);--vio:#7C5CFF;--sun:#FFD84D;
+  --rule:rgba(238,240,255,.12);--display:'Unbounded',sans-serif;--body:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace}
+html[data-theme="light"]{--bg:#F6F5FB;--paper:#12101F;--mute:rgba(18,16,31,.64);--rule:rgba(18,16,31,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--paper);font-family:var(--body);font-weight:300;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:grid;place-items:center;overflow-x:hidden;
+  background-image:radial-gradient(60vmax 60vmax at 10% -10%,rgba(124,92,255,.22),transparent 60%),
+    radial-gradient(50vmax 50vmax at 110% 110%,rgba(255,216,77,.10),transparent 60%)}
+.box{max-width:560px;width:100%;padding:clamp(28px,6vw,56px) clamp(20px,5vw,40px);text-align:center}
+.logo{font-family:var(--display);font-weight:800;font-size:1.4rem;letter-spacing:-.04em;color:var(--paper);text-decoration:none}
+.logo span{color:var(--sun)}
+.kod{font-family:var(--display);font-weight:800;font-size:clamp(5rem,26vw,9rem);line-height:1;letter-spacing:-.06em;margin:2rem 0 .6rem;
+  background:linear-gradient(135deg,var(--vio),#B98BFF 55%,var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(1.2rem,4.6vw,1.6rem);margin-bottom:.7rem}
+p{color:var(--mute);font-size:1rem;line-height:1.6;margin-bottom:2rem}
+.btns{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.85rem 1.4rem;border-radius:999px;
+  font-family:var(--display);font-weight:600;font-size:.9rem;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--sun);color:#0A0A14}
+.btn.g{border:1px solid var(--rule);color:var(--paper)}
+.en{margin-top:2.4rem;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute)}
+.en a{color:var(--sun)}
+</style>
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<main class="box">
+  <a class="logo" href="/">jobsy<span>.</span>sk</a>
+  <div class="kod">404</div>
+  <h1>Táto stránka neexistuje</h1>
+  <p>Odkaz je možno starý alebo v ňom chýba písmenko. Ponuky práce, brigády aj stáže nájdeš na hlavnej stránke.</p>
+  <div class="btns">
+    <a class="btn p" href="/ponuky.html">Pozrieť ponuky</a>
+    <a class="btn g" href="/">Hlavná stránka</a>
+  </div>
+  <div class="en">Page not found · <a href="/ponuky-en.html">Jobs in English</a> · <a href="/ponuky-ua.html">Українською</a></div>
+</main>
+</body>
+</html>
