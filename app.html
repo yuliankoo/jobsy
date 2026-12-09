@@ -198,6 +198,8 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .pok-t b{font-weight:600}
 .pok-s{position:relative;color:var(--mute);font-size:.9rem;line-height:1.55;margin-bottom:1.5rem}
 .pok-a{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.pok-tip{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;margin:-.6rem 0 1.3rem;padding:.9rem 1rem;border-radius:14px;
+  background:rgba(255,210,74,.07);border:1px dashed rgba(255,210,74,.35);font-size:.86rem;line-height:1.5;color:var(--paper)}
 @media (max-width:480px){.pok-a .btn{flex:1 1 100%;justify-content:center}}
 
 .banner{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--bg);
@@ -1846,7 +1848,7 @@ window.act={
   firmaJob(id){tab='jobs';modal=null;render();setTimeout(()=>{const e=document.getElementById('fjob-'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);},
   prihlaskaOk(kam){const j=modal&&modal.jobId?R.jobs.find(x=>x.id===modal.jobId):null;modal=null;
     if(kam==='chat'&&j&&j.companyId){act.chat(j.companyId);return;}
-    tab=kam==='apps'?'apps':'overview';render();window.scrollTo(0,0);},
+    tab=kam==='apps'?'apps':kam==='profil'?'profil':'overview';render();window.scrollTo(0,0);},
   async chat(id){
     if(me&&me.real&&!R.contacts.some(c=>c.id===id))await loadRealChat();
     chatWith=(me&&me.real)?id:+id;tab='chat';render();
@@ -3370,7 +3372,7 @@ function viewProfil(){
   const hl=new Set(d.hladam||[]);
   const nahlad=d.otvoreny?kandKarta({name:me.name,city:me.city,bio:d.bio,zrucnosti:d.zrucnosti,jazyky:d.jazyky,vodicak:d.vodicak,dostupnost:d.dostupnost,hladam:d.hladam,updated_at:d.updated_at},true):'';
   return `<h1 class="h-page">Môj profil</h1>
-  <div class="sub">Vyplň pár riadkov a zapni „Firmy ma môžu osloviť“ — firmy, ktoré hľadajú ľudí ako ty, ti napíšu samy.</div>
+  <div class="sub">Profil uvidí každá firma, na ktorej ponuku sa prihlásiš — pár viet o sebe a zručnosti ti zvýšia šancu. Keď zapneš „Firmy ma môžu osloviť“, firmy, ktoré hľadajú ľudí ako ty, ti napíšu samy.</div>
   <div class="prof-wrap">
   <form class="panel prof" onsubmit="act.ulozProfil(event)">
     <label class="toggle"><input type="checkbox" id="p-otv" ${d.otvoreny?'checked':''}>
@@ -4015,6 +4017,7 @@ function viewPrihlaskaOk(){
     <p class="pok-job" data-nt>${esc(j.title||'')}${j.companyName&&j.companyName!=='—'?' · '+esc(j.companyName):''}</p>
     <p class="pok-t"><span>Odpoveď dostaneš najneskôr do</span> <b data-nt>${do_}</b></p>
     <p class="pok-s">Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.</p>
+    ${PROF.loaded&&!PROF.err&&!(PROF.data&&(PROF.data.bio||PROF.data.zrucnosti))?`<div class="pok-tip"><span>Firma pri prihláške vidí tvoj profil. Doplň pár viet o sebe a zručnosti — zvýšiš šancu, že ťa vyberie.</span><button class="btn g s" type="button" onclick="act.prihlaskaOk('profil')">Doplniť profil</button></div>`:''}
     <div class="pok-a">
       <button class="btn p" type="button" onclick="act.prihlaskaOk('overview')">Späť na prehľad</button>
       <button class="btn g" type="button" onclick="act.prihlaskaOk('apps')">Moje prihlášky</button>
@@ -4613,6 +4616,8 @@ Object.assign(EN,{
  'Prihláška je odoslaná':'Application sent','Odpoveď dostaneš najneskôr do':'You’ll get a reply by',
  'Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.':'You’ll see the reply under Applications and Messages. You can message the company right away.',
  'Späť na prehľad':'Back to overview','Napísať firme':'Message the company',
+ 'Firma pri prihláške vidí tvoj profil. Doplň pár viet o sebe a zručnosti — zvýšiš šancu, že ťa vyberie.':'The company sees your profile with your application. Add a few lines about yourself and your skills — it boosts your chances.','Doplniť profil':'Complete profile',
+ 'Profil uvidí každá firma, na ktorej ponuku sa prihlásiš — pár viet o sebe a zručnosti ti zvýšia šancu. Keď zapneš „Firmy ma môžu osloviť“, firmy, ktoré hľadajú ľudí ako ty, ti napíšu samy.':'Every company you apply to sees your profile — a few lines about you and your skills raise your chances. Turn on “Companies can contact me” and companies looking for people like you will message you.',
  'Vyber počet hviezdičiek.':'Pick the number of stars.','Odpovedz na obe otázky.':'Answer both questions.',
  'Ďakujeme — hodnotenie je uložené':'Thank you — your rating is saved',
  'Vyber dátum.':'Pick a date.','Napíš, od ktorej firmy sú peniaze.':'Write which company paid you.',
@@ -4681,6 +4686,8 @@ Object.assign(UK,{
  'Prihláška je odoslaná':'Відгук надіслано','Odpoveď dostaneš najneskôr do':'Відповідь отримаєте не пізніше',
  'Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.':'Відповідь побачите у Відгуках і в Чаті. Компанії можна написати одразу.',
  'Späť na prehľad':'Назад до огляду','Napísať firme':'Написати компанії',
+ 'Firma pri prihláške vidí tvoj profil. Doplň pár viet o sebe a zručnosti — zvýšiš šancu, že ťa vyberie.':'Компанія бачить ваш профіль разом із відгуком. Додайте кілька речень про себе та навички — так ваші шанси зростуть.','Doplniť profil':'Заповнити профіль',
+ 'Profil uvidí každá firma, na ktorej ponuku sa prihlásiš — pár viet o sebe a zručnosti ti zvýšia šancu. Keď zapneš „Firmy ma môžu osloviť“, firmy, ktoré hľadajú ľudí ako ty, ti napíšu samy.':'Ваш профіль бачить кожна компанія, на вакансію якої ви відгукнетеся, — кілька речень про себе та навички підвищать ваші шанси. Увімкніть «Компанії можуть мені писати», і компанії, які шукають таких людей, напишуть вам самі.',
  'Vyber počet hviezdičiek.':'Виберіть кількість зірок.','Odpovedz na obe otázky.':'Дайте відповідь на обидва запитання.',
  'Ďakujeme — hodnotenie je uložené':'Дякуємо — оцінку збережено',
  'Vyber dátum.':'Виберіть дату.','Napíš, od ktorej firmy sú peniaze.':'Напишіть, яка компанія заплатила.',
