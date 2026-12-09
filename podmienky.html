@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{--bg:#0A0A14;--paper:#EEF0FF;--mute:rgba(238,240,255,.6);--vio:#7C5CFF;--sun:#FFD84D;
   --rule:rgba(238,240,255,.12);--display:'Unbounded',sans-serif;--body:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace}
@@ -33,6 +34,9 @@ p,li{color:var(--mute);font-size:.97rem;margin-bottom:.8rem}
 ul{padding-left:1.2rem;margin-bottom:.8rem}
 b{color:var(--paper);font-weight:500}
 a{color:var(--sun);text-underline-offset:3px}
+:root[data-theme="light"]{--bg:#F7F4ED;--paper:#15141F;--mute:rgba(21,20,31,.66);--rule:rgba(21,20,31,.13);--sun:#8A5A00}
+:root[data-theme="light"] .ph{background:rgba(138,90,0,.08);border-color:rgba(138,90,0,.35)}
+:root[data-theme="light"]{color-scheme:light}:root{color-scheme:dark}
 .ph{background:rgba(255,216,77,.1);border:1px dashed rgba(255,216,77,.4);border-radius:8px;
   padding:.1rem .45rem;font-family:var(--mono);font-size:.85em;color:var(--sun)}
 </style>

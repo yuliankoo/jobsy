@@ -1783,6 +1783,24 @@ revoke execute on function public.jobsy_kandidati(text, text, text) from anon;
 grant execute on function public.jobsy_kandidati(text, text, text) to authenticated;
 
 -- ------------------------------------------------------------
+-- 20) Pevná search_path pre pomocné (triggerové) funkcie — Security Advisor
+--     „Function Search Path Mutable“. Správanie sa nemení.
+-- ------------------------------------------------------------
+do $$
+declare f record;
+begin
+  for f in select p.oid::regprocedure sig
+             from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public'
+              and p.proname in ('jobsy_wp_touch','jobsy_pen_limit','jobsy_skuska_kontrola','jobsy_termin',
+                                'jobsy_app_anonym_guard','jobsy_pay_check','jobsy_app_decided','jobsy_flags_for')
+              and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
+  loop
+    execute format('alter function %s set search_path = public', f.sig);
+  end loop;
+end $$;
+
+-- ------------------------------------------------------------
 -- Kontrola — tu uvidíš skutočné počty z databázy
 -- ------------------------------------------------------------
 select public.jobsy_stats() as kontrola,
