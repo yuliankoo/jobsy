@@ -500,21 +500,21 @@ img,svg,video,canvas{max-width:100%}
 <canvas id="dots" aria-hidden="true"></canvas>
 
 <header class="hdr" id="hdr">
-  <a class="logo" href="index-en.html" aria-label="Jobsy.sk — home">jobsy<b>.</b>sk</a>
+  <a class="logo" href="/index-en.html" aria-label="Jobsy.sk — home">jobsy<b>.</b>sk</a>
   <nav class="nav">
-    <a href="index-en.html" class="hide-s">Home</a>
-    <a href="ponuky-en.html" class="on">Jobs</a>
-    <a href="index-en.html#firmy" class="hide-s">For companies</a>
+    <a href="/index-en.html" class="hide-s">Home</a>
+    <a href="/ponuky-en.html" class="on">Jobs</a>
+    <a href="/index-en.html#firmy" class="hide-s">For companies</a>
     <span class="lang">
-      <a href="ponuky.html" hreflang="sk">SK</a>
-      <a class="on" href="ponuky-en.html" hreflang="en" aria-current="page">EN</a>
-      <a href="ponuky-ua.html" hreflang="uk">UA</a>
+      <a href="/ponuky.html" hreflang="sk">SK</a>
+      <a class="on" href="/ponuky-en.html" hreflang="en" aria-current="page">EN</a>
+      <a href="/ponuky-ua.html" hreflang="uk">UA</a>
     </span>
     <button class="tgl" id="tgl" type="button" aria-label="Switch light and dark mode">
       <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
     </button>
-    <a class="cta" href="app.html?lang=en">Sign in</a>
+    <a class="cta" href="/app.html?lang=en">Sign in</a>
   </nav>
 </header>
 
@@ -540,7 +540,7 @@ img,svg,video,canvas{max-width:100%}
       </label>
     </div>
     <p id="geo-msg" hidden aria-live="polite"></p>
-    <a id="straz-b" class="straz-b" href="app.html?straz=1&amp;lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
+    <a id="straz-b" class="straz-b" href="/app.html?straz=1&amp;lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span><b id="straz-bt"></b><small id="straz-bs"></small></span></a>
    </div>
   </div>
 
@@ -550,8 +550,8 @@ img,svg,video,canvas{max-width:100%}
 <footer>
   <div>Jobsy.sk · Slovakia</div>
   <nav>
-    <a href="podmienky.html">Terms</a>
-    <a href="sukromie.html">Privacy</a>
+    <a href="/podmienky.html">Terms</a>
+    <a href="/sukromie.html">Privacy</a>
   </nav>
   <div><a href="mailto:info@jobsy.sk">info@jobsy.sk</a></div>
 </footer>
@@ -746,7 +746,7 @@ setTimeout(function(){
     sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
       var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'My account';
       var box=document.createElement('span');box.className='acc';
-      var a=document.createElement('a');a.className='who';a.href='app.html?lang=en';
+      var a=document.createElement('a');a.className='who';a.href='/app.html?lang=en';
       a.title='My account';a.textContent='Hi, '+meno;
       var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Sign out';
       b.addEventListener('click',function(){
@@ -980,7 +980,7 @@ function strazOdkaz(){
   var p=new URLSearchParams({straz:'1',lang:'en'});
   if(F.cat)p.set('cat',F.cat);if(F.city&&F.city!=='__moja')p.set('city',F.city);
   if(F.km>0&&F.city!=='__moja')p.set('km',F.km);if(F.type)p.set('typ',F.type);if(F.q.trim())p.set('q',F.q.trim().slice(0,60));
-  a.href='app.html?'+p.toString();
+  a.href='/app.html?'+p.toString();
   document.getElementById('straz-bt').textContent=TX.strazB;document.getElementById('straz-bs').textContent=TX.strazS;
 }
 function kresli(){
@@ -1082,7 +1082,7 @@ function skuskaHtml(j){
   var s=SKUS[j.id];if(!s||!s.n)return '';
   var d=new Date(s.najblizsi),dt=d.toLocaleDateString(JLOC,{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(JLOC,{hour:'numeric',minute:'2-digit'});
   return '<div class="garant sk-b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><b>'+TX.skT+'</b><p>'+TX.skText+'</p>'+
-    '<p class="gs">'+esc(TX.skN.replace('{n}',s.n).replace('{d}',dt))+'</p><a class="sk-x" href="app.html?job='+j.id+'&lang='+APP_L+'">'+TX.skB+'</a></div></div>';
+    '<p class="gs">'+esc(TX.skN.replace('{n}',s.n).replace('{d}',dt))+'</p><a class="sk-x" href="/app.html?job='+j.id+'&lang='+APP_L+'">'+TX.skB+'</a></div></div>';
 }
 function nacitajExtra(sb){
   sb.rpc('jobsy_hodnotenia').then(function(r){
@@ -1425,7 +1425,7 @@ function otvor(id,push){
     garantHtml(j)+
     '<button type="button" class="rep-b share-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>'+TX.share+'</button>'+
     repHtml(j)+
-    '<div class="apply"><a href="app.html?job='+j.id+'&lang=en">I am interested '+SIP+'</a></div>';
+    '<div class="apply"><a href="/app.html?job='+j.id+'&lang=en">I am interested '+SIP+'</a></div>';
   panel.querySelector('.x').addEventListener('click',function(){zavri(true);});
   nettoNapoj();
   cestaNapoj(j);

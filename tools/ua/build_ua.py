@@ -3,9 +3,11 @@
    python3 build_ua.py SITE_DIR index|ponuky"""
 import sys, re, pathlib, importlib.util
 root = pathlib.Path(sys.argv[1]); co = sys.argv[2]
-spec = importlib.util.spec_from_file_location('m', f'' + str(pathlib.Path(__file__).parent / (co + '_uk.py')) + '')
+spec = importlib.util.spec_from_file_location('m', f'/home/claude/tools/ua/{co}_uk.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-src = (root / f'{co}-en.html').read_text()
+sys.path.insert(0, '/home/claude/tools/odkazy')
+from abs_links import abs_links, rel_links
+src = rel_links((root / f'{co}-en.html').read_text())   # náhrady nižšie počítajú s relatívnymi odkazmi
 src = src.replace(f'\n      <a href="{co}-ua.html" hreflang="uk">UA</a>', '')
 src = src.replace(f'\n<link rel="alternate" hreflang="uk" href="https://www.jobsy.sk/{co}-ua.html">', '')
 
@@ -61,7 +63,7 @@ s = s.replace("a.href='app.html'", "a.href='app.html?lang=uk'")
 s = s.replace('@@EN@@', f'{co}-en.html')
 s = s.replace(f'<link rel="alternate" hreflang="en" href="https://www.jobsy.sk/{co}-en.html">\n',
               f'<link rel="alternate" hreflang="en" href="https://www.jobsy.sk/{co}-en.html">\n<link rel="alternate" hreflang="uk" href="https://www.jobsy.sk/{co}-ua.html">\n')
-(root / f'{co}-ua.html').write_text(s)
+(root / f'{co}-ua.html').write_text(abs_links(s) if co == 'ponuky' else s)
 
 # zvyšné anglické texty (na kontrolu)
 zost = []

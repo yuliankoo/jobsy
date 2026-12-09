@@ -180,6 +180,20 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .modal{width:min(94vw,520px);background:var(--panel);border:1px solid var(--rule);
   border-radius:20px;padding:1.8rem;max-height:88vh;overflow-y:auto}
 .modal h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin-bottom:.4rem}
+.modal.pok{text-align:center;padding:2.2rem 1.8rem 1.8rem;width:min(94vw,460px);position:relative;overflow:hidden}
+.modal.pok::before{content:'';position:absolute;inset:-40% -20% auto;height:70%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(124,92,255,.28),transparent)}
+.pok-ic{position:relative;width:64px;height:64px;margin:0 auto 1.1rem;display:grid;place-items:center;border-radius:50%;
+  background:rgba(99,215,166,.14);box-shadow:0 0 0 8px rgba(99,215,166,.07);animation:pokIn .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pokIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pok-ic{animation:none}}
+.modal.pok h3{position:relative;font-size:1.35rem;margin-bottom:.35rem}
+.pok-job{position:relative;font-family:var(--mono);font-size:12px;color:var(--sun);margin-bottom:1rem;overflow-wrap:anywhere}
+.pok-t{position:relative;color:var(--paper);font-size:.98rem;line-height:1.55;margin-bottom:.45rem}
+.pok-t b{font-weight:600}
+.pok-s{position:relative;color:var(--mute);font-size:.9rem;line-height:1.55;margin-bottom:1.5rem}
+.pok-a{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+@media (max-width:480px){.pok-a .btn{flex:1 1 100%;justify-content:center}}
 
 .banner{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--bg);
   background:var(--sun);text-align:center;padding:.45rem .8rem}
@@ -1615,7 +1629,11 @@ window.act={
         .insert(Object.assign({job_id:jobId,worker_id:me.id,status:'wait'},PROF.data&&PROF.data.anonym?{anonym:true}:{})).select('id').single();
       if(error&&!/duplicate|unique/i.test(error.message)){alert('Prihlásenie zlyhalo: '+error.message);return;}
       if(np)pushOznam('prihlaska',np.id);
-      await loadRealData();render();return;
+      /* firma je hneď v Správach — chat funguje bez obnovenia stránky */
+      await loadRealData();await loadRealChat();
+      if(np)modal={type:'prihlaskaOk',jobId:+jobId,ts:Date.now()};
+      render();
+      return;
     }
     if(DB.apps.some(a=>a.jobId===jobId&&a.workerId===me.id))return;
     DB.apps.push({id:++uid,jobId,workerId:me.id,status:'wait',ts:Date.now()});
@@ -1748,7 +1766,13 @@ window.act={
   },
   closeModal(){modal=null;render();},
   jobDet(id){modal={type:'jobdet',id:+id};render();},
-  chat(id){chatWith=(me&&me.real)?id:+id;tab='chat';render();},
+  prihlaskaOk(kam){const j=modal&&modal.jobId?R.jobs.find(x=>x.id===modal.jobId):null;modal=null;
+    if(kam==='chat'&&j&&j.companyId){act.chat(j.companyId);return;}
+    tab=kam==='apps'?'apps':'overview';render();window.scrollTo(0,0);},
+  async chat(id){
+    if(me&&me.real&&!R.contacts.some(c=>c.id===id))await loadRealChat();
+    chatWith=(me&&me.real)?id:+id;tab='chat';render();
+  },
   async send(e){
     e.preventDefault();
     const inp=$('#c-inp'),txt=inp.value.trim();
@@ -2523,6 +2547,7 @@ function viewModal(){
   if(modal.type==='surne')return viewSurneModal();
   if(modal.type==='recenzia')return viewRecenziaModal();
   if(modal.type==='jobdet')return viewJobDetModal();
+  if(modal.type==='prihlaskaOk')return viewPrihlaskaOk();
   const j=modal.job;
   const pz=j?MZDA.rozober(j.pay):null;
   return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()">
@@ -3898,6 +3923,23 @@ function viewSkuskaModal(){
     <div style="margin-top:1rem"><button class="btn g" type="button" onclick="act.closeModal()">Zavrieť</button></div>
   </div></div>`;
 }
+/* potvrdenie po odoslaní prihlášky */
+function viewPrihlaskaOk(){
+  const j=R.jobs.find(x=>x.id===modal.jobId)||{};
+  const do_=datumKr((modal.ts||Date.now())+LEHOTA*DEN).replace(/ /g,'\u00a0');
+  return `<div class="modal-bg" onclick="if(event.target===this)act.prihlaskaOk('overview')"><div class="modal pok" role="dialog" aria-modal="true" aria-labelledby="pok-h">
+    <div class="pok-ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="23" fill="var(--ok)"/><path d="M14 24.5l7 7 13-15" fill="none" stroke="#06140E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3 id="pok-h">Prihláška je odoslaná</h3>
+    <p class="pok-job" data-nt>${esc(j.title||'')}${j.companyName&&j.companyName!=='—'?' · '+esc(j.companyName):''}</p>
+    <p class="pok-t"><span>Odpoveď dostaneš najneskôr do</span> <b data-nt>${do_}</b></p>
+    <p class="pok-s">Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.</p>
+    <div class="pok-a">
+      <button class="btn p" type="button" onclick="act.prihlaskaOk('overview')">Späť na prehľad</button>
+      <button class="btn g" type="button" onclick="act.prihlaskaOk('apps')">Moje prihlášky</button>
+      ${j.companyId?`<button class="btn g" type="button" onclick="act.prihlaskaOk('chat')">Napísať firme</button>`:''}
+    </div>
+  </div></div>`;
+}
 /* detail ponuky (otvára sa z upozornenia na súrnu zmenu alebo z e-mailu) */
 function viewJobDetModal(){
   const j=R.jobs.find(x=>x.id===modal.id);
@@ -4413,6 +4455,9 @@ Object.assign(EN,{
  'Skúšobná zmena bola':'Trial shift was',
  'Tento termín už máš rezervovaný':'You have already booked this time','Termín je rezervovaný — firma dostala správu':'Booked — the company got a message',
  'Zrušiť rezerváciu skúšobnej zmeny?':'Cancel your trial shift booking?','Rezervácia je zrušená':'Booking cancelled',
+ 'Prihláška je odoslaná':'Application sent','Odpoveď dostaneš najneskôr do':'You’ll get a reply by',
+ 'Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.':'You’ll see the reply under Applications and Messages. You can message the company right away.',
+ 'Späť na prehľad':'Back to overview','Napísať firme':'Message the company',
  'Vyber počet hviezdičiek.':'Pick the number of stars.','Odpovedz na obe otázky.':'Answer both questions.',
  'Ďakujeme — hodnotenie je uložené':'Thank you — your rating is saved',
  'Vyber dátum.':'Pick a date.','Napíš, od ktorej firmy sú peniaze.':'Write which company paid you.',
@@ -4476,6 +4521,9 @@ Object.assign(UK,{
  'Skúšobná zmena bola':'Пробна зміна була',
  'Tento termín už máš rezervovaný':'Цей час у вас уже заброньовано','Termín je rezervovaný — firma dostala správu':'Заброньовано — компанія отримала повідомлення',
  'Zrušiť rezerváciu skúšobnej zmeny?':'Скасувати бронювання пробної зміни?','Rezervácia je zrušená':'Бронювання скасовано',
+ 'Prihláška je odoslaná':'Відгук надіслано','Odpoveď dostaneš najneskôr do':'Відповідь отримаєте не пізніше',
+ 'Odpoveď uvidíš v Prihláškach a v Správach. Firme môžeš rovno napísať.':'Відповідь побачите у Відгуках і в Чаті. Компанії можна написати одразу.',
+ 'Späť na prehľad':'Назад до огляду','Napísať firme':'Написати компанії',
  'Vyber počet hviezdičiek.':'Виберіть кількість зірок.','Odpovedz na obe otázky.':'Дайте відповідь на обидва запитання.',
  'Ďakujeme — hodnotenie je uložené':'Дякуємо — оцінку збережено',
  'Vyber dátum.':'Виберіть дату.','Napíš, od ktorej firmy sú peniaze.':'Напишіть, яка компанія заплатила.',
