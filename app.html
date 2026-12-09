@@ -82,6 +82,15 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .jfoot{display:flex;justify-content:space-between;align-items:center;gap:.8rem;
   border-top:1px solid var(--rule);padding-top:.9rem;margin-top:.2rem}
 .jfoot .co{font-family:var(--mono);font-size:11px;color:var(--mute)}
+/* karty v zoznamoch: rovnaká, rozumná výška — celý text v detaile */
+.grid .jcard>h3,.grid .jcard>p.jtxt{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.grid .jcard>h3{-webkit-line-clamp:2}
+.grid .jcard>p.jtxt{-webkit-line-clamp:3}
+.grid .jcard .jfoot{margin-top:auto}
+.jmore{align-self:flex-start;background:none;border:0;padding:0;margin-top:-.35rem;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--vio)}
+.jmore:hover{color:var(--sun)}
+.jd-modal .jmore{display:none}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--mono);font-size:11px;
@@ -1738,6 +1747,7 @@ window.act={
     render();
   },
   closeModal(){modal=null;render();},
+  jobDet(id){modal={type:'jobdet',id:+id};render();},
   chat(id){chatWith=(me&&me.real)?id:+id;tab='chat';render();},
   async send(e){
     e.preventDefault();
@@ -1848,7 +1858,8 @@ function jobCard(j,forWorker){
     <div class="jmeta"><span class="pill vio">${esc(j.cat)}</span><span class="pill">${esc(j.city)}</span>${j.active?'':'<span class="pill" style="color:var(--bad)">pozastavená</span>'}</div>
     <h3>${esc(j.title)}</h3>
     <div class="pay">${esc(MZDA.kratko(j.pay))}</div>
-    <p>${esc(j.desc)}</p>
+    <p class="jtxt">${esc(j.desc)}</p>
+    ${String(j.desc||'').length>140&&R.jobs.some(x=>x.id===j.id)?`<button class="jmore" type="button" onclick="act.jobDet(${j.id})">Celý popis →</button>`:''}
     <div class="jfoot">
       <span class="co">${esc(co?co.name:'—')}</span>${me&&me.real?hodnOdznak(j.companyId):''}
       ${forWorker
@@ -3532,7 +3543,7 @@ const UK={
  'Prehľad':'Огляд','Ponuky':'Вакансії','Prihlášky':'Відгуки','Správy':'Повідомлення','Profil':'Профіль','pracovník':'шукач роботи',
  'odhlásiť':'вийти','Odhlásiť sa':'Вийти','Sekcie':'Розділи','Prepnúť svetlý a tmavý režim':'Перемкнути світлу і темну тему',
  /* prehľad */
- 'Tu je tvoj prehľad.':'Ось ваш огляд.','Moje prihlášky':'Мої відгуки','Prijaté':'Прийняті','Odporúčané pre teba':'Рекомендовано для вас',
+ 'Tu je tvoj prehľad.':'Ось ваш огляд.','Moje prihlášky':'Мої відгуки','Prijaté':'Прийняті','Odporúčané pre teba':'Рекомендовано для вас','Celý popis →':'Повний опис →',
  'Podľa mesta a kategórií, kde si ešte nebol/a.':'За містом і категоріями, де ви ще не відгукувалися.','Nech ťa firmy nájdu samy':'Нехай компанії знайдуть вас самі',
  'Doplň krátky profil a zapni „Firmy ma môžu osloviť“. Firmy ti napíšu cez Správy — e-mail ani telefón neuvidia.':'Заповніть короткий профіль і ввімкніть «Компанії можуть мені писати». Компанії напишуть вам у «Повідомленнях» — e-mail і телефон вони не побачать.',
  'Doplniť profil':'Заповнити профіль','Zatiaľ žiadne ponuky.':'Поки що вакансій немає.','Zatiaľ žiadne prihlášky.':'Поки що відгуків немає.','Nič nesedí filtrom.':'За цим фільтром нічого немає.',
@@ -3648,7 +3659,7 @@ const EN={
  'Doplň meno a priezvisko.':'Add your first and last name.','Tento e-mail už má účet — skús sa prihlásiť.':'This email already has an account — try signing in.',
  'Prehľad':'Overview','Ponuky':'Jobs','Prihlášky':'Applications','Správy':'Messages','Profil':'Profile','pracovník':'job seeker',
  'odhlásiť':'sign out','Odhlásiť sa':'Sign out','Sekcie':'Sections','Prepnúť svetlý a tmavý režim':'Switch light and dark mode',
- 'Tu je tvoj prehľad.':'Here’s your overview.','Moje prihlášky':'My applications','Prijaté':'Accepted','Odporúčané pre teba':'Recommended for you',
+ 'Tu je tvoj prehľad.':'Here’s your overview.','Moje prihlášky':'My applications','Prijaté':'Accepted','Odporúčané pre teba':'Recommended for you','Celý popis →':'Full description →',
  'Podľa mesta a kategórií, kde si ešte nebol/a.':'Based on your city and categories you haven’t applied to yet.','Nech ťa firmy nájdu samy':'Let companies find you',
  'Doplň krátky profil a zapni „Firmy ma môžu osloviť“. Firmy ti napíšu cez Správy — e-mail ani telefón neuvidia.':'Fill in a short profile and turn on “Companies can contact me”. Companies will message you in Messages — they never see your email or phone.',
  'Doplniť profil':'Complete profile','Zatiaľ žiadne ponuky.':'No jobs yet.','Zatiaľ žiadne prihlášky.':'No applications yet.','Nič nesedí filtrom.':'Nothing matches the filter.',
