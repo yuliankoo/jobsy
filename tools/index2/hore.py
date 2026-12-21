@@ -115,6 +115,7 @@ JS = r'''<script>
     }
     var b=p(x.od,m.mes);return !skr&&b>=5?TX.min.replace('{p}',b):'';
   }
+  window.JOBSY_POROVNANIE=porovnanie;
   function datumOdpovede(){
     var d=new Date(Date.now()+7*864e5),D=d.getDate(),Mo=d.getMonth();
     if(LG==='en')return D+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Mo];
@@ -169,7 +170,8 @@ JS = r'''<script>
   function nacitaj(){
     var sb=window.__sb||(typeof supabase!=='undefined'&&window.SB_URL?(window.__sb=supabase.createClient(window.SB_URL,window.SB_KEY)):null);
     if(!sb)return;
-    var hotovo=function(){vsetko();};
+    var hotovo=function(){window.JOBSY_DATA={F:FIRMY,H:HODN,S:SKUS};vsetko();
+      try{document.dispatchEvent(new Event('jobsy-data'));}catch(e){}};
     try{
       sb.rpc('jobsy_firm_stats').then(function(r){if(r&&!r.error&&Array.isArray(r.data))r.data.forEach(function(x){if(x&&x.c)FIRMY[x.c]=x;});hotovo();},function(){});
       sb.rpc('jobsy_hodnotenia').then(function(r){if(r&&!r.error&&Array.isArray(r.data))r.data.forEach(function(x){if(x&&x.company_id)HODN[x.company_id]=x;});hotovo();},function(){});

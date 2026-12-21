@@ -552,189 +552,6 @@ img,svg,video,canvas{max-width:100%}
 #panel.on ~ .oznam{display:none}
 @media (max-width:430px){.logo,.nav a,.cta{white-space:nowrap}.nav{gap:.3rem}.cta{padding:.5rem .7rem;font-size:.76rem}.lang a{padding:.32rem .42rem}}
 
-/* ===================== ČO ROBÍ JOBSY INAK ===================== */
-.seg{display:inline-flex;gap:.25rem;padding:.3rem;border:1px solid var(--edge);border-radius:100px;
-  background:var(--card);box-shadow:var(--shadow);margin:0 0 clamp(1.5rem,4vh,2.3rem)}
-.seg button{font-family:var(--body);font-size:.88rem;font-weight:600;color:var(--mute);background:transparent;
-  border:0;border-radius:100px;padding:.8rem 1.4rem;min-height:44px;cursor:pointer;
-  transition:background .35s cubic-bezier(.22,1,.36,1),color .3s}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--sun);color:var(--onSun)}
-.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.9rem,1.8vw,1.3rem)}
-.bento[hidden]{display:none}
-.tile{display:flex;flex-direction:column;gap:.5rem;padding:clamp(1.2rem,2.3vw,1.6rem);border-radius:24px;
-  background:var(--card);border:1px solid var(--edge);
-  transition:opacity .9s cubic-bezier(.19,1,.22,1),transform .6s cubic-bezier(.22,1,.36,1),box-shadow .45s}
-.tile.in:hover{transform:translateY(-6px);box-shadow:var(--shadowBig)}
-.tile.w2{grid-column:span 2}
-.tile.w3{grid-column:1/-1}
-.tile h3{font-size:1.06rem;margin-top:.3rem}
-.tile p{color:var(--mute);font-size:.9rem;line-height:1.6}
-.mini{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:.6rem;
-  min-height:136px;padding:1rem 1.05rem;border-radius:18px;background:var(--soft);border:1px solid var(--edge);
-  font-size:.8rem;line-height:1.4;overflow:hidden}
-.mini small{color:var(--mute);font-size:.74rem}
-.mchip{display:inline-flex;align-items:center;align-self:flex-start;gap:.35rem;border-radius:100px;padding:.3rem .7rem;
-  font-weight:600;font-size:.72rem;white-space:nowrap;background:color-mix(in srgb,var(--ok) 16%,transparent);
-  color:color-mix(in srgb,var(--ok) 72%,var(--ink))}
-.chips{display:flex;flex-wrap:wrap;gap:.4rem}
-/* pruhy mzdy */
-.mb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.28rem .8rem;align-items:baseline}
-.mb span{color:var(--mute)}
-.mb em{font-style:normal}
-.mb b{font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-size:.92rem;font-variant-numeric:tabular-nums}
-.mb.ex span,.mb.ex b{color:var(--ink)}
-.mb i{grid-column:1/-1;position:relative;height:8px;border-radius:8px;background:var(--edge);overflow:hidden}
-.mb i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:var(--vio);
-  transition:width 1.3s cubic-bezier(.22,1,.36,1) .35s}
-.mb i.s::after{background:var(--sun)}
-.mb i.m::after{background:color-mix(in srgb,var(--mute) 70%,transparent)}
-.tile.in .mb i::after{width:var(--w)}
-/* 7 dní */
-.dd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
-.dd i{height:10px;border-radius:10px;background:var(--edge);transition:background .35s}
-.tile.in .dd i{background:var(--vio)}
-.tile.in .dd i:last-child{background:var(--ok)}
-.dd i:nth-child(1){transition-delay:.3s}.dd i:nth-child(2){transition-delay:.42s}.dd i:nth-child(3){transition-delay:.54s}
-.dd i:nth-child(4){transition-delay:.66s}.dd i:nth-child(5){transition-delay:.78s}.dd i:nth-child(6){transition-delay:.9s}
-.dd i:nth-child(7){transition-delay:1.05s}
-.dl{display:flex;justify-content:space-between;gap:.6rem;color:var(--mute);font-family:var(--mono);font-size:9.5px;
-  letter-spacing:.1em;text-transform:uppercase}
-/* firma, uchádzač */
-.fr{display:flex;align-items:center;gap:.8rem;min-width:0}
-.fr .av{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
-  font-family:var(--display);font-weight:700;font-size:.85rem;background:var(--vio);color:#fff}
-.fr .av.sm{width:38px;height:38px;border-radius:12px;font-size:.74rem;background:var(--indigo)}
-.fr b{font-family:var(--display);font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:.1rem}
-.fr small{display:block}
-/* hviezdy */
-.st{display:flex;gap:.3rem;color:var(--sun)}
-.st svg{width:24px;height:24px;fill:currentColor;transform:scale(0);transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
-.st.sm svg{width:18px;height:18px}
-.tile.in .st svg{transform:none}
-.st svg:nth-child(1){transition-delay:.3s}.st svg:nth-child(2){transition-delay:.4s}.st svg:nth-child(3){transition-delay:.5s}
-.st svg:nth-child(4){transition-delay:.6s}.st svg:nth-child(5){transition-delay:.7s}
-/* termíny */
-.sl{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .7rem;border-radius:12px;
-  background:var(--card);border:1px solid var(--edge);transition:border-color .4s .6s,box-shadow .4s .6s}
-.sl b{font-family:var(--display);font-weight:600;font-size:.8rem}
-.sl small{display:block;font-family:var(--mono);font-size:.68rem}
-.pb{display:inline-flex;align-items:center;border-radius:100px;padding:.35rem .75rem;font-weight:600;font-size:.72rem;
-  border:1px solid var(--edge);color:var(--mute);white-space:nowrap;flex:0 0 auto}
-.pb.hot{background:var(--sun);border-color:var(--sun);color:var(--onSun)}
-.tile.in .sl.on{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 24%,transparent)}
-.sl.on .pb{transition:background .4s .6s,color .4s .6s,border-color .4s .6s}
-.tile.in .sl.on .pb{background:var(--sun);border-color:var(--sun);color:var(--onSun)}
-.ac{display:flex;gap:.4rem;flex-wrap:wrap}
-/* upozornenie */
-.nt{display:flex;align-items:center;gap:.75rem;padding:.75rem .85rem;border-radius:16px;background:var(--card);
-  border:1px solid var(--edge);box-shadow:var(--shadow);opacity:0;transform:translateY(-16px);
-  transition:transform .7s cubic-bezier(.34,1.56,.64,1) .35s,opacity .4s .35s}
-.tile.in .nt{opacity:1;transform:none}
-.nt .bo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
-  background:var(--sun);color:var(--onSun);box-shadow:0 0 26px color-mix(in srgb,var(--sun) 45%,transparent)}
-.nt .bo svg{width:21px;height:21px;fill:currentColor}
-.nt b{display:block;font-family:var(--display);font-weight:600;font-size:.82rem}
-/* prepínač */
-.tg{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.7rem .85rem;border-radius:14px;
-  background:var(--card);border:1px solid var(--edge)}
-.tg b{font-weight:600;font-size:.84rem}
-.tg.sm{padding:.5rem .7rem}.tg.sm b{font-size:.74rem;color:var(--mute);font-weight:500}
-.sw{position:relative;width:42px;height:24px;border-radius:24px;background:var(--edge);flex:0 0 auto;transition:background .4s .45s}
-.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .4s cubic-bezier(.22,1,.36,1) .45s}
-.tile.in .sw{background:var(--ok)}
-.tile.in .sw::after{transform:translateX(18px)}
-.lk,.ml{display:flex;align-items:center;gap:.5rem;color:var(--mute);font-size:.76rem}
-.lk svg,.ml svg{width:15px;height:15px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ml{padding:.65rem .8rem;border-radius:12px;background:var(--card);border:1px solid var(--edge);color:var(--ink)}
-.ml svg{color:var(--vio)}
-/* anonymne */
-.an{position:relative;min-width:0;flex:1}
-.an .n1,.an .n2{display:block;font-family:var(--display);font-weight:700;font-size:.92rem;letter-spacing:-.01em;white-space:nowrap;
-  transition:opacity .6s .6s,filter .6s .6s}
-.an .n2{position:absolute;left:0;top:0;opacity:0;filter:blur(8px);color:var(--ink)}
-.tile.in .an .n1{opacity:0;filter:blur(8px)}
-.tile.in .an .n2{opacity:1;filter:none}
-.anv b{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .6s .6s}
-.anv .a2{opacity:0}
-.tile.in .anv .a1{opacity:0}
-.tile.in .anv .a2{opacity:1}
-.tile.in .anv{background:color-mix(in srgb,var(--mute) 40%,var(--soft));transition:background .6s .6s}
-/* peňaženka */
-.wl{display:flex;justify-content:space-between;gap:.8rem;color:var(--mute);font-size:.74rem}
-.wb{position:relative;height:12px;border-radius:12px;background:var(--edge);overflow:hidden}
-.wb i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(90deg,var(--ok),var(--sun));
-  transition:width 1.4s cubic-bezier(.22,1,.36,1) .35s}
-.tile.in .wb i{width:64%}
-/* 0 € */
-.zr{font-family:var(--display);font-weight:800;letter-spacing:-.05em;line-height:1;font-size:clamp(2.6rem,5vw,3.4rem)}
-.zs{margin-top:-.25rem}
-/* odpoveď firmy */
-.rp{padding:.55rem .75rem;border-radius:12px;background:var(--card);border:1px solid var(--edge);font-size:.78rem}
-.rp b{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--mute);margin-bottom:.15rem}
-/* a ešte */
-.tmore h3{margin-top:0}
-.more{list-style:none;display:grid;grid-template-columns:1fr;gap:1rem;margin-top:.45rem}
-.tile.w3 .more{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tile.w2 .more{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 1.4rem}
-.sl.cand small{font-family:var(--body);font-size:.72rem}
-.more li{display:flex;gap:.75rem;align-items:flex-start}
-.more .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
-  background:color-mix(in srgb,var(--vio) 15%,transparent);color:var(--vio)}
-.more .ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.more b{display:block;font-family:var(--display);font-weight:600;font-size:.88rem;letter-spacing:-.01em;margin-bottom:.12rem}
-.more span{display:block;color:var(--mute);font-size:.84rem;line-height:1.5}
-
-/* ===================== POROVNANIE ===================== */
-.vs{display:grid;gap:.7rem}
-.vs-h,.vs-r{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:clamp(.6rem,1.4vw,1rem)}
-.vs-h span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);padding:0 .3rem}
-.vs-h span:last-child{color:var(--ink)}
-.vs-r h3{font-size:1rem;align-self:center}
-.vs-r p{display:flex;gap:.75rem;align-items:flex-start;padding:1rem 1.15rem;border-radius:18px;font-size:.92rem;line-height:1.55}
-.vs-r .bad{color:var(--mute);background:var(--soft);border:1px solid var(--edge)}
-.vs-r .good{background:var(--card);border:1px solid color-mix(in srgb,var(--vio) 45%,var(--edge));box-shadow:var(--shadow)}
-.vs-r p>i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;margin-top:.05rem}
-.vs-r .bad>i{background:var(--edge);color:var(--mute)}
-.vs-r .good>i{background:var(--ok);color:#08150f}
-.vs-r p>i svg{width:11px;height:11px;stroke:currentColor;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.vs-r .lb{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.step .n b{font-family:var(--display);font-weight:800;font-size:1.05rem}
-.hire .deck-more{margin-top:.35rem}
-
-@media (max-width:1120px){
-  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tile.w2{grid-column:auto}
-  .tile.k2{grid-column:1/-1}
-  .tile.k2 .more,.tile.w3 .more{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:760px){
-  .vs{gap:1rem}
-  .vs-h{display:none}
-  .vs-r{grid-template-columns:1fr 1fr;gap:.5rem}
-  .vs-r h3{grid-column:1/-1}
-  .vs-r p{padding:.85rem .95rem;font-size:.86rem;gap:.6rem}
-  .vs-r .lb{position:static;width:auto;height:auto;margin:0 0 .25rem;clip:auto;overflow:visible;white-space:normal;
-    display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-}
-@media (max-width:620px){
-  .seg{display:flex;width:100%}
-  .seg button{flex:1;padding:.75rem .5rem;font-size:.82rem}
-  .bento{grid-template-columns:1fr;gap:.75rem}
-  .tile.w2,.tile.k2{grid-column:auto}
-  .tile{border-radius:20px;padding:1.05rem 1.05rem 1.2rem}
-  .tile h3{font-size:1rem}
-  .tile p{font-size:.86rem}
-  .mini{min-height:0;padding:.9rem}
-  .tile.k2 .more,.tile.w3 .more,.tile.w2 .more{grid-template-columns:1fr}
-  .vs-r{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){
-  .mb i::after,.dd i,.st svg,.sl,.sl .pb,.nt,.sw,.sw::after,.an .n1,.an .n2,.anv b,.wb i{transition:none}
-}
-
 /* ===================== HORNÁ POLOVICA: sľuby, firmy, živé údaje v kartách ===================== */
 .sluby{display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;margin-top:1.15rem;font-size:.88rem;font-weight:500}
 .sluby>span{display:inline-flex;align-items:center;gap:.5rem}
@@ -781,70 +598,130 @@ img,svg,video,canvas{max-width:100%}
   .firm-cta{font-size:.8rem;margin-top:.95rem}
 }
 
-/* ===================== AKTUÁLNE PONUKY: kreatívnejšie ===================== */
-.deck-side{display:flex;align-items:flex-end;gap:clamp(1.2rem,3vw,2.6rem)}
-.deck-cnt{display:flex;align-items:flex-end;gap:.75rem;line-height:.8}
-.deck-cnt b{display:inline-block;font-family:var(--display);font-weight:800;letter-spacing:-.06em;
-  font-size:clamp(3.4rem,6.2vw,5.6rem);color:transparent;-webkit-text-stroke:1.4px var(--ink);
-  font-variant-numeric:tabular-nums;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .35s}
-.deck-cnt b.zmena{transform:translateY(-35%);opacity:0}
-.deck-cnt span{display:flex;flex-direction:column;gap:.4rem;padding-bottom:.4rem}
-.deck-cnt em{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mute)}
-.deck-cnt i{font-style:normal;font-family:var(--display);font-weight:600;font-size:.86rem;line-height:1.2;color:var(--vio);
-  max-width:15ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .4s}
-.kicker .kl{display:inline-flex;align-items:center;gap:.45rem;margin-left:.2rem;color:var(--mute);letter-spacing:.14em}
-.kicker .kl::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);
-  animation:pip 2.2s ease-in-out infinite}
-.kicker .kl:empty{display:none}
-/* mzdový teplomer */
-.jc .meter{position:relative;margin:.75rem 0 .1rem;font-family:var(--body);font-weight:400;letter-spacing:0;line-height:1.2}
-.jc .mtr{position:relative;height:8px;border-radius:8px;background:var(--edge)}
-.jc .mtr b{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--vio),var(--acc,var(--sun)));
-  animation:mtr 1.3s cubic-bezier(.22,1,.36,1) both}
-@keyframes mtr{from{width:0}}
-.jc .mtr i{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--mute);transform:translateX(-1px)}
-.jc .mtl{position:relative;height:1.1rem;margin-top:.3rem;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--mute)}
-.jc .mtl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-/* záverečná karta */
-.jc.koniec{background:linear-gradient(130deg,color-mix(in srgb,var(--vio) 18%,var(--card)),color-mix(in srgb,var(--sun) 10%,var(--card)))}
-.jc.koniec::before{background:linear-gradient(var(--vio),var(--sun))}
-.jc.koniec h3{font-size:clamp(1.4rem,2.6vw,2.1rem)}
-.jc.koniec .R{background:color-mix(in srgb,var(--card) 70%,transparent)}
-.jc .ks{list-style:none;display:flex;flex-direction:column;gap:.6rem;font-size:.9rem}
-.jc .ks li{display:flex;align-items:center;gap:.6rem}
-.jc .ks i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--ok);color:#08150f}
-.jc .ks svg{width:11px;height:11px;stroke:currentColor;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.jc .go2{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-size:.86rem;font-weight:600;color:var(--ink);
-  border:1.5px solid var(--edge);border-radius:100px;padding:.85rem 1.3rem;transition:border-color .3s,color .3s,transform .3s}
-.jc .go2:hover{border-color:var(--sun);color:var(--sun);transform:translateY(-2px)}
-@media (max-width:920px){
-  .jc .meter{display:none}
-  .jc.koniec h3{font-size:1.3rem}
-  .jc .ks{font-size:.82rem;gap:.4rem}
-  .jc .go2{padding:.7rem 1.1rem}
+/* ===================== NOVÝ INDEX 2027 ===================== */
+.hcta{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1.2rem;margin-top:1.6rem}
+.hcta .btn{font-size:.95rem;padding:1.05rem 1.75rem;box-shadow:0 18px 44px -20px var(--sun)}
+.hnote{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.hcta+.search{margin-top:1.3rem}
+.sec-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1.2rem 2rem;flex-wrap:wrap;margin-bottom:clamp(1.6rem,4vh,2.4rem)}
+.sec-top h2{margin-top:1rem;max-width:22ch}
+#ponuky{padding-top:10vh}
+/* ponuky */
+.pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.9rem,1.6vw,1.2rem)}
+.pk{position:relative;display:flex;flex-direction:column;gap:.6rem;min-height:270px;padding:1.4rem 1.4rem 1.15rem;border-radius:24px;
+  background:var(--card);border:1px solid var(--edge);overflow:hidden;
+  transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .35s;animation:pkin .8s cubic-bezier(.19,1,.22,1) backwards}
+@keyframes pkin{from{opacity:0;transform:translateY(22px)}}
+.pk::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc,var(--vio))}
+.pk:hover{transform:translateY(-6px);box-shadow:var(--shadowBig);border-color:color-mix(in srgb,var(--acc,var(--vio)) 45%,var(--edge))}
+.pk-t{display:flex;flex-wrap:wrap;gap:.35rem}
+.pk .chip{border-radius:100px;padding:.25rem .62rem;font-weight:600;font-size:.7rem;white-space:nowrap;
+  background:color-mix(in srgb,var(--acc,var(--vio)) 15%,transparent);color:var(--acc,var(--vio))}
+.pk .chip.new{background:var(--sun);color:var(--onSun)}
+.pk .chip.fast{background:color-mix(in srgb,var(--ok) 16%,transparent);color:color-mix(in srgb,var(--ok) 72%,var(--ink))}
+.pk .chip.sk2{background:color-mix(in srgb,var(--sun) 20%,transparent);color:color-mix(in srgb,var(--sun) 55%,var(--ink))}
+.pk .chip svg{width:11px;height:11px;fill:currentColor;display:inline-block;vertical-align:-1px;margin-right:.25rem}
+.pk h3{font-size:1.12rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-f{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .45rem;font-size:.84rem;color:var(--mute);margin-top:-.25rem}
+.pk-f .hz{color:var(--ink);font-weight:600;white-space:nowrap}
+.pk-f .hz b{color:var(--sun)}
+.pk-p{margin-top:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .55rem}
+.pk-p b{font-family:var(--display);font-weight:800;letter-spacing:-.04em;font-size:1.5rem;line-height:1.08;overflow-wrap:anywhere}
+.pk-p small{font-size:.74rem;color:var(--mute)}
+.pk-c{display:flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:600;color:color-mix(in srgb,var(--ok) 72%,var(--ink));margin-top:-.2rem}
+.pk-c svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.pk-b{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding-top:.75rem;border-top:1px solid var(--edge);
+  font-size:.8rem;color:var(--mute)}
+.pk-b>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--sun);color:var(--onSun);
+  transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.pk-go svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pk:hover .pk-go{transform:translateX(3px)}
+.pk-all{background:linear-gradient(140deg,color-mix(in srgb,var(--vio) 22%,var(--card)),color-mix(in srgb,var(--sun) 12%,var(--card)))}
+.pk-all::before{background:linear-gradient(90deg,var(--vio),var(--sun))}
+.pk-all h3{font-size:1.4rem;-webkit-line-clamp:3}
+.pk-all p{color:var(--mute);font-size:.88rem;line-height:1.55}
+.pk-all .btn{margin-top:auto;align-self:flex-start;padding:.9rem 1.3rem}
+.pk.sk3{background:linear-gradient(90deg,var(--soft),var(--edge),var(--soft));background-size:220% 100%;animation:shim 1.5s linear infinite}
+.pk.sk3::before{display:none}
+/* prečo */
+.prom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.9rem,1.8vw,1.3rem)}
+.pr{display:flex;flex-direction:column;gap:.7rem;padding:clamp(1.5rem,2.6vw,2rem);border-radius:26px;background:var(--card);
+  border:1px solid var(--edge);transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .45s,opacity .9s cubic-bezier(.19,1,.22,1)}
+.pr.in:hover{transform:translateY(-6px);box-shadow:var(--shadowBig)}
+.pr .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:.3rem;background:var(--vio);color:#fff}
+.pr:nth-child(2) .ic{background:var(--sun);color:var(--onSun)}
+.pr:nth-child(3) .ic{background:var(--ok);color:#08150f}
+.pr .ic svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pr h3{font-size:1.28rem}
+.pr .x{font-size:.84rem;color:var(--mute)}
+.pr .x s{text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,#ff6b6b 75%,var(--mute))}
+.pr p{color:var(--mute);font-size:.93rem;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:clamp(1.3rem,3vh,1.9rem)}
+.pl-k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-right:.35rem}
+.pills .p{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .95rem;border-radius:100px;border:1px solid var(--edge);
+  background:var(--card);font-size:.84rem;font-weight:500}
+.pills .pi{display:grid;place-items:center;color:var(--vio)}
+.pills .pi svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* ako začať */
+.steps.st3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.step .n b{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.ak-cta{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1.2rem;margin-top:clamp(1.4rem,3vh,2rem)}
+.ak-cta .btn{padding:1.05rem 1.7rem}
+/* firmy */
+.hire-l{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.2rem;margin-top:1.3rem}
+.hire-l li{display:flex;align-items:flex-start;gap:.6rem;font-size:.9rem;line-height:1.45}
+.hire-l i,.zacni i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--ok);color:#08150f;margin-top:.05rem}
+.hire-l svg{width:10px;height:10px;stroke:currentColor;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* záver */
+#zacni{padding-top:4vh}
+.zacni{position:relative;text-align:center;border-radius:32px;padding:clamp(2.6rem,7vw,5rem) clamp(1.3rem,5vw,4rem);
+  border:1px solid var(--edge);overflow:hidden;
+  background:radial-gradient(60% 80% at 50% 0%,color-mix(in srgb,var(--vio) 26%,transparent),transparent 70%),
+             radial-gradient(50% 70% at 50% 110%,color-mix(in srgb,var(--sun) 16%,transparent),transparent 70%),var(--card)}
+.zacni h2{max-width:17ch;margin:0 auto;font-size:clamp(2rem,5vw,3.6rem)}
+.zacni .lede{margin:1rem auto 0;max-width:36ch}
+.z-a{display:flex;justify-content:center;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+.z-s{margin-top:1.15rem;font-size:.86rem;color:var(--mute)}
+.z-s a{color:var(--vio);font-weight:600}
+footer{margin-top:6vh}
+/* lišta s tlačidlom na mobile */
+.dock{display:none}
+@media (max-width:1000px){.pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.prom{grid-template-columns:1fr}.steps.st3{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:105;display:flex;align-items:center;gap:.4rem;
+    padding:.4rem;border-radius:100px;background:color-mix(in srgb,var(--card) 88%,transparent);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--edge);
+    box-shadow:0 18px 50px -18px rgba(0,0,0,.6);transform:translateY(150%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  .dock.on{transform:none}
+  .dock .btn{flex:1;justify-content:center;padding:.9rem .9rem;font-size:clamp(.76rem,3.5vw,.88rem);white-space:nowrap}
+  .dock .dl{padding:.9rem 1.1rem;font-size:.85rem;font-weight:600}
+  body.dock-on .oznam{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.dock-on #cc{bottom:84px}
 }
-@media (max-width:920px){.deck-cnt{display:none}}
-@media (max-width:620px){.kicker .kl{display:none}}
-@media (min-width:921px){
-  .deck-stage{box-sizing:border-box;padding:calc(78px + env(safe-area-inset-top,0px)) 0 18px}
-  #deck .deck-view{height:min(calc(100svh - 360px),620px)}
+@media (max-width:620px){
+  .hcta{margin-top:1.3rem;gap:.55rem}
+  .hcta .btn{width:100%;justify-content:center}
+  .hnote{width:100%;text-align:center}
+  .pk-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.75rem;margin:0 calc(var(--pad) * -1);
+    padding:.4rem var(--pad) 1rem;scrollbar-width:none;-ms-overflow-style:none}
+  .pk-grid::-webkit-scrollbar{display:none}
+  .pk{flex:0 0 84%;scroll-snap-align:center;min-height:250px}
+  .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .pl-k{grid-column:1/-1;margin:0 0 .1rem}
+  .pills .p{font-size:.76rem;line-height:1.3;padding:.55rem .7rem;border-radius:14px;align-items:flex-start}
+  .pills .pi{margin-top:.05rem}
+  .pr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.9rem;row-gap:.35rem;padding:1.2rem 1.2rem 1.3rem;border-radius:22px}
+  .pr .ic{grid-row:1/span 2;width:44px;height:44px;border-radius:14px;margin:0}
+  .pr .ic svg{width:21px;height:21px}
+  .pr h3{font-size:1.08rem;align-self:end}
+  .pr .x{align-self:start}
+  .pr p{grid-column:1/-1;font-size:.88rem;margin-top:.35rem}
+  .hire-l{grid-template-columns:1fr}
+  .ak-cta .btn,.z-a .btn{width:100%;justify-content:center}
 }
-@media (min-width:921px) and (max-height:940px){
-  .jc{padding:1.35rem 1.6rem;gap:1.5rem}
-  .jc .R{padding:1rem 1.2rem;gap:.6rem}
-  .jc .meter{display:none}
-  .jc .pay{font-size:clamp(1.6rem,3vw,2.2rem)}
-  .jc .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem;font-size:.78rem}
-  .jc .facts span{flex-direction:column;justify-content:flex-start;gap:0;border:0;padding:0}
-  .jc .facts b{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .jc .go,.jc .go2{padding:.8rem 1.2rem}
-}
-@media (min-width:921px) and (max-height:720px){
-  .jc p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .jc .cmp{display:none}
-  .jc.koniec .ks{display:none}
-}
-@media (prefers-reduced-motion:reduce){.jc .mtr b{animation:none}}
+@media (prefers-reduced-motion:reduce){.pk{animation:none}.dock{transition:none}}
 </style>
 </head>
 <body>
@@ -896,6 +773,7 @@ img,svg,video,canvas{max-width:100%}
         </h1>
         <p class="lede rv in" data-d="2">Full-time jobs, part-time work, internships and remote roles across Slovakia. Every listing shows the pay, and companies reply within 7 days.</p>
         <div class="sluby rv in" data-d="2"><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Pay on every listing</span></span><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>A reply within 7 days</span></span><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Free, no ads</span></span></div>
+        <div class="hcta rv in" data-d="2"><a class="btn dark mag" href="app.html?lang=en">Create a free profile →</a><span class="hnote">3 minutes · no CV needed</span></div>
 
         <form class="search rv in" data-d="2" action="ponuky-en.html" role="search">
           <input name="q" type="search" placeholder="Try: accountant, warehouse, Košice…" aria-label="Search jobs" autocomplete="off">
@@ -924,279 +802,73 @@ img,svg,video,canvas{max-width:100%}
   <div class="mq" aria-hidden="true"><div class="mq-in" id="mq"></div></div>
 
   <!-- ============ PONUKY ============ -->
-  <section id="deck">
+  <section id="deck" hidden aria-hidden="true">
     <div class="deck-stage">
       <div class="deck-top">
         <div>
-          <div class="kicker rv">Open right now<span class="kl" id="deckLive"></span></div>
+          <div class="kicker rv">Open right now</div>
           <h2 class="rv" data-d="1">Current job openings.</h2>
         </div>
-        <div class="deck-side"><div class="deck-cnt rv" data-d="1" aria-hidden="true"><b id="deckNum">01</b><span><em id="deckTot"></em><i id="deckCat"></i></span></div><a class="deck-more rv" data-d="2" href="ponuky-en.html">All jobs →</a></div>
+        <a class="deck-more rv" data-d="2" href="ponuky-en.html">All jobs →</a>
       </div>
       <div class="deck-view" id="deckView"></div>
       <div class="deck-rail" id="deckRail"></div>
     </div>
   </section>
 
-  <!-- ============ ČO ROBÍ JOBSY INAK ============ -->
+  <!-- ============ PONUKY (mriežka) ============ -->
+  <section class="band" id="ponuky">
+    <div class="sec-top">
+      <div>
+        <div class="kicker rv">Open right now</div>
+        <h2 class="rv" data-d="1">See what is open. The pay is right there.</h2>
+      </div>
+      <a class="deck-more rv" data-d="2" href="ponuky-en.html">All jobs →</a>
+    </div>
+    <div class="pk-grid" id="pkGrid" aria-live="polite"><div class="pk sk3"></div><div class="pk sk3"></div><div class="pk sk3"></div></div>
+  </section>
+
+  <!-- ============ PREČO JOBSY ============ -->
   <section class="band" id="preco">
     <div class="band-head">
-      <div class="kicker rv">What makes Jobsy different</div>
-      <h2 class="rv" data-d="1">Know what you are getting into. Before the interview.</h2>
-      <p class="lede rv" data-d="2" style="margin-top:1rem">The worst part of job hunting is the guessing and the waiting. So we got rid of both.</p>
+      <div class="kicker rv">Why Jobsy</div>
+      <h2 class="rv" data-d="1">Job hunting without the guessing or the waiting.</h2>
     </div>
-    <div class="seg rv" data-d="2" role="group" aria-label="Who it is for">
-      <button type="button" data-seg="ludia" aria-pressed="true" aria-controls="pre-ludi">I am looking for work</button>
-      <button type="button" data-seg="firmy" aria-pressed="false" aria-controls="pre-firmy">I am hiring</button>
-    </div>
-    <div class="bento" id="pre-ludi" data-panel="ludia">
-      <article class="tile spot rv w2 k2" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="mb ex"><span>Example listing</span><b>€1,400</b><i class="s" style="--w:86%"></i></div>
-          <div class="mb"><span>Minimum wage <em data-minrok>2026</em></span><b data-minmzda>€915</b><i class="m" data-minbar style="--w:56%"></i></div>
-          <div class="mb"><span>Average wage in Slovakia (2025)</span><b>€1,620</b><i style="--w:100%"></i></div>
-        </div>
-        <h3>Pay compared with official figures</h3>
-        <p>Every listing shows the amount, an estimate of your take-home pay and how it compares with the minimum wage and the Statistical Office average.</p>
+    <div class="prom">
+      <article class="pr spot rv">
+        <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 7.2A6 6 0 1 0 16.5 16.8M5 10.5h8M5 13.5h8"/></svg></i>
+        <h3>You know what you will earn</h3>
+        <div class="x"><span>Elsewhere:</span> <s>“Salary negotiable”</s></div>
+        <p>The amount is on every listing, with a take-home estimate and a comparison with the Slovak average.</p>
       </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--vio)">
-        <div class="mini" aria-hidden="true">
-          <div class="dd"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="dl"><span>Applied</span><span>Day 7: reply</span></div>
-          <span class="mchip">replies within a day</span>
-        </div>
+      <article class="pr spot rv" data-d="1">
+        <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></i>
         <h3>A reply within 7 days</h3>
-        <p>Companies have a week to reply. If they do not, we close the application and you see the outcome straight away. Each listing also shows how fast the company usually replies.</p>
+        <div class="x"><span>Elsewhere:</span> <s>“We will be in touch…”</s></div>
+        <p>The company has to reply within a week, or we close the application. Each listing also shows how fast it usually replies.</p>
       </article>
-      <article class="tile spot rv" style="--glow:var(--ok)">
-        <div class="mini" aria-hidden="true">
-          <div class="fr"><span class="av">FS</span><div><b>Firma s.r.o. <span class="vb"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></span></b><small>Company ID checked in the register</small></div></div>
-        </div>
-        <h3>Verified companies</h3>
-        <p>We check the company in the business register and confirm the listing really comes from them. Look for the green tick.</p>
-      </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="st"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></div>
-          <div class="chips"><span class="mchip">Paid on time</span><span class="mchip">Pay as advertised</span></div>
-        </div>
-        <h3>Only people who were hired can rate</h3>
-        <p>No made-up reviews. Only someone the company actually hired through Jobsy can rate it, and the company can reply publicly.</p>
-      </article>
-      <article class="tile spot rv" data-d="2" style="--glow:var(--indigo)">
-        <div class="mini" aria-hidden="true">
-          <div class="sl"><div><b>Friday</b><small>9:00 – 13:00</small></div><span class="pb">Book</span></div>
-          <div class="sl on"><div><b>Saturday</b><small>10:00 – 14:00</small></div><span class="pb">Booked</span></div>
-        </div>
-        <h3>A trial shift in one tap</h3>
-        <p>The company posts time slots, you book one, and that sends your application too. Try the job first, then decide.</p>
-      </article>
-      <article class="tile spot rv" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="nt"><span class="bo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Urgent · tomorrow from 7:00</b><small>A company near you needs people</small></div></div>
-        </div>
-        <h3>Urgent shifts for tomorrow</h3>
-        <p>Turn on urgent shifts. When a company near you needs people for tomorrow, you get a phone notification and an email.</p>
-      </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--orchid)">
-        <div class="mini" aria-hidden="true">
-          <div class="tg"><b>Companies can contact me</b><span class="sw"></span></div>
-          <div class="lk"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Email and phone stay hidden</span></div>
-        </div>
-        <h3>Let companies find you</h3>
-        <p>Turn on “Companies can contact me” and companies will message you in the app. They will not see your email or phone number until you share it.</p>
-      </article>
-      <article class="tile spot rv" data-d="2" style="--glow:var(--vio)">
-        <div class="mini" aria-hidden="true">
-          <div class="fr"><span class="av anv"><b class="a1">JN</b><b class="a2">?</b></span><div class="an"><span class="n1">Jana Nováková</span><span class="n2">Uchádzač #7F3A</span><small>Bratislava · barista, till</small></div></div>
-        </div>
-        <h3>Apply anonymously</h3>
-        <p>Do not want everyone to know you are looking? The company sees your profile without your name. It appears only when they click “I am interested”.</p>
-      </article>
-      <article class="tile spot rv" style="--glow:var(--ok)">
-        <div class="mini" aria-hidden="true">
-          <div class="wl"><span>Earned this year</span><span>tax return threshold</span></div>
-          <div class="wb"><i></i></div>
-          <span class="mchip">Contribution allowance tracked</span>
-        </div>
-        <h3>Part-timer’s wallet</h3>
-        <p>Log what you earn from part-time jobs. We keep an eye on your contribution allowance and on the threshold for filing a tax return.</p>
-      </article>
-      <article class="tile tmore spot rv w2 k2" data-d="1" style="--glow:var(--orchid)">
-        <h3>And also</h3>
-        <ul class="more"><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><div><b>Job alerts</b><span>New jobs that match your filters by email, once a day.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg></i><div><b>Your commute</b><span>Distance from you and the route by car or public transport.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg></i><div><b>Three languages</b><span>Slovak, English and Ukrainian.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></i><div><b>Free and ad-free</b><span>You pay nothing and we never sell your data.</span></div></li></ul>
+      <article class="pr spot rv" data-d="2">
+        <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></i>
+        <h3>Companies you can trust</h3>
+        <div class="x"><span>Elsewhere:</span> <s>Reviews from anyone</s></div>
+        <p>We verify companies in the business register, and only people they actually hired can rate them.</p>
       </article>
     </div>
-    <div class="bento" id="pre-firmy" data-panel="firmy" hidden>
-      <article class="tile spot rv w2" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="zr">0&nbsp;€</div><small class="zs">to publish a listing</small>
-          <div class="chips"><span class="mchip">no credits</span><span class="mchip">no packages</span><span class="mchip">no contract</span></div>
-        </div>
-        <h3>Free listings, no catch</h3>
-        <p>Publish a listing in minutes. No credits, packages or contracts, and nobody can pay to rank higher. The same rules for everyone.</p>
-      </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--ok)">
-        <div class="mini" aria-hidden="true">
-          <div class="fr"><span class="av">VF</span><div><b>Your company s.r.o. <span class="vb"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></span></b><small>Verified company</small></div></div>
-        </div>
-        <h3>Verified company badge</h3>
-        <p>We verify you in the business register. Applicants see a green tick on your listing and know you are a real company.</p>
-      </article>
-      <article class="tile spot rv" style="--glow:var(--orchid)">
-        <div class="mini" aria-hidden="true">
-          <div class="sl cand"><div class="fr"><span class="av sm">MK</span><div><b>Martin K.</b><small>Trnava · warehouse, forklift</small></div></div><span class="pb hot">Message</span></div>
-          <div class="tg sm"><b>Companies can contact me</b><span class="sw"></span></div>
-        </div>
-        <h3>Candidates who want to hear from you</h3>
-        <p>Search the profiles of people who turned on “Companies can contact me” and message them directly in the app.</p>
-      </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="nt"><span class="bo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Urgent · tomorrow from 7:00</b><small>The alert goes to people nearby</small></div></div>
-        </div>
-        <h3>Urgent call for tomorrow</h3>
-        <p>Short of someone for tomorrow’s shift? We alert people nearby who turned on urgent shifts, by phone notification and email. Up to 3 calls a day.</p>
-      </article>
-      <article class="tile spot rv" data-d="2" style="--glow:var(--indigo)">
-        <div class="mini" aria-hidden="true">
-          <div class="sl"><div><b>Friday</b><small>9:00 – 13:00</small></div><span class="pb">2 left</span></div>
-          <div class="sl on"><div><b>Saturday</b><small>10:00 – 14:00</small></div><span class="pb">Full</span></div>
-        </div>
-        <h3>Trial shifts with booking</h3>
-        <p>Set a time and the number of places. Applicants book with one tap, which also sends their application, and you get a message.</p>
-      </article>
-      <article class="tile spot rv" style="--glow:var(--vio)">
-        <div class="mini" aria-hidden="true">
-          <div class="fr"><span class="av sm">JN</span><div><b>Jana N.</b><small>Pezinok · 21 km · can start now</small></div></div>
-          <div class="ac"><span class="pb hot">Accept</span><span class="pb">Decline</span><span class="pb">Message</span></div>
-        </div>
-        <h3>Every applicant at a glance</h3>
-        <p>Each application shows the profile, availability and how far away the applicant lives. Accept, decline or message in one click.</p>
-      </article>
-      <article class="tile spot rv" data-d="1" style="--glow:var(--ok)">
-        <div class="mini" aria-hidden="true">
-          <div class="ml"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg><span>An application is waiting for your reply</span></div>
-          <span class="mchip">replies within a day</span>
-        </div>
-        <h3>Reminders and a fast-reply badge</h3>
-        <p>If an application has waited three days, we remind you by email. Companies that reply fast get a badge on their listing, and applicants see it.</p>
-      </article>
-      <article class="tile spot rv" data-d="2" style="--glow:var(--sun)">
-        <div class="mini" aria-hidden="true">
-          <div class="st sm"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></div><span class="mchip">Paid on time</span>
-          <div class="rp"><b>Company reply</b>Thank you, we would love to see you again.</div>
-        </div>
-        <h3>Reviews you can reply to</h3>
-        <p>Only people you actually hired can rate you, and you can reply publicly to every review.</p>
-      </article>
-      <article class="tile tmore spot rv w3" style="--glow:var(--orchid)">
-        <h3>And also</h3>
-        <ul class="more"><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i><div><b>A page for every listing</b><span>Google can find every listing and you can share it with a link.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 6 8.5 6a15 15 0 0 1-2.6 3.3M6.6 7.6C4.6 9.1 3.5 12 3.5 12S7 18 12 18a8.6 8.6 0 0 0 3.4-.7"/></svg></i><div><b>Anonymous applicants</b><span>You see the profile at once and the name after clicking “I am interested”.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/></svg></i><div><b>In-app messages</b><span>Chat with applicants right on Jobsy.</span></div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></i><div><b>No ads</b><span>No banners, and we never sell data.</span></div></li></ul>
-      </article>
-    </div>
+    <div class="pills rv" data-d="1"><span class="pl-k">Plus</span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span>Trial shifts in one tap</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 6 8.5 6a15 15 0 0 1-2.6 3.3M6.6 7.6C4.6 9.1 3.5 12 3.5 12S7 18 12 18a8.6 8.6 0 0 0 3.4-.7"/></svg></i><span>Anonymous applications</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></i><span>Companies find you</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></i><span>Urgent shifts for tomorrow</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.6"/><path d="M3 10h18M16.5 14.5h1.5"/></svg></i><span>Part-timer’s wallet</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span>Job alerts by email</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg></i><span>Slovak, English and Ukrainian</span></span><span class="p"><i class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></i><span>No ads, no fees</span></span></div>
   </section>
 
-  <!-- ============ POROVNANIE ============ -->
-  <section class="band" id="porovnanie">
-    <div class="band-head">
-      <div class="kicker rv">Side by side</div>
-      <h2 class="rv" data-d="1">Job hunting the way it should be.</h2>
-    </div>
-    <div class="vs">
-      <div class="vs-h" aria-hidden="true"><span></span><span>Elsewhere it is often like this</span><span>On Jobsy</span></div>
-      <div class="vs-r rv" data-d="1">
-        <h3>Pay</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>“Salary negotiable”, and you find out at the interview.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>The amount on every listing, a take-home estimate and a comparison with the average.</span></p>
-      </div>
-      <div class="vs-r rv" data-d="2">
-        <h3>Reply</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>“We will be in touch”, then silence.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>Within 7 days. Otherwise we close the application and you know where you stand.</span></p>
-      </div>
-      <div class="vs-r rv">
-        <h3>Reviews</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>Anyone can write them, even people who never worked there.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>Only people the company actually hired through Jobsy.</span></p>
-      </div>
-      <div class="vs-r rv" data-d="1">
-        <h3>Company</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>You do not know who is behind the listing.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>Verified in the business register, with a green tick.</span></p>
-      </div>
-      <div class="vs-r rv" data-d="2">
-        <h3>First step</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>A CV, a cover letter and several rounds of interviews.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>A three-minute profile and a trial shift in one tap.</span></p>
-      </div>
-      <div class="vs-r rv">
-        <h3>Price</h3>
-        <p class="bad"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span><span class="lb">Elsewhere it is often like this</span>Paid boosts, credits and ads.</span></p>
-        <p class="good"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span><span class="lb">On Jobsy</span>Free for people and companies. No ads.</span></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ AKO TO FUNGUJE ============ -->
+  <!-- ============ AKO ZAČAŤ ============ -->
   <section class="band" id="ako">
     <div class="band-head">
-      <div class="kicker rv">How it works</div>
-      <h2 class="rv" data-d="1">From profile to first shift.</h2>
+      <div class="kicker rv">How to start</div>
+      <h2 class="rv" data-d="1">From sign-up to work in three steps.</h2>
     </div>
-    <div class="steps">
-      <article class="step spot rv" style="--glow:var(--vio)">
-        <div class="n"><b>1</b></div>
-        <h3>A profile in three minutes</h3>
-        <p>No CV or cover letters. Just your city, what you are after and when you are free.</p>
-      </article>
-      <article class="step spot rv" data-d="1" style="--glow:var(--indigo)">
-        <div class="n"><b>2</b></div>
-        <h3>Apply in one click</h3>
-        <p>One button, or book a trial shift straight away. The company sees your profile and availability at once.</p>
-      </article>
-      <article class="step spot rv" data-d="2" style="--glow:var(--orchid)">
-        <div class="n"><b>3</b></div>
-        <h3>A reply within 7 days</h3>
-        <p>Track your application in the app and chat with the company in Messages.</p>
-      </article>
-      <article class="step spot rv" data-d="3" style="--glow:var(--sun)">
-        <div class="n"><b>4</b></div>
-        <h3>You start</h3>
-        <p>You sign the contract directly with the company. Afterwards you can rate it and help others.</p>
-      </article>
+    <div class="steps st3">
+      <article class="step spot rv" style="--glow:var(--vio)"><div class="n"><b>1</b></div><h3>Create your profile</h3><p>Three minutes, no CV. Just your city, what you are after and when you are free.</p></article>
+      <article class="step spot rv" data-d="1" style="--glow:var(--indigo)"><div class="n"><b>2</b></div><h3>Apply in one click</h3><p>Or book a trial shift straight away. The company sees your profile at once.</p></article>
+      <article class="step spot rv" data-d="2" style="--glow:var(--orchid)"><div class="n"><b>3</b></div><h3>Within 7 days you know where you stand</h3><p>The company replies and you sort everything out in Messages. You sign the contract directly with them.</p></article>
     </div>
-  </section>
-
-  <!-- ============ ČO NEPREJDE ============ -->
-  <section class="band" id="pravidla">
-    <div class="band-head">
-      <div class="kicker rv">What we watch for</div>
-      <h2 class="rv" data-d="1">This does not get past us.</h2>
-      <p class="lede rv" data-d="2" style="margin-top:1rem">Four things we insist on, so that what happens elsewhere does not happen here.</p>
-    </div>
-    <div class="nope">
-      <article class="spot rv" style="--glow:var(--indigo)">
-        <div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        <h3>A listing with no pay</h3>
-        <p>If the pay is not stated, we will not publish it. No “rate by agreement” and finding out at the interview.</p>
-      </article>
-      <article class="spot rv" data-d="1" style="--glow:var(--indigo)">
-        <div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        <h3>Paying for the right to work</h3>
-        <p>Registration fees, paid “training” before you start and MLM schemes have no place here.</p>
-      </article>
-      <article class="spot rv" data-d="2" style="--glow:var(--indigo)">
-        <div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        <h3>A company that does not pay</h3>
-        <p>You can report it straight from your application. If complaints repeat, the company is removed from Jobsy.</p>
-      </article>
-      <article class="spot rv" data-d="3" style="--glow:var(--indigo)">
-        <div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        <h3>Ads aimed at you</h3>
-        <p>You pay nothing, we do not track you around the web and we never sell your data. No banners, no paid ranking of listings.</p>
-      </article>
-    </div>
+    <div class="ak-cta rv"><a class="btn dark mag" href="app.html?lang=en">Create a free profile →</a><span class="hnote">Free. No ads, no fees.</span></div>
   </section>
 
   <!-- ============ PRE FIRMY ============ -->
@@ -1205,13 +877,13 @@ img,svg,video,canvas{max-width:100%}
       <div>
         <div class="kicker">Got a company?</div>
         <h2 style="margin-top:.9rem">People who actually turn up.</h2>
-        <p>Full-time or part-time. Publish a listing in minutes, for free. See applicants with their profile, availability and distance, and if you are short of someone for tomorrow, send an urgent call to people nearby.</p>
+        <p>Publish a listing in minutes, for free.</p>
+        <ul class="hire-l"><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>No credits, packages or contracts</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Applicant profiles with distance</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Urgent call to people nearby for tomorrow</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Trial shifts with booking</span></li></ul>
       </div>
       <div class="acts">
         <a class="btn dark mag" href="app.html?lang=en">Post a job →</a>
         <a class="btn line mag" href="mailto:info@jobsy.sk">Get in touch</a>
         <div class="price">Posting is free · info@jobsy.sk</div>
-        <a class="deck-more" href="#pre-firmy">See everything you get →</a>
       </div>
     </div>
   </section>
@@ -1238,6 +910,16 @@ img,svg,video,canvas{max-width:100%}
     </div>
   </section>
 
+  <!-- ============ ZAČNI ============ -->
+  <section class="band" id="zacni">
+    <div class="zacni rv">
+      <h2>Your next job is three minutes away.</h2>
+      <p class="lede">Create a free profile and apply for your first job today.</p>
+      <div class="z-a"><a class="btn dark mag" href="app.html?lang=en">Create a free profile →</a><a class="btn line mag" href="ponuky-en.html">Browse jobs</a></div>
+      <div class="z-s"><span>Already have an account?</span> <a href="app.html?lang=en">Sign in</a></div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
@@ -1248,12 +930,12 @@ img,svg,video,canvas{max-width:100%}
       <a href="ponuky-en.html">Browse job openings</a>
       <a href="app.html?lang=en">Create a profile</a>
       <a href="#preco">Why Jobsy</a>
-      <a href="#ako">How it works</a>
+      <a href="#ako">How to start</a>
     </div>
     <div class="col">
       <b>For companies</b>
       <a href="app.html?lang=en">Post a job</a>
-      <a href="#pre-firmy">What companies get</a>
+      <a href="#firmy">For companies</a>
       <a href="mailto:info@jobsy.sk">info@jobsy.sk</a>
       <a href="podmienky.html">Terms</a>
       <a href="sukromie.html">Privacy</a>
@@ -1265,28 +947,6 @@ img,svg,video,canvas{max-width:100%}
     <div><a href="mailto:info@jobsy.sk">info@jobsy.sk</a> · <a href="https://www.tiktok.com/@jobsy.sk" target="_blank" rel="noopener me" aria-label="Jobsy.sk on TikTok">TikTok @jobsy.sk</a></div>
   </div>
 </footer>
-
-<script>
-/* záverečná karta balíčka ponúk (volá ju vykresli() v hlavnom skripte) */
-window.JOBSY_KONIEC=function(){
-  var LG=String(document.documentElement.lang||'sk').slice(0,2);
-  var T={sk:{c:'Všetky ponuky',h:'Nenašiel si to pravé?',p:'V zozname si ponuky zoradíš podľa mzdy alebo podľa toho, ako ďaleko sú od teba. A strážca ponúk ti nové pošle e-mailom.',
-        a:'Najvyššia mzda navrchu',b:'Najbližšie k tebe',d:'Nové ponuky e-mailom',g:'Všetky ponuky',s:'Zapnúť strážcu',r:'Všetky',u:'/ponuky.html'},
-     en:{c:'All jobs',h:'Not the right one yet?',p:'In the job list you can sort by pay or by how far the job is from you. And job alerts email you the new ones.',
-        a:'Highest pay first',b:'Closest to you',d:'New jobs by email',g:'All jobs',s:'Turn on job alerts',r:'All',u:'/ponuky-en.html'},
-     uk:{c:'Усі вакансії',h:'Ще не знайшли те, що треба?',p:'У списку вакансії можна впорядкувати за зарплатою або за відстанню від вас. А нові вакансії ми надішлемо на e-mail.',
-        a:'Найвища зарплата зверху',b:'Найближчі до вас',d:'Нові вакансії на e-mail',g:'Усі вакансії',s:'Увімкнути сповіщення',r:'Усі',u:'/ponuky-ua.html'}}[LG];
-  if(!T)return null;
-  var ok='<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i>';
-  var el=document.createElement('article');el.className='jc koniec';el.dataset.rail=T.r;
-  el.innerHTML='<div class="L"><div class="cat"><span class="chip new">'+T.c+'</span></div>'+
-    '<h3>'+T.h+'</h3><p>'+T.p+'</p></div>'+
-    '<div class="R"><ul class="ks"><li>'+ok+T.a+'</li><li>'+ok+T.b+'</li><li>'+ok+T.d+'</li></ul>'+
-    '<a class="go" href="'+T.u+'">'+T.g+' <span aria-hidden="true">→</span></a>'+
-    '<a class="go2" href="/app.html?lang='+LG+'">'+T.s+'</a></div>';
-  return el;
-};
-</script>
 
 <div id="cc" role="dialog" aria-label="Cookie notice" hidden>
   <p><b>Cookies without snooping.</b> Only the essential ones — no advertising and no tracking around the web.</p>
@@ -1837,10 +1497,6 @@ function vykresli(rows){
       drail.appendChild(b);
     }
   });
-  if(!empty&&rows.length>1&&window.JOBSY_KONIEC){var ke=window.JOBSY_KONIEC();if(ke){
-    view.appendChild(ke);cards.push(ke);var ki=cards.length-1;
-    if(drail){var kb=document.createElement('button');kb.type='button';kb.textContent=ke.dataset.rail;
-      kb.addEventListener('click',function(){skoc(ki);});drail.appendChild(kb);}}}
   N=cards.length;
   nakukni(rows);pas(rows);vyskaDrahy();layout();
 }
@@ -2092,37 +1748,6 @@ try{
 })();
 </script>
 <script>
-/* ---------- Čo robí Jobsy inak: prepínač uchádzač / firma, minimálna mzda podľa dátumu ---------- */
-(function(){
-  var seg=document.querySelector('.seg[role="group"]');if(!seg)return;
-  var tlac=[].slice.call(seg.querySelectorAll('button[data-seg]'));
-  var plyn=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function prepni(k){
-    tlac.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-seg')===k?'true':'false');});
-    [].forEach.call(document.querySelectorAll('.bento[data-panel]'),function(p){
-      var on=p.getAttribute('data-panel')===k;p.hidden=!on;
-      if(on)[].forEach.call(p.querySelectorAll('.rv:not(.in)'),function(el,i){
-        setTimeout(function(){el.classList.add('in');},plyn?60+i*55:0);});
-    });
-  }
-  tlac.forEach(function(b){b.addEventListener('click',function(){prepni(b.getAttribute('data-seg'));});});
-  function naFirmy(e){
-    if(e)e.preventDefault();
-    prepni('firmy');
-    var c=document.getElementById('preco');
-    if(c)c.scrollIntoView({behavior:plyn?'smooth':'auto',block:'start'});
-  }
-  [].forEach.call(document.querySelectorAll('a[href="#pre-firmy"]'),function(a){a.addEventListener('click',naFirmy);});
-  if(location.hash==='#pre-firmy')addEventListener('load',function(){setTimeout(naFirmy,300);});
-  /* minimálna mzda: nariadenie vlády SR č. 245/2025 Z. z. (2026), oznámenie MPSVR SR č. 232/2026 Z. z. (2027) */
-  if(Date.now()>=Date.UTC(2026,11,31,23)){
-    [].forEach.call(document.querySelectorAll('[data-minmzda]'),function(el){el.textContent=el.textContent.replace('915','972');});
-    [].forEach.call(document.querySelectorAll('[data-minrok]'),function(el){el.textContent='2027';});
-    [].forEach.call(document.querySelectorAll('[data-minbar]'),function(el){el.style.setProperty('--w','60%');});
-  }
-})();
-</script>
-<script>
 /* ---------- živé údaje v kartách ponúk: rýchla odpoveď, hodnotenia, skúšobná zmena, mzda v porovnaní ----------
    Zdroj: tie isté funkcie ako ponuky.html (jobsy_firm_stats, jobsy_hodnotenia, jobsy_skusky).
    Nič sa nedopočítava odhadom — keď údaj nie je, nič sa nezobrazí. */
@@ -2165,6 +1790,7 @@ try{
     }
     var b=p(x.od,m.mes);return !skr&&b>=5?TX.min.replace('{p}',b):'';
   }
+  window.JOBSY_POROVNANIE=porovnanie;
   function datumOdpovede(){
     var d=new Date(Date.now()+7*864e5),D=d.getDate(),Mo=d.getMonth();
     if(LG==='en')return D+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Mo];
@@ -2219,7 +1845,8 @@ try{
   function nacitaj(){
     var sb=window.__sb||(typeof supabase!=='undefined'&&window.SB_URL?(window.__sb=supabase.createClient(window.SB_URL,window.SB_KEY)):null);
     if(!sb)return;
-    var hotovo=function(){vsetko();};
+    var hotovo=function(){window.JOBSY_DATA={F:FIRMY,H:HODN,S:SKUS};vsetko();
+      try{document.dispatchEvent(new Event('jobsy-data'));}catch(e){}};
     try{
       sb.rpc('jobsy_firm_stats').then(function(r){if(r&&!r.error&&Array.isArray(r.data))r.data.forEach(function(x){if(x&&x.c)FIRMY[x.c]=x;});hotovo();},function(){});
       sb.rpc('jobsy_hodnotenia').then(function(r){if(r&&!r.error&&Array.isArray(r.data))r.data.forEach(function(x){if(x&&x.company_id)HODN[x.company_id]=x;});hotovo();},function(){});
@@ -2232,64 +1859,86 @@ try{
   if(document.readyState==='complete')setTimeout(nacitaj,300);else addEventListener('load',function(){setTimeout(nacitaj,300);});
 })();
 </script>
+
+<div class="dock" id="dock" aria-hidden="true"><a class="btn dark" href="app.html?lang=en" tabindex="-1">Create a free profile</a><a class="dl" href="ponuky-en.html" tabindex="-1">Jobs</a></div>
 <script>
-/* ---------- Aktuálne ponuky: slovo kategórie za kartou, počítadlo, „naposledy pridaná“, mzdový teplomer ---------- */
+/* ---------- nový index: mriežka ponúk (údaje z balíčka na pozadí) a lišta s tlačidlom na mobile ---------- */
 (function(){
   var LG=String(document.documentElement.lang||'sk').slice(0,2);
-  var TX={sk:{kon:'jobsy.sk',nove:'naposledy pridaná {t}',dnes:'dnes',vcera:'včera',dni:'pred {n} dňami',tyz:'pred {n} týž.',min:'min.',sr:'Ø SR'},
-          en:{kon:'jobsy.sk',nove:'latest added {t}',dnes:'today',vcera:'yesterday',dni:'{n} days ago',tyz:'{n} wk ago',min:'min.',sr:'SK avg'},
-          uk:{kon:'jobsy.sk',nove:'остання додана {t}',dnes:'сьогодні',vcera:'вчора',dni:'{n} дн. тому',tyz:'{n} тиж. тому',min:'мін.',sr:'сер. СР'}}[LG];
+  var TX={
+    sk:{g:'v hrubom',nova:'nová',f1:'odpovedá do 1 dňa',f2:'odpovedá do 2 dní',sk:'Skúšobná zmena',vb:'Overená firma',hodn:'Hodnotenia od prijatých',
+        ac:'Všetky ponuky',ah:'Nenašiel si to pravé?',ap:'V zozname si ponuky zoradíš podľa mzdy alebo vzdialenosti od teba. Nové ti môžeme posielať e-mailom.',ab:'Všetky ponuky',
+        eh:'Nové ponuky pribúdajú',ep:'Vytvor si profil a zapni strážcu ponúk. Keď pribudne niečo pre teba, dáme ti vedieť e-mailom.',eb:'Vytvoriť profil',u:'/ponuky.html'},
+    en:{g:'gross',nova:'new',f1:'replies within a day',f2:'replies within 2 days',sk:'Trial shift',vb:'Verified company',hodn:'Ratings from people they hired',
+        ac:'All jobs',ah:'Not the right one yet?',ap:'In the job list you can sort by pay or by distance from you. We can also email you new ones.',ab:'All jobs',
+        eh:'New jobs are on the way',ep:'Create a profile and turn on job alerts. When something for you comes up, we will email you.',eb:'Create a profile',u:'/ponuky-en.html'},
+    uk:{g:'брутто',nova:'нова',f1:'відповідає протягом дня',f2:'відповідає протягом 2 днів',sk:'Пробна зміна',vb:'Перевірена компанія',hodn:'Оцінки від найнятих людей',
+        ac:'Усі вакансії',ah:'Ще не знайшли те, що треба?',ap:'У списку вакансії можна впорядкувати за зарплатою або за відстанню від вас. Нові можемо надсилати на e-mail.',ab:'Усі вакансії',
+        eh:'Нові вакансії вже на підході',ep:'Створіть профіль і ввімкніть сповіщення про вакансії. Коли з’явиться щось для вас, ми напишемо на e-mail.',eb:'Створити профіль',u:'/ponuky-ua.html'}
+  }[LG];
   if(!TX)return;
-  var rail=document.getElementById('deckRail'),view=document.getElementById('deckView');
-  var num=document.getElementById('deckNum'),tot=document.getElementById('deckTot'),cat=document.getElementById('deckCat');
-  var J=function(){return window.JOBSY_J||{};},posl=-1;
-  function aktivna(){
-    if(!rail||!view)return;
-    var b=[].slice.call(rail.children),i=b.findIndex(function(x){return x.classList.contains('on');});
-    if(i<0||i===posl)return;posl=i;
-    var karty=view.querySelectorAll('.jc:not(.skel)'),k=karty[i];if(!k)return;
-    var pocet=view.querySelectorAll('.jc[data-j]').length,kon=k.classList.contains('koniec');
-    var n=kon?'→':('0'+(i+1)).slice(-2);
-    if(tot)tot.textContent=kon?'':'/ '+('0'+pocet).slice(-2);
-    if(cat){cat.textContent=kon?TX.kon:((k.querySelector('.cat .chip')||{}).textContent||'');cat.style.color=kon?'':(k.style.getPropertyValue('--acc')||'');}
-    if(num&&num.textContent!==n){num.classList.add('zmena');setTimeout(function(){num.textContent=n;num.classList.remove('zmena');},220);}
+  var grid=document.getElementById('pkGrid'),view=document.getElementById('deckView');
+  var FARBY=['var(--vio)','var(--indigo)','var(--orchid)','var(--sun)'];
+  var esc=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});};
+  var BLESK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>';
+  var HORE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5.5-5.5 3.5 3.5L20 7M14 7h6v6"/></svg>';
+  var SIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  var FAJKA='<span class="vb" title="'+TX.vb+'" aria-label="'+TX.vb+'"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></span>';
+  function odkaz(j){var t=String(j.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');
+    return '/ponuka/'+j.id+(t?'-'+t:'');}
+  function cis(v){var t=(Math.round(v*10)/10).toFixed(1);return LG==='en'?t:t.replace('.',',');}
+  function karta(j,i){
+    var D=window.JOBSY_DATA||{F:{},H:{},S:{}},c=j.company_id,s=c&&D.F[c],r=s&&typeof s.p==='number'&&s.h!=null&&s.h<=48&&s.p>=.8?s:null;
+    var h=c&&D.H[c],ov=window.JOBSY_OVERENE&&c&&window.JOBSY_OVERENE[c],M=window.JOBSY_MZDA;
+    var nova=j.created_at&&Date.now()-new Date(j.created_at).getTime()<3*864e5;
+    var cm=window.JOBSY_POROVNANIE?window.JOBSY_POROVNANIE(j):'';
+    var dole=[j.city,j.when_txt].filter(Boolean).join(' · ');
+    return '<a class="pk" href="'+esc(odkaz(j))+'" style="--acc:'+FARBY[i%FARBY.length]+';animation-delay:'+(i*70)+'ms">'+
+      '<div class="pk-t">'+(nova?'<span class="chip new">'+TX.nova+'</span>':'')+
+        (j.cat?'<span class="chip">'+esc(j.cat)+'</span>':'')+(j.type?'<span class="chip">'+esc(j.type)+'</span>':'')+
+        (r?'<span class="chip fast">'+BLESK+(r.h<=24?TX.f1:TX.f2)+'</span>':'')+(D.S[j.id]?'<span class="chip sk2">'+TX.sk+'</span>':'')+'</div>'+
+      '<h3>'+esc(j.title)+'</h3>'+
+      '<div class="pk-f"><span>'+esc(j.company_name||'')+'</span>'+(ov&&!ov.j?FAJKA:'')+
+        (h&&h.pocet?'<span class="hz" title="'+TX.hodn+'"><b>★</b> '+cis(h.priemer)+' ('+h.pocet+')</span>':'')+'</div>'+
+      (j.pay?'<div class="pk-p"><b>'+esc(M?M.kratko(j.pay):j.pay)+'</b><small>'+TX.g+'</small></div>':'<div class="pk-p"></div>')+
+      (cm?'<div class="pk-c">'+HORE+'<span>'+esc(cm)+'</span></div>':'')+
+      '<div class="pk-b"><span>'+esc(dole)+'</span><span class="pk-go">'+SIP+'</span></div></a>';
   }
-  if(rail&&'MutationObserver' in window)new MutationObserver(aktivna).observe(rail,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
-  /* naposledy pridaná */
-  function zivo(){
-    var el=document.getElementById('deckLive');if(!el)return;
-    var t=0;Object.keys(J()).forEach(function(k){var c=new Date(J()[k].created_at).getTime();if(c>t)t=c;});
-    /* ukazuje sa len vtedy, keď pribudla ponuka za posledný týždeň */
-    if(!t||Date.now()-t>7*864e5){el.textContent='';return;}
-    var d=Math.floor((Date.now()-t)/864e5),s=d<=0?TX.dnes:d===1?TX.vcera:d<7?TX.dni.replace('{n}',d):TX.tyz.replace('{n}',Math.floor(d/7));
-    el.textContent=TX.nove.replace('{t}',s);
+  function vsetkyKarta(pr,i){
+    var app='/app.html?lang='+LG;
+    return '<a class="pk pk-all" href="'+(pr?app:TX.u)+'" style="animation-delay:'+(i*70)+'ms">'+
+      '<div class="pk-t"><span class="chip new">'+(pr?'jobsy.sk':TX.ac)+'</span></div>'+
+      '<h3>'+(pr?TX.eh:TX.ah)+'</h3><p>'+(pr?TX.ep:TX.ap)+'</p>'+
+      '<span class="btn dark">'+(pr?TX.eb:TX.ab)+' →</span></a>';
   }
-  /* mzdový teplomer: tie isté oficiálne čísla ako „Mzda v porovnaní“ */
-  function minimum(){return Date.now()>=Date.UTC(2026,11,31,23)?{mes:972,h:5.586}:{mes:915,h:5.259};}
-  function teplomer(el){
-    var j=J()[el.dataset.j],M=window.JOBSY_MZDA;if(!j||!M||!j.pay)return;
-    var st=el.querySelector('.meter');if(st)st.remove();
-    var typ=String(j.type||'');if(/živnos|contractor/i.test(typ))return;
-    var x=M.rozober(j.pay);if(!x||!x.od)return;
-    var jed=x.j||(x.od>=300?'mes':x.od<40?'h':''),m=minimum(),v=x.do?(x.od+x.do)/2:x.od,znacky=[];
-    var skr=/skrát|part/i.test(typ),brig=/brig|temporary|stáž|intern/i.test(typ);
-    if(jed==='h')znacky.push([m.h,TX.min]);
-    else if(jed==='mes'&&!skr&&!brig){znacky.push([m.mes,TX.min]);znacky.push([1620,TX.sr]);}
-    else return;
-    var max=Math.max(v,znacky[znacky.length-1][0])*1.18,pc=function(a){return Math.min(100,a/max*100).toFixed(1)+'%';};
-    var pay=el.querySelector('.pay');if(!pay)return;
-    var h='<div class="meter" aria-hidden="true"><div class="mtr"><b style="width:'+pc(v)+'"></b>'+
-      znacky.map(function(z){return '<i style="left:'+pc(z[0])+'"></i>';}).join('')+'</div><div class="mtl">'+
-      znacky.map(function(z){return '<span style="left:'+pc(z[0])+'">'+z[1]+'</span>';}).join('')+'</div></div>';
-    pay.insertAdjacentHTML('beforeend',h);
+  var hotove=false;
+  function vykresli(){
+    if(!grid||!view)return;
+    if(!view.querySelector('.jc:not(.skel)'))return;      /* balíček sa ešte načítava */
+    var J=window.JOBSY_J||{},rows=Object.keys(J).map(function(k){return J[k];});
+    rows.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+    rows=rows.slice(0,5);
+    grid.innerHTML=rows.map(karta).join('')+vsetkyKarta(!rows.length,rows.length);
+    hotove=true;
   }
-  function vsetko(){
-    if(!view)return;
-    [].forEach.call(view.querySelectorAll('.jc[data-j]'),function(el){if(!el.querySelector('.meter'))teplomer(el);});
-    zivo();posl=-1;aktivna();
+  if(view&&'MutationObserver' in window)new MutationObserver(function(){setTimeout(vykresli,0);}).observe(view,{childList:true});
+  document.addEventListener('jobsy-data',function(){if(hotove)vykresli();});
+  vykresli();
+
+  /* lišta s tlačidlom: ukáže sa na mobile, keď hlavné tlačidlo v úvode zmizne z obrazovky */
+  var dock=document.getElementById('dock');
+  if(dock&&'IntersectionObserver' in window){
+    var vid={hero:true,zaver:false,pata:false,ako:false};
+    var hc=document.querySelector('.hcta'),zv=document.getElementById('zacni'),ft=document.querySelector('footer'),ak=document.querySelector('.ak-cta');
+    var nastav=function(){
+      var on=!vid.hero&&!vid.zaver&&!vid.pata&&!vid.ako;
+      dock.classList.toggle('on',on);document.body.classList.toggle('dock-on',on);
+      dock.setAttribute('aria-hidden',on?'false':'true');
+      [].forEach.call(dock.querySelectorAll('a'),function(a){if(on)a.removeAttribute('tabindex');else a.setAttribute('tabindex','-1');});
+    };
+    var sleduj=function(el,k){if(!el)return;new IntersectionObserver(function(es){es.forEach(function(e){vid[k]=e.isIntersecting||(k==='hero'&&e.boundingClientRect.top>0);});nastav();}).observe(el);};
+    sleduj(hc,'hero');sleduj(zv,'zaver');sleduj(ft,'pata');sleduj(ak,'ako');
   }
-  if(view&&'MutationObserver' in window)new MutationObserver(function(){setTimeout(vsetko,0);}).observe(view,{childList:true});
-  vsetko();
 })();
 </script>
 </body>
