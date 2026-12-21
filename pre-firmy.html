@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pridať ponuku práce zadarmo, bez registrácie | Jobsy.sk pre firmy</title>
+<meta name="description" content="Zverejnite ponuku práce na Jobsy.sk zadarmo. Stačí vyplniť jeden formulár a potvrdiť e-mail — bez registrácie a bez poplatkov.">
+<link rel="canonical" href="https://www.jobsy.sk/pre-firmy.html">
+<meta property="og:site_name" content="Jobsy.sk">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jobsy.sk/pre-firmy.html">
+<meta property="og:title" content="Pridajte ponuku práce zadarmo — Jobsy.sk pre firmy">
+<meta property="og:description" content="Jeden formulár, potvrdenie e-mailu a ponuka je na webe. Bez registrácie a bez poplatkov.">
+<meta property="og:image" content="https://www.jobsy.sk/og/jobsy-og.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090813">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/stranky.css?v=1">
+<style>
+.hero{padding:clamp(2.6rem,9vh,6rem) 0 clamp(2rem,6vh,3.4rem)}
+.hero-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(1.6rem,4vw,3.4rem);align-items:end}
+.hero h1{margin-top:1.1rem;max-width:13ch}
+.lede{color:var(--mute);font-size:clamp(1rem,1.5vw,1.15rem);max-width:36rem;margin-top:1.2rem}
+.hbtn{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.8rem}
+.sluby{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1.5rem;font-size:.88rem;color:var(--mute)}
+.sluby span{display:inline-flex;align-items:center;gap:.45rem}
+.sluby i{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,transparent);display:grid;place-items:center}
+.sluby svg{width:11px;height:11px;stroke:var(--ok);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.zive{display:grid;gap:.8rem}
+.zive .card{display:flex;align-items:baseline;gap:.9rem;padding:1.15rem 1.3rem}
+.zive b{font-family:var(--display);font-size:clamp(1.8rem,3.6vw,2.5rem);letter-spacing:-.04em;line-height:1;color:var(--sunTx);font-weight:800}
+.zive span{color:var(--mute);font-size:.9rem;line-height:1.35}
+.zive .tip{font-size:.78rem;color:var(--mute);padding:0 .3rem}
+.kroky{counter-reset:k}
+.kroky .card{position:relative;padding-top:clamp(1.4rem,3vw,2rem)}
+.kroky .card::before{counter-increment:k;content:'0' counter(k);font-family:var(--mono);font-size:.78rem;color:var(--sunTx);
+  letter-spacing:.14em;display:block;margin-bottom:.8rem}
+.form-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start}
+.form-g>aside{position:sticky;top:96px;display:grid;gap:1rem}
+.f fieldset{border:0;display:grid;gap:1rem}
+.f legend{font-family:var(--display);font-weight:600;font-size:.98rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.6rem}
+.f legend i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--onSun);background:var(--sun);border-radius:100px;
+  width:22px;height:22px;display:grid;place-items:center}
+.f hr{border:0;border-top:1px solid var(--edge);margin:.6rem 0}
+.mzda-n{font-family:var(--mono);font-size:.8rem;color:var(--mute)}
+.mzda-n b{color:var(--ink);font-weight:500}
+.poc{font-family:var(--mono);font-size:.74rem;color:var(--mute);text-align:right;margin-top:-.5rem}
+.hotovo{text-align:center;padding:clamp(2rem,6vw,3.4rem) clamp(1rem,4vw,2rem)}
+.hotovo .ok{width:64px;height:64px;border-radius:50%;margin:0 auto 1.2rem;display:grid;place-items:center;
+  background:var(--sun);color:var(--onSun);font-size:1.7rem;font-weight:700}
+.hotovo h2{font-size:clamp(1.4rem,3.4vw,2rem)}
+.hotovo p{color:var(--mute);margin:.8rem auto 0;max-width:30rem}
+.hotovo .btn{margin-top:1.6rem}
+aside .card h3{margin-bottom:.6rem}
+aside ul{list-style:none;display:grid;gap:.55rem;margin-top:.4rem}
+aside li{color:var(--mute);font-size:.9rem;display:flex;gap:.6rem}
+aside li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--sun);flex:0 0 auto;margin-top:.55rem}
+aside .btn{width:100%;margin-top:1.1rem}
+.faq-g{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(1.6rem,5vw,4rem);align-items:start}
+@media (max-width:900px){
+  .hero-g,.form-g,.faq-g{grid-template-columns:1fr}
+  .form-g>aside{position:static}
+  .zive{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zive .tip{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .hbtn .btn{width:100%}
+  .zive .card{flex-direction:column;gap:.35rem}
+}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
+  <nav class="nav">
+    <a href="ponuky.html">Ponuky</a>
+    <a href="kalkulacka-mzdy.html" class="hide-s">Kalkulačka mzdy</a>
+    <button class="tgl" id="tgl" type="button" aria-label="Prepnúť svetlý a tmavý režim">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+    </button>
+    <a class="cta" href="#formular">Pridať ponuku</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-g">
+      <div>
+        <span class="kicker">Pre firmy</span>
+        <h1>Pridajte ponuku práce. <span class="hl">Zadarmo a bez registrácie.</span></h1>
+        <p class="lede">Vyplňte jeden formulár, potvrďte e-mail a my ponuku skontrolujeme a zverejníme. Žiadny účet, žiadne heslo, žiadne poplatky.</p>
+        <div class="hbtn">
+          <a class="btn sun" href="#formular">Vyplniť formulár ↓</a>
+          <a class="btn line" href="app.html?lang=sk">Vytvoriť firemný účet</a>
+        </div>
+        <div class="sluby">
+          <span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i>Zverejnenie zadarmo</span>
+          <span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i>Bez registrácie</span>
+          <span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i>Ponuku nájde aj Google</span>
+        </div>
+      </div>
+      <div class="zive" id="zive" hidden>
+        <div class="card" data-k="users" hidden><b></b><span>ľudí s profilom na Jobsy</span></div>
+        <div class="card" data-k="jobs" hidden><b></b><span>aktívnych ponúk práve teraz</span></div>
+        <div class="tip">Čísla sa načítavajú živo z databázy Jobsy.sk.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:clamp(1rem,3vh,2rem)">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="kicker">Prečo Jobsy</span>
+        <h2>Uchádzač vidí všetko hneď. Vy dostanete menej náhodných prihlášok.</h2>
+      </div>
+      <div class="grid3">
+        <div class="card rv">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3.2 4.5 1.5 4.5 3.3-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></div>
+          <h3>Mzda pri každej ponuke</h3>
+          <p>Na Jobsy má mzdu každá ponuka. Kto sa prihlási, vie, do čoho ide — nemusíte to vysvetľovať na pohovore.</p>
+        </div>
+        <div class="card rv">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></div>
+          <h3>Profil namiesto životopisu</h3>
+          <p>Uchádzači sa prihlasujú so svojím profilom: skúsenosti, jazyky, vodičák a kedy môžu pracovať. Všetko na jednom mieste.</p>
+        </div>
+        <div class="card rv">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l18-7-7 18-2.5-7.5z"/></svg></div>
+          <h3>Viac s firemným účtom</h3>
+          <p>Správy s uchádzačmi, skúšobné zmeny, odznak overenej firmy a súrna výzva ľuďom v okolí, keď vám niekto vypadne zo zmeny.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ako">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="kicker">Ako to funguje</span>
+        <h2>Tri kroky a ponuka je na webe.</h2>
+      </div>
+      <div class="grid3 kroky">
+        <div class="card rv"><h3>Vyplníte formulár</h3><p>Pozícia, mzda, mesto a krátky popis práce. Trvá to pár minút.</p></div>
+        <div class="card rv"><h3>Potvrdíte e-mail</h3><p>Pošleme vám odkaz. Jedno kliknutie a vieme, že ponuku posiela skutočná firma.</p></div>
+        <div class="card rv"><h3>Zverejníme ju</h3><p>Ponuku skontrolujeme a zverejníme. Pošleme vám e-mail s odkazom na ňu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="formular">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="kicker">Formulár</span>
+        <h2>Pridať ponuku práce</h2>
+        <p>Polia označené <span class="hl">*</span> sú povinné. Ostatné môžete vynechať.</p>
+      </div>
+      <div class="form-g">
+        <div class="card" id="fbox">
+          <form class="f" id="fn" novalidate>
+            <fieldset>
+              <legend><i>1</i>Firma a kontakt</legend>
+              <div class="r2">
+                <label data-p="firma"><span>Názov firmy <em>*</em></span><input name="firma" maxlength="80" autocomplete="organization" required></label>
+                <label data-p="ico"><span>IČO</span><input name="ico" inputmode="numeric" maxlength="12" placeholder="napr. 12345678"></label>
+              </div>
+              <div class="r2">
+                <label data-p="email"><span>E-mail <em>*</em></span><input name="email" type="email" maxlength="200" autocomplete="email" required></label>
+                <label data-p="telefon"><span>Telefón</span><input name="telefon" type="tel" maxlength="30" autocomplete="tel"></label>
+              </div>
+              <label data-p="kontakt"><span>Kontaktná osoba</span><input name="kontakt" maxlength="80" autocomplete="name"></label>
+              <div class="pozn">E-mail ani telefón nezverejníme. Použijeme ich len na potvrdenie a správy o ponuke.</div>
+            </fieldset>
+            <hr>
+            <fieldset>
+              <legend><i>2</i>Ponuka</legend>
+              <label data-p="title"><span>Pozícia <em>*</em></span><input name="title" maxlength="100" required placeholder="napr. Čašník / čašníčka na víkendy"></label>
+              <div class="r3">
+                <label><span>Kategória</span><select name="cat" id="cat"></select></label>
+                <label><span>Mesto</span><select name="city" id="city"></select></label>
+                <label><span>Typ práce</span><select name="type" id="type"></select></label>
+              </div>
+              <label id="ineL" hidden><span>Názov mesta</span><input name="city_ine" maxlength="40" placeholder="napr. Poprad"></label>
+              <div class="r3" data-p="pay">
+                <label><span>Mzda od <em>*</em></span><input name="od" inputmode="decimal" maxlength="9" placeholder="napr. 7,50"></label>
+                <label><span>Mzda do</span><input name="do" inputmode="decimal" maxlength="9" placeholder="nepovinné"></label>
+                <label><span>Za</span><select name="jed"><option value="h">hodinu</option><option value="mes">mesiac</option><option value="den">deň</option><option value="jedn">jednorazovo</option></select></label>
+              </div>
+              <div class="mzda-n" id="mzdaN" aria-live="polite">Uchádzači uvidia: <b>—</b></div>
+              <label><span>Pracovný čas</span><input name="when_txt" maxlength="120" placeholder="napr. Po – Pi 8:00 – 16:00, alebo víkendy podľa dohody"></label>
+              <label data-p="descr"><span>Popis práce <em>*</em></span><textarea name="descr" maxlength="4000" required placeholder="Čo bude človek robiť, čo by mal vedieť, čo ponúkate navyše (strava, doprava, bonusy) a kedy môže nastúpiť."></textarea></label>
+              <div class="poc" id="poc">0 / 4000</div>
+            </fieldset>
+            <label class="chk" data-p="suhlas"><input type="checkbox" name="suhlas"> <span>Súhlasím s <a href="podmienky.html" target="_blank" rel="noopener">podmienkami</a> a beriem na vedomie <a href="sukromie.html" target="_blank" rel="noopener">ochranu súkromia</a>. Ponuka je skutočná a mzda zodpovedá tomu, čo firma vyplatí.</span></label>
+            <div class="hp" aria-hidden="true"><label>Web <input name="web" tabindex="-1" autocomplete="off"></label></div>
+            <div class="msg err" id="err" role="alert"></div>
+            <button class="btn sun full-s" id="send" type="submit">Odoslať ponuku →</button>
+          </form>
+        </div>
+        <aside>
+          <div class="card">
+            <h3>Čo sa stane po odoslaní</h3>
+            <ul>
+              <li>Na váš e-mail príde odkaz na potvrdenie.</li>
+              <li>Po potvrdení ponuku skontrolujeme.</li>
+              <li>Keď ju zverejníme, pošleme vám odkaz na ňu.</li>
+              <li>Prihlášky vám pošleme e-mailom.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Chcete uchádzačov spravovať sami?</h3>
+            <p>S firemným účtom vidíte profily uchádzačov, píšete si s nimi a ponuky upravujete kedykoľvek. Tiež zadarmo.</p>
+            <a class="btn line" href="app.html?lang=sk">Vytvoriť firemný účet</a>
+          </div>
+          <div class="card">
+            <h3>Otázky?</h3>
+            <p>Napíšte nám na <a class="hl" href="mailto:info@jobsy.sk">info@jobsy.sk</a>.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap faq-g">
+      <div class="sec-h">
+        <span class="kicker">Otázky</span>
+        <h2>Čo sa firmy pýtajú najčastejšie</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Koľko to stojí?</summary><div class="a"><p>Nič. Zverejnenie ponuky na Jobsy.sk je zadarmo — cez formulár aj s firemným účtom.</p></div></details>
+        <details><summary>Prečo musím potvrdiť e-mail?</summary><div class="a"><p>Aby sme vedeli, že ponuku posiela skutočná firma a nikto nezneužil vašu adresu. Bez potvrdenia ponuku nezverejníme a po 14 dňoch ju zmažeme.</p></div></details>
+        <details><summary>Ako dostanem prihlášky?</summary><div class="a"><p>Pri ponuke pridanej cez tento formulár vám prihlášky pošleme e-mailom. Ak chcete vidieť profily uchádzačov a písať si s nimi priamo, vytvorte si bezplatný firemný účet a napíšte nám — ponuku vám naň presunieme.</p></div></details>
+        <details><summary>Prečo je mzda povinná?</summary><div class="a"><p>Na Jobsy má mzdu každá ponuka. Uchádzači sa podľa nej rozhodujú a vy dostanete prihlášky od ľudí, ktorým výška mzdy vyhovuje. Môžete zadať rozpätie, napríklad 1 200 – 1 500 € mesačne.</p></div></details>
+        <details><summary>Môžem ponuku neskôr upraviť alebo zrušiť?</summary><div class="a"><p>Áno. Napíšte nám na <a class="hl" href="mailto:info@jobsy.sk">info@jobsy.sk</a> z adresy, z ktorej ste ponuku poslali. S firemným účtom si ponuky upravujete sami.</p></div></details>
+        <details><summary>Akú ponuku nezverejníme?</summary><div class="a"><p>Ponuku bez skutočnej práce alebo mzdy, ponuky, za ktoré by mal uchádzač platiť, a všetko, čo je v rozpore s <a class="hl" href="podmienky.html">podmienkami</a>. O zamietnutí vám dáme vedieť.</p></div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <h3>Ponuka práce zadarmo, pre každú firmu.</h3>
+    <div class="col">
+      <b>Hľadám prácu</b>
+      <a href="ponuky.html">Voľné pracovné miesta</a>
+      <a href="kalkulacka-mzdy.html">Kalkulačka čistej mzdy</a>
+      <a href="app.html?lang=sk">Vytvoriť profil</a>
+    </div>
+    <div class="col">
+      <b>Pre firmy</b>
+      <a href="#formular">Pridať ponuku bez registrácie</a>
+      <a href="app.html?lang=sk">Firemný účet</a>
+      <a href="podmienky.html">Podmienky</a>
+      <a href="sukromie.html">Ochrana súkromia</a>
+    </div>
+  </div>
+  <div class="fbar">
+    <div>© <span id="yr">2026</span> Jobsy.sk · Slovensko</div>
+    <div><a href="mailto:info@jobsy.sk">info@jobsy.sk</a> · <a href="https://www.tiktok.com/@jobsy.sk" target="_blank" rel="noopener me">TikTok @jobsy.sk</a></div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"Koľko stojí zverejnenie ponuky na Jobsy.sk?","acceptedAnswer":{"@type":"Answer","text":"Nič. Zverejnenie ponuky je zadarmo — cez formulár aj s firemným účtom."}},
+ {"@type":"Question","name":"Potrebujem na pridanie ponuky registráciu?","acceptedAnswer":{"@type":"Answer","text":"Nie. Stačí vyplniť formulár pre firmy a potvrdiť e-mail. Ponuku potom skontrolujeme a zverejníme."}},
+ {"@type":"Question","name":"Ako dostanem prihlášky?","acceptedAnswer":{"@type":"Answer","text":"Pri ponuke pridanej cez formulár vám prihlášky pošleme e-mailom. S bezplatným firemným účtom vidíte profily uchádzačov a píšete si s nimi priamo."}},
+ {"@type":"Question","name":"Prečo je mzda povinná?","acceptedAnswer":{"@type":"Answer","text":"Na Jobsy má mzdu každá ponuka. Môžete zadať aj rozpätie, napríklad 1 200 – 1 500 € mesačne."}}
+]}
+</script>
+<script>
+(function(){
+  var CATS=['Administratíva','Gastro','IT','Predaj','Sklad','Eventy','Doprava a logistika','Financie a účtovníctvo','Marketing','Stavebníctvo','Výroba','Zdravotníctvo','Vzdelávanie','Zákaznícka podpora','Remeslá a služby','Iné'];
+  var CITIES=['Bratislava','Trnava','Trenčín','Nitra','Žilina','B. Bystrica','Prešov','Košice','Iné mesto','Remote'];
+  var TYPY=['plný úväzok','skrátený úväzok','brigáda','stáž','sezónna práca','na živnosť'];
+  var J={mes:'€ / mes',h:'€ / h',den:'€ / deň',jedn:'€ jednorazovo'};
+  var $=function(s,r){return (r||document).querySelector(s);};
+  function opt(sel,arr,def){sel.innerHTML=arr.map(function(v){return '<option'+(v===def?' selected':'')+'>'+v+'</option>';}).join('');}
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  /* svetlý / tmavý režim */
+  var r=document.documentElement;
+  $('#tgl').addEventListener('click',function(){
+    var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;
+    try{localStorage.setItem('jobsy_theme',n);}catch(e){}
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#090813':'#F7F4ED';
+  });
+
+  /* postupné zobrazovanie */
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el){io.observe(el);});
+  }else rv.forEach(function(el){el.classList.add('in');});
+
+  /* živé čísla — len skutočné údaje z databázy, nič sa nedopĺňa */
+  try{
+    fetch('https://hcxocjediijwpxfnwfbt.supabase.co/rest/v1/rpc/jobsy_stats',{method:'POST',
+      headers:{apikey:'sb_publishable_-wRV4wAE8HMljOzp3ZXBSA_Tk9VS3ZB','Content-Type':'application/json'},body:'{}'})
+    .then(function(x){return x.ok?x.json():null;}).then(function(d){
+      if(!d)return;var box=$('#zive'),uk=false;
+      ['users','jobs'].forEach(function(k){var n=+d[k];if(n>0){var el=$('[data-k="'+k+'"]',box);$('b',el).textContent=n.toLocaleString('sk-SK');el.hidden=false;uk=true;}});
+      if(uk)box.hidden=false;
+    }).catch(function(){});
+  }catch(e){}
+
+  /* formulár */
+  var f=$('#fn');
+  opt($('#cat'),CATS,'Iné');opt($('#city'),CITIES,'Bratislava');opt($('#type'),TYPY,'brigáda');
+  var t0=Date.now();
+  function cislo(v){v=String(v||'').replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return null;var n=+v;return n>0?n:null;}
+  function pekne(n){return n.toLocaleString('sk-SK',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+  function mzda(){
+    var od=cislo(f.od.value),dv=f.do.value.trim()?cislo(f.do.value):null;
+    if(!od)return '';
+    return pekne(od)+(dv&&dv>od?' – '+pekne(dv):'')+' '+J[f.jed.value];
+  }
+  function nahlad(){$('#mzdaN b').textContent=mzda()||'—';}
+  ['input','change'].forEach(function(ev){f.od.addEventListener(ev,nahlad);f.do.addEventListener(ev,nahlad);f.jed.addEventListener(ev,nahlad);});
+  f.city.addEventListener('change',function(){$('#ineL').hidden=f.city.value!=='Iné mesto';});
+  f.descr.addEventListener('input',function(){$('#poc').textContent=f.descr.value.length+' / 4000';});
+  f.addEventListener('input',function(e){var l=e.target.closest('[data-p]');if(l)l.classList.remove('zle');});
+
+  var CHYBY={firma:'Vyplňte názov firmy.',email:'Skontrolujte e-mail.',ico:'IČO má 6 až 8 číslic (alebo ho vynechajte).',title:'Vyplňte pozíciu.',
+    descr:'Popis práce by mal mať aspoň 20 znakov.',pay:'Zadajte mzdu (číslo). „Do“ musí byť vyššie ako „od“.',suhlas:'Potvrďte súhlas s podmienkami.'};
+  function over(){
+    var z=[];
+    if(f.firma.value.trim().length<2)z.push('firma');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.value.trim()))z.push('email');
+    var ico=f.ico.value.replace(/\s/g,'');if(ico&&!/^\d{6,8}$/.test(ico))z.push('ico');
+    if(f.title.value.trim().length<3)z.push('title');
+    var od=cislo(f.od.value),dv=f.do.value.trim()?cislo(f.do.value):null;
+    if(!od||od>99999||(f.do.value.trim()&&(!dv||dv<=od)))z.push('pay');
+    if(f.descr.value.trim().length<20)z.push('descr');
+    if(!f.suhlas.checked)z.push('suhlas');
+    return z;
+  }
+  function ukazChyby(z){
+    [].forEach.call(f.querySelectorAll('[data-p]'),function(l){l.classList.toggle('zle',z.indexOf(l.dataset.p)>=0);});
+    var e=$('#err');
+    if(!z.length){e.classList.remove('on');return;}
+    e.innerHTML=z.map(function(k){return CHYBY[k]||'Skontrolujte formulár.';}).join('<br>');e.classList.add('on');
+    var prvy=f.querySelector('.zle input, .zle textarea, .zle select, input.zle');if(prvy)prvy.focus({preventScroll:false});
+  }
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var z=over();ukazChyby(z);if(z.length)return;
+    var b=$('#send');b.disabled=true;b.textContent='Odosielam…';
+    var d={firma:f.firma.value,ico:f.ico.value,kontakt:f.kontakt.value,email:f.email.value,telefon:f.telefon.value,title:f.title.value,
+      cat:f.cat.value,city:f.city.value,city_ine:f.city_ine.value,type:f.type.value,od:f.od.value,do:f.do.value,jed:f.jed.value,
+      when_txt:f.when_txt.value,descr:f.descr.value,suhlas:f.suhlas.checked,hp:f.web.value,t:Date.now()-t0};
+    fetch('/api/navrh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+    .then(function(x){return x.json().catch(function(){return {};}).then(function(j){return {s:x.status,j:j};});})
+    .then(function(o){
+      if(o.s===200&&o.j.ok){
+        var em=f.email.value.trim();
+        $('#fbox').innerHTML='<div class="hotovo"><div class="ok" aria-hidden="true">✓</div><h2>Skontrolujte si e-mail</h2>'+
+          '<p>Na <b></b> sme poslali odkaz na potvrdenie ponuky. Po potvrdení ju skontrolujeme a zverejníme.</p>'+
+          '<p>E-mail neprišiel? Pozrite aj priečinok Spam alebo Reklamy.</p><a class="btn line" href="ponuky.html">Pozrieť ponuky na Jobsy</a></div>';
+        $('#fbox .hotovo b').textContent=em;
+        $('#fbox').scrollIntoView({behavior:'smooth',block:'center'});
+        return;
+      }
+      b.disabled=false;b.textContent='Odoslať ponuku →';
+      if(o.s===400&&o.j.chyby){ukazChyby(o.j.chyby);return;}
+      var e=$('#err');
+      e.textContent=o.s===429?'Z tejto adresy už dnes prišlo viac nepotvrdených ponúk. Potvrďte ich z e-mailu alebo nám napíšte na info@jobsy.sk.'
+        :'Ponuku sa nepodarilo odoslať. Skúste to o chvíľu znova alebo nám ju pošlite na info@jobsy.sk.';
+      e.classList.add('on');
+    })
+    .catch(function(){
+      b.disabled=false;b.textContent='Odoslať ponuku →';
+      var e=$('#err');e.textContent='Nepodarilo sa spojiť so serverom. Skontrolujte pripojenie a skúste to znova.';e.classList.add('on');
+    });
+  });
+})();
+</script>
+</body>
+</html>

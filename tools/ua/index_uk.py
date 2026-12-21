@@ -363,3 +363,42 @@ T.update({
  "Jobs": "Вакансії",
  "For companies": "Для компаній"
 })
+
+# ===== strážca bez registrácie, odkazy =====
+T.update({
+ "Job alerts without signing up": "Сповіщення про вакансії без реєстрації",
+ "We will email you new jobs that match. At most once a day, unsubscribe in one click.": "Ми надсилатимемо нові вакансії за вашим вибором на e-mail. Не частіше ніж раз на день, відписка в один клік.",
+ "Your email": "Ваш e-mail",
+ "All categories": "Усі категорії",
+ "All of Slovakia": "Уся Словаччина",
+ "city only": "лише місто",
+ "+ 20 km around": "+ 20 км навколо",
+ "+ 50 km around": "+ 50 км навколо",
+ "Turn on alerts": "Увімкнути сповіщення",
+ "Category": "Категорія",
+ "City": "Місто",
+ "Area": "Радіус",
+ "By sending you agree to us using your email to send you jobs.": "Надсилаючи, ви погоджуєтеся, що ми використаємо ваш e-mail для надсилання вакансій.",
+ "Privacy": "Конфіденційність",
+ "Post a job, no sign-up →": "Додати вакансію без реєстрації →",
+ "Company account": "Акаунт компанії",
+ "Net pay calculator (SK)": "Калькулятор чистої зарплати (SK)",
+ "Post a job without an account": "Вакансія без реєстрації",
+ "Administration": "Адміністрування",
+ "Hospitality": "Гастро",
+ "Sales": "Продажі",
+ "Warehouse": "Склад",
+ "Events": "Події",
+ "Transport and logistics": "Транспорт і логістика",
+ "Finance and accounting": "Фінанси та бухгалтерія",
+ "Marketing": "Маркетинг",
+ "Construction": "Будівництво",
+ "Manufacturing": "Виробництво",
+ "Healthcare": "Охорона здоров’я",
+ "Education": "Освіта",
+ "Customer support": "Підтримка клієнтів",
+ "Trades and services": "Ремесла та послуги",
+ "Other": "Інше",
+ "Remote": "Віддалено",
+ "Banská Bystrica": "Банська Бистриця"
+})

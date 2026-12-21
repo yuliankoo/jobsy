@@ -467,3 +467,14 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Vypnutie: v aplikácii v záložke **Správy** alebo odkazom v každom e-maile (`/api/odhlasit?e=…`,
   aj „one-click“ v Gmaile). Hromadná správa z administrácie e-maily neposiela.
 - `?nanecisto=1` pri `/api/straz` ukáže aj počet firiem na pripomienku (`pripomienky.firiem`).
+
+## 29. Strážca bez registrácie, ponuky od firiem bez účtu, kalkulačka mzdy (nové, SQL časť 21)
+- **SQL časť 21** vytvorí tabuľky `odbery` a `navrhy_ponuk` (RLS zapnuté, bez priamych práv) a funkcie `jobsy_odber_*`, `jobsy_navrh_*`.
+  Zápis ide len cez server s tajným kľúčom (`jobsy_tajne`, k = 'straz' = `CRON_SECRET`), admin funkcie overujú `jobsy_is_admin()`.
+- **/api/odber** — strážca na úvodnej stránke (len e-mail): potvrdzovací e-mail (double opt-in), `?potvrd=` a `?zrus=` (stránka s tlačidlom, potom POST).
+  Denné e-maily posiela existujúci cron `/api/straz` (časť `bezUctu` vo výsledku; `?nanecisto=1` ukáže náhľad bez odoslania).
+- **/api/navrh** + **pre-firmy.html** — firma pošle ponuku bez účtu → potvrdí e-mail → príde upozornenie na info@jobsy.sk →
+  admin ju v aplikácii (Nástroje → Ponuky od firiem) skontroluje a zverejní ako „Iná firma — inzerát spravuje Jobsy“ → firma dostane e-mail s odkazom.
+  Prihlášky na takú ponuku chodia adminovi — prepošli ich firme.
+- **kalkulacka-mzdy.html** — čistá mzda 2026/2027 (zamestnanec aj študent na DoBPŠ). Parametre sú v `NETTO.P` priamo v stránke — každý rok ich treba aktualizovať.
+- **Vercel Web Analytics** — skript `/_vercel/insights/script.js` je na všetkých stránkach (bez parametrov v adrese). Zapína sa v projekte na Verceli: Analytics → Enable.

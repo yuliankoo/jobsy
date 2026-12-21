@@ -1812,4 +1812,231 @@ select public.jobsy_stats() as kontrola,
          where c.relnamespace = 'public'::regnamespace
            and c.relname in ('jobs', 'applications', 'profiles', 'messages', 'reports', 'signup_blocked_domains', 'worker_profiles', 'job_alerts', 'jobsy_tajne', 'push_subs', 'push_sent',
                              'penazenka', 'penazenka_ulava', 'skusky', 'skusky_rez', 'surne', 'surne_poslane', 'recenzie',
-                             'upozornenia_nastavenia', 'email_odoslane')) as ochrana_tabuliek;
+                             'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk')) as ochrana_tabuliek;
+
+-- ------------------------------------------------------------
+-- 21) Strážca ponúk bez registrácie (len e-mail) a návrhy ponúk od firiem bez účtu
+--     Zápis a potvrdenie idú cez server (/api/odber, /api/navrh) s tajným tokenom
+--     (jobsy_tajne, k = 'straz'). Prehliadač nikdy nevidí cudzie e-maily ani tokeny.
+--     Každý e-mail sa musí potvrdiť odkazom (double opt-in), inak sa nič neposiela.
+-- ------------------------------------------------------------
+create table if not exists public.odbery (
+  id           bigint generated always as identity primary key,
+  email        text not null check (char_length(email) between 5 and 200),
+  cat          text check (char_length(cat) <= 60),
+  city         text check (char_length(city) <= 60),
+  km           int  check (km between 0 and 200),
+  typ          text check (char_length(typ) <= 40),
+  q            text check (char_length(q) <= 60),
+  jazyk        text not null default 'sk' check (jazyk in ('sk', 'en', 'uk')),
+  token        uuid not null default gen_random_uuid() unique,
+  potvrdene_at timestamptz,
+  last_sent_at timestamptz not null default now(),
+  created_at   timestamptz not null default now()
+);
+create index if not exists odbery_email on public.odbery (lower(email));
+alter table public.odbery enable row level security;
+revoke all on public.odbery from anon, authenticated;
+
+-- nový odber (len server): vráti token na potvrdzovací e-mail, alebo dôvod, prečo e-mail neposlať
+create or replace function public.jobsy_odber_novy(p_token text, p_email text, p_cat text, p_city text,
+  p_km int, p_typ text, p_q text, p_jazyk text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(btrim(coalesce(p_email, ''))); x record; t uuid;
+  c text := nullif(btrim(coalesce(p_cat, '')), ''); m text := nullif(btrim(coalesce(p_city, '')), '');
+  ty text := nullif(btrim(coalesce(p_typ, '')), ''); qq text := nullif(left(btrim(coalesce(p_q, '')), 60), '');
+  j text := case when p_jazyk in ('sk', 'en', 'uk') then p_jazyk else 'sk' end;
+  k int := case when coalesce(p_km, 0) between 1 and 200 then p_km else null end;
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' or char_length(e) > 200 then return jsonb_build_object('stav', 'zly_email'); end if;
+  delete from public.odbery where potvrdene_at is null and created_at < now() - interval '7 days';
+  -- rovnaký odber už existuje
+  select * into x from public.odbery o
+   where lower(o.email) = e and o.cat is not distinct from c and o.city is not distinct from m
+     and o.typ is not distinct from ty and o.q is not distinct from qq and o.km is not distinct from k
+   order by o.potvrdene_at nulls last limit 1;
+  if found then
+    if x.potvrdene_at is not null then return jsonb_build_object('stav', 'uz'); end if;
+    if x.created_at > now() - interval '10 minutes' then return jsonb_build_object('stav', 'caka'); end if;
+    update public.odbery set created_at = now(), jazyk = j where id = x.id;
+    return jsonb_build_object('stav', 'novy', 'token', x.token, 'id', x.id);
+  end if;
+  if (select count(*) from public.odbery where lower(email) = e) >= 5 then return jsonb_build_object('stav', 'limit'); end if;
+  if (select count(*) from public.odbery where potvrdene_at is null and created_at > now() - interval '1 hour') >= 300 then
+    return jsonb_build_object('stav', 'limit');
+  end if;
+  insert into public.odbery (email, cat, city, km, typ, q, jazyk) values (e, c, m, k, ty, qq, j) returning token into t;
+  return jsonb_build_object('stav', 'novy', 'token', t);
+end $$;
+revoke all on function public.jobsy_odber_novy(text, text, text, text, int, text, text, text) from public;
+grant execute on function public.jobsy_odber_novy(text, text, text, text, int, text, text, text) to anon, authenticated;
+
+-- potvrdenie odkazom z e-mailu (server); prvý e-mail s ponukami príde s tým, čo pribudne odteraz
+create or replace function public.jobsy_odber_potvrd(p_token text, p_t uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare x record;
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  update public.odbery set potvrdene_at = coalesce(potvrdene_at, now()),
+         last_sent_at = case when potvrdene_at is null then now() else last_sent_at end
+   where token = p_t returning * into x;
+  if not found then return jsonb_build_object('ok', false); end if;
+  return jsonb_build_object('ok', true, 'cat', x.cat, 'city', x.city, 'km', x.km, 'typ', x.typ, 'q', x.q, 'jazyk', x.jazyk);
+end $$;
+revoke all on function public.jobsy_odber_potvrd(text, uuid) from public;
+grant execute on function public.jobsy_odber_potvrd(text, uuid) to anon, authenticated;
+
+-- odhlásenie jedným klikom (bez prihlásenia, len s tokenom z e-mailu) — odber sa zmaže celý
+create or replace function public.jobsy_odber_zrus(p_t uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.odbery where token = p_t;
+  return found;
+end $$;
+revoke all on function public.jobsy_odber_zrus(uuid) from public;
+grant execute on function public.jobsy_odber_zrus(uuid) to anon, authenticated;
+
+-- dávka pre ranný e-mail (server): potvrdené odbery + nové ponuky
+create or replace function public.jobsy_odber_davka(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare od timestamptz; a jsonb; j jsonb;
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'email', o.email, 'cat', o.cat, 'city', o.city, 'km', o.km,
+           'typ', o.typ, 'q', o.q, 'jazyk', o.jazyk, 'token', o.token, 'od', o.last_sent_at)), '[]'::jsonb),
+         min(o.last_sent_at)
+    into a, od
+    from public.odbery o where o.potvrdene_at is not null;
+  od := greatest(coalesce(od, now()), now() - interval '7 days');
+  select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'title', b.title, 'company', b.company_name, 'cat', b.cat,
+           'city', b.city, 'type', b.type, 'pay', b.pay, 'descr', left(b.descr, 400), 'created_at', b.created_at)
+           order by b.created_at desc), '[]'::jsonb)
+    into j
+    from (select * from public.jobs where active and created_at > od order by created_at desc limit 300) b;
+  return jsonb_build_object('odbery', a, 'jobs', j, 'od', od);
+end $$;
+revoke all on function public.jobsy_odber_davka(text) from public;
+grant execute on function public.jobsy_odber_davka(text) to anon, authenticated;
+
+create or replace function public.jobsy_odber_hotovo(p_token text, p_ids bigint[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  update public.odbery set last_sent_at = now() where id = any(p_ids) and potvrdene_at is not null;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.jobsy_odber_hotovo(text, bigint[]) from public;
+grant execute on function public.jobsy_odber_hotovo(text, bigint[]) to anon, authenticated;
+
+-- ---------- návrhy ponúk od firiem bez účtu ----------
+create table if not exists public.navrhy_ponuk (
+  id           bigint generated always as identity primary key,
+  firma        text not null check (char_length(firma) between 2 and 80),
+  ico          text check (ico ~ '^[0-9]{6,8}$'),
+  kontakt      text check (char_length(kontakt) <= 80),
+  email        text not null check (char_length(email) between 5 and 200),
+  telefon      text check (char_length(telefon) <= 30),
+  title        text not null check (char_length(title) between 3 and 100),
+  cat          text check (char_length(cat) <= 60),
+  city         text check (char_length(city) <= 60),
+  type         text check (char_length(type) <= 40),
+  pay          text not null check (char_length(pay) between 1 and 40),
+  when_txt     text check (char_length(when_txt) <= 120),
+  descr        text not null check (char_length(descr) between 20 and 4000),
+  token        uuid not null default gen_random_uuid() unique,
+  stav         text not null default 'novy' check (stav in ('novy', 'potvrdeny', 'zverejneny', 'zamietnuty')),
+  potvrdene_at timestamptz,
+  job_id       bigint references public.jobs(id) on delete set null,
+  oznamene_at  timestamptz,
+  created_at   timestamptz not null default now()
+);
+create index if not exists navrhy_ponuk_stav on public.navrhy_ponuk (stav, created_at desc);
+alter table public.navrhy_ponuk enable row level security;
+revoke all on public.navrhy_ponuk from anon, authenticated;
+
+-- nový návrh (len server)
+create or replace function public.jobsy_navrh_novy(p_token text, p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(btrim(coalesce(p->>'email', ''))); t uuid; i bigint;
+  ic text := nullif(regexp_replace(coalesce(p->>'ico', ''), '\s', '', 'g'), '');
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' then return jsonb_build_object('stav', 'zly_email'); end if;
+  delete from public.navrhy_ponuk where stav = 'novy' and created_at < now() - interval '14 days';
+  delete from public.navrhy_ponuk where stav in ('zverejneny', 'zamietnuty') and created_at < now() - interval '12 months';
+  if (select count(*) from public.navrhy_ponuk where lower(email) = e and stav = 'novy' and created_at > now() - interval '1 day') >= 3
+     or (select count(*) from public.navrhy_ponuk where created_at > now() - interval '1 hour') >= 60 then
+    return jsonb_build_object('stav', 'limit');
+  end if;
+  if ic is not null and ic !~ '^[0-9]{6,8}$' then ic := null; end if;
+  insert into public.navrhy_ponuk (firma, ico, kontakt, email, telefon, title, cat, city, type, pay, when_txt, descr)
+  values (btrim(p->>'firma'), ic, nullif(btrim(coalesce(p->>'kontakt', '')), ''), e, nullif(btrim(coalesce(p->>'telefon', '')), ''),
+          btrim(p->>'title'), nullif(p->>'cat', ''), nullif(p->>'city', ''), nullif(p->>'type', ''), btrim(p->>'pay'),
+          nullif(btrim(coalesce(p->>'when_txt', '')), ''), btrim(p->>'descr'))
+  returning token, id into t, i;
+  return jsonb_build_object('stav', 'novy', 'token', t, 'id', i);
+end $$;
+revoke all on function public.jobsy_navrh_novy(text, jsonb) from public;
+grant execute on function public.jobsy_navrh_novy(text, jsonb) to anon, authenticated;
+
+-- potvrdenie e-mailu firmy (server); 'nove' = true len pri prvom potvrdení (vtedy príde upozornenie adminovi)
+create or replace function public.jobsy_navrh_potvrd(p_token text, p_t uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare x record; nove boolean := false;
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  select * into x from public.navrhy_ponuk where token = p_t for update;
+  if not found then return jsonb_build_object('ok', false); end if;
+  if x.stav = 'novy' then
+    update public.navrhy_ponuk set stav = 'potvrdeny', potvrdene_at = now() where id = x.id;
+    nove := true;
+  end if;
+  return jsonb_build_object('ok', true, 'nove', nove, 'id', x.id, 'stav', case when nove then 'potvrdeny' else x.stav end,
+    'firma', x.firma, 'ico', x.ico, 'kontakt', x.kontakt, 'email', x.email, 'telefon', x.telefon, 'title', x.title,
+    'cat', x.cat, 'city', x.city, 'type', x.type, 'pay', x.pay, 'when_txt', x.when_txt, 'descr', x.descr);
+end $$;
+revoke all on function public.jobsy_navrh_potvrd(text, uuid) from public;
+grant execute on function public.jobsy_navrh_potvrd(text, uuid) to anon, authenticated;
+
+-- administrácia: zoznam návrhov
+create or replace function public.jobsy_navrhy_admin() returns setof public.navrhy_ponuk
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(public.jobsy_is_admin(), false) then raise exception 'Len pre admina.' using errcode = '42501'; end if;
+  return query select * from public.navrhy_ponuk order by (stav = 'potvrdeny') desc, created_at desc limit 200;
+end $$;
+revoke all on function public.jobsy_navrhy_admin() from public, anon;
+grant execute on function public.jobsy_navrhy_admin() to authenticated;
+
+-- administrácia: zverejnený (s id ponuky) alebo zamietnutý
+create or replace function public.jobsy_navrh_stav(p_id bigint, p_stav text, p_job bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(public.jobsy_is_admin(), false) then raise exception 'Len pre admina.' using errcode = '42501'; end if;
+  if p_stav not in ('zverejneny', 'zamietnuty') then raise exception 'Neznámy stav.'; end if;
+  update public.navrhy_ponuk set stav = p_stav,
+         job_id = case when p_stav = 'zverejneny' then coalesce(p_job, job_id) else job_id end
+   where id = p_id and stav in ('potvrdeny', 'zverejneny', 'zamietnuty');
+  return found;
+end $$;
+revoke all on function public.jobsy_navrh_stav(bigint, text, bigint) from public, anon;
+grant execute on function public.jobsy_navrh_stav(bigint, text, bigint) to authenticated;
+
+-- server: údaje na e-mail firme „ponuka je zverejnená“ — volá sa s prihlásením admina; vydá sa len raz
+create or replace function public.jobsy_navrh_oznam(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare x record; jb record;
+begin
+  if not coalesce(public.jobsy_is_admin(), false) then raise exception 'Len pre admina.' using errcode = '42501'; end if;
+  select * into x from public.navrhy_ponuk where id = p_id and stav = 'zverejneny' and oznamene_at is null and job_id is not null for update;
+  if not found then return jsonb_build_object('ok', false); end if;
+  select id, title into jb from public.jobs where id = x.job_id;
+  if not found then return jsonb_build_object('ok', false); end if;
+  update public.navrhy_ponuk set oznamene_at = now() where id = x.id;
+  return jsonb_build_object('ok', true, 'email', x.email, 'firma', x.firma, 'kontakt', x.kontakt, 'job_id', jb.id, 'title', jb.title);
+end $$;
+revoke all on function public.jobsy_navrh_oznam(bigint) from public, anon;
+grant execute on function public.jobsy_navrh_oznam(bigint) to authenticated;

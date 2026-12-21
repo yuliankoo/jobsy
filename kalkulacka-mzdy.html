@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulačka čistej mzdy 2026 a 2027 — aj pre študentov na dohodu | Jobsy.sk</title>
+<meta name="description" content="Vypočítaj si čistú mzdu z hrubej pre rok 2026 aj 2027. Zamestnanec aj študent na dohodu (DoBPŠ), mesačne aj na hodinu. Odvody, daň a nezdaniteľná časť krok po kroku.">
+<link rel="canonical" href="https://www.jobsy.sk/kalkulacka-mzdy.html">
+<meta property="og:site_name" content="Jobsy.sk">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jobsy.sk/kalkulacka-mzdy.html">
+<meta property="og:title" content="Kalkulačka čistej mzdy 2026 / 2027 — Jobsy.sk">
+<meta property="og:description" content="Koľko ti naozaj príde na účet? Zamestnanec aj študent na dohodu, mesačne aj na hodinu.">
+<meta property="og:image" content="https://www.jobsy.sk/og/jobsy-og.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090813">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/stranky.css?v=1">
+<style>
+.hero{padding:clamp(2.4rem,8vh,5rem) 0 clamp(1.4rem,4vh,2.4rem)}
+.hero h1{margin-top:1.1rem;max-width:15ch}
+.lede{color:var(--mute);font-size:clamp(1rem,1.5vw,1.12rem);max-width:38rem;margin-top:1.1rem}
+.kalk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(1rem,2.4vw,1.6rem);align-items:start}
+.vstup{display:grid;gap:1.25rem}
+.riadok{display:grid;gap:.55rem}
+.riadok>b{font-size:.8rem;font-weight:500;color:var(--mute)}
+.seg{width:fit-content}
+.suma{position:relative}
+.suma input{width:100%;background:var(--soft);border:1px solid var(--edge);border-radius:18px;padding:1rem 4.2rem 1rem 1.2rem;
+  font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.03em;transition:border-color .25s,box-shadow .25s}
+.suma input:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 22%,transparent)}
+.suma span{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);font-family:var(--mono);color:var(--mute);font-size:.9rem;pointer-events:none}
+.hod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:center}
+.hod input{width:100%;background:var(--soft);border:1px solid var(--edge);border-radius:14px;padding:.8rem 1rem;font-size:1rem}
+.hod input:focus{outline:none;border-color:var(--sun)}
+.hod small{color:var(--mute);font-size:.82rem}
+.rychle{display:flex;flex-wrap:wrap;gap:.45rem}
+.rychle button{border:1px solid var(--edge);background:transparent;border-radius:100px;padding:.42rem .8rem;font-size:.8rem;color:var(--mute);cursor:pointer;transition:border-color .25s,color .25s}
+.rychle button:hover{border-color:var(--sun);color:var(--ink)}
+.prep{display:flex;gap:.75rem;align-items:flex-start;cursor:pointer;font-size:.88rem;color:var(--mute)}
+.prep input{appearance:none;-webkit-appearance:none;width:42px;height:24px;flex:0 0 auto;border-radius:100px;background:var(--soft);border:1px solid var(--edge);
+  position:relative;cursor:pointer;transition:background .3s;margin-top:.05rem}
+.prep input::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .3s var(--ez),background .3s}
+.prep input:checked{background:var(--sun);border-color:var(--sun)}
+.prep input:checked::after{transform:translateX(18px);background:var(--onSun)}
+.prep b{color:var(--ink);font-weight:500;display:block}
+.vysl{position:sticky;top:92px}
+.vysl .card{padding:clamp(1.3rem,3vw,2rem)}
+.netto small{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.netto .n{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,7vw,4.2rem);letter-spacing:-.05em;line-height:1.02;color:var(--sunTx);margin-top:.35rem;
+  font-variant-numeric:tabular-nums}
+.netto .n i{font-style:normal;font-size:.45em;color:var(--mute);margin-left:.3rem;letter-spacing:-.02em}
+.netto .rok{color:var(--mute);font-size:.88rem;margin-top:.2rem}
+.pas{display:flex;height:14px;border-radius:100px;overflow:hidden;margin:1.4rem 0 .7rem;background:var(--soft)}
+.pas i{display:block;height:100%;transition:width .6s var(--ez)}
+.pas .c{background:var(--sun)}.pas .s{background:var(--vio)}.pas .z{background:var(--indigo)}.pas .d{background:var(--mute)}
+.leg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.76rem;color:var(--mute);margin-bottom:1.1rem}
+.leg span{display:inline-flex;align-items:center;gap:.4rem}
+.leg span::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--b)}
+.roz{width:100%;border-collapse:collapse;font-size:.9rem}
+.roz td{padding:.55rem 0;border-bottom:1px solid var(--edge);vertical-align:top}
+.roz td:last-child{text-align:right;font-family:var(--mono);font-size:.86rem;white-space:nowrap;padding-left:1rem}
+.roz td small{display:block;color:var(--mute);font-size:.76rem;margin-top:.1rem}
+.roz tr.min td:last-child{color:var(--mute)}
+.roz tr.sum td{border-bottom:0;font-weight:600;padding-top:.8rem}
+.roz tr.sum td:last-child{color:var(--sunTx);font-size:1rem}
+.info{display:grid;gap:.5rem;margin-top:1rem}
+.info p{font-size:.84rem;color:var(--mute);background:var(--soft);border-radius:12px;padding:.7rem .9rem}
+.info p.var{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--ink)}
+.vysl .btn{width:100%;margin-top:1.1rem}
+.zmeny{width:100%;border-collapse:collapse;font-size:.92rem}
+.zmeny th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:left;padding:.7rem .6rem;border-bottom:1px solid var(--edge)}
+.zmeny td{padding:.8rem .6rem;border-bottom:1px solid var(--edge)}
+.zmeny td:nth-child(n+2),.zmeny th:nth-child(n+2){text-align:right;white-space:nowrap}
+.zmeny td:last-child{color:var(--sunTx);font-weight:600}
+.ako{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem)}
+.ako ol{padding-left:1.2rem;display:grid;gap:.6rem;color:var(--mute);font-size:.93rem}
+.ako ol b{color:var(--ink);font-weight:500}
+.zdroje{font-size:.84rem;color:var(--mute);margin-top:1rem}
+.zdroje a{color:var(--sunTx);text-decoration:underline;text-underline-offset:3px}
+.faq-g{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(1.6rem,5vw,4rem);align-items:start}
+.zacni{text-align:center}
+.zacni h2{max-width:20ch;margin:0 auto}
+.zacni p{color:var(--mute);margin:1rem auto 0;max-width:34rem}
+.zacni .hbtn{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.6rem}
+@media (max-width:900px){
+  .kalk,.ako,.faq-g{grid-template-columns:1fr}
+  .vysl{position:static}
+}
+@media (max-width:640px){
+  .seg{width:100%}.seg button{flex:1;padding:.55rem .5rem}
+  .zacni .btn{width:100%}
+  .zmeny{font-size:.84rem}.zmeny td,.zmeny th{padding:.65rem .35rem}
+}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
+  <nav class="nav">
+    <a href="ponuky.html">Ponuky</a>
+    <a href="pre-firmy.html" class="hide-s">Pre firmy</a>
+    <button class="tgl" id="tgl" type="button" aria-label="Prepnúť svetlý a tmavý režim">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+    </button>
+    <a class="cta" href="app.html?lang=sk">Vytvoriť profil</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker">Kalkulačka 2026 · 2027</span>
+      <h1>Koľko ti naozaj príde <span class="hl">na účet?</span></h1>
+      <p class="lede">Zadaj hrubú mzdu a hneď uvidíš čistú — pre zamestnanca aj pre študenta na dohodu. Odvody, daň a nezdaniteľná časť krok po kroku, s parametrami na rok 2026 aj 2027.</p>
+    </div>
+  </section>
+
+  <section style="padding-bottom:clamp(2rem,6vh,4rem)">
+    <div class="wrap kalk">
+      <div class="card vstup" id="vstup">
+        <div class="riadok"><b>Kto si</b>
+          <div class="seg" id="sTyp" role="group" aria-label="Typ zmluvy"><button type="button" data-v="z" aria-pressed="true">Zamestnanec</button><button type="button" data-v="student" aria-pressed="false">Študent na dohodu</button></div>
+        </div>
+        <div class="riadok"><b>Rok</b>
+          <div class="seg" id="sRok" role="group" aria-label="Rok"><button type="button" data-v="2026" aria-pressed="true">2026</button><button type="button" data-v="2027" aria-pressed="false">2027</button></div>
+        </div>
+        <div class="riadok"><b>Mzda zadaná</b>
+          <div class="seg" id="sSposob" role="group" aria-label="Spôsob zadania"><button type="button" data-v="mes" aria-pressed="true">Mesačne</button><button type="button" data-v="h" aria-pressed="false">Na hodinu</button></div>
+        </div>
+        <div class="riadok"><b id="lSuma">Hrubá mesačná mzda</b>
+          <label class="suma"><input id="suma" inputmode="decimal" autocomplete="off" aria-labelledby="lSuma" value="1 620"><span id="jSuma">€ / mes</span></label>
+          <div class="rychle" id="rychle"></div>
+        </div>
+        <div class="riadok" id="rHod" hidden><b>Odpracované hodiny za mesiac</b>
+          <div class="hod"><input id="hod" inputmode="numeric" value="168" aria-label="Hodiny za mesiac"><small>pri plnom úväzku zvyčajne 160 – 176 h</small></div>
+        </div>
+        <label class="prep"><input type="checkbox" id="nczd" checked><span><b>Uplatňujem nezdaniteľnú časť</b>Podpísané „Vyhlásenie“ u zamestnávateľa. Uplatniť ju môžeš len u jedného zamestnávateľa naraz.</span></label>
+      </div>
+
+      <div class="vysl" aria-live="polite">
+        <div class="card">
+          <div class="netto"><small>Čistá mzda</small><div class="n"><span id="vN">—</span><i>€ / mes</i></div><div class="rok" id="vRok"></div></div>
+          <div class="pas" aria-hidden="true"><i class="c" id="pC"></i><i class="s" id="pS"></i><i class="z" id="pZ"></i><i class="d" id="pD"></i></div>
+          <div class="leg"><span style="--b:var(--sun)">čistá mzda</span><span style="--b:var(--vio)">sociálne</span><span style="--b:var(--indigo)">zdravotné</span><span style="--b:var(--mute)">daň</span></div>
+          <table class="roz" id="roz"></table>
+          <div class="info" id="info"></div>
+          <a class="btn sun" id="vCta" href="ponuky.html">Nájsť prácu so mzdou, ktorá ti sedí →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="zmeny" style="padding-top:clamp(1.4rem,4vh,3rem)">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="kicker">Od 1. januára 2027</span>
+        <h2>Čo sa mení pri výplate v roku 2027</h2>
+        <p>Sumy, ktoré priamo menia tvoju čistú mzdu. Kalkulačka s nimi počíta, keď hore prepneš rok na 2027.</p>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table class="zmeny">
+          <thead><tr><th>Položka</th><th>2026</th><th>2027</th></tr></thead>
+          <tbody>
+            <tr><td>Minimálna mzda (mesačne)</td><td>915 €</td><td>972 €</td></tr>
+            <tr><td>Minimálna hodinová mzda</td><td>5,259 €</td><td>5,586 €</td></tr>
+            <tr><td>Nezdaniteľná časť na daňovníka (mesačne)</td><td>497,23 €</td><td>516,64 €</td></tr>
+            <tr><td>Odvodová úľava študenta na dohodu (DoBPŠ)</td><td>200 €</td><td>300 €</td></tr>
+            <tr><td>Životné minimum (od neho sa odvíjajú hranice dane)</td><td>284,13 €</td><td>295,22 €</td></tr>
+            <tr><td>Strop pre sociálne odvody (max. vymeriavací základ)</td><td>16 764 €</td><td>17 820 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="zdroje">Sadzby poistného (9,4 % sociálne, 5 % zdravotné, 7 % pri študentskej dohode nad úľavou) a sadzby dane počítame na rok 2027 rovnaké ako v roku 2026 — podľa platných predpisov k decembru 2026.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="ako">
+    <div class="wrap ako">
+      <div>
+        <span class="kicker">Ako počítame</span>
+        <h2 style="margin-top:.9rem">Z hrubej na čistú v piatich krokoch</h2>
+        <p class="zdroje">Výsledok je orientačný. Nepočíta s daňovým bonusom na deti, príplatkami, 13. a 14. platom, invaliditou ani dôchodkom. Presnú sumu uvidíš na výplatnej páske.</p>
+        <p class="zdroje">Zdroje: <a href="https://www.socpoist.sk" target="_blank" rel="noopener">Sociálna poisťovňa</a>, <a href="https://www.financnasprava.sk" target="_blank" rel="noopener">Finančná správa SR</a>, <a href="https://www.employment.gov.sk" target="_blank" rel="noopener">Ministerstvo práce</a>.</p>
+      </div>
+      <div class="card">
+        <ol>
+          <li><b>Sociálne poistenie</b> — zamestnanec 9,4 % z hrubej mzdy. Študent na dohodu platí 7 % len zo sumy nad odvodovou úľavou (200 € v 2026, 300 € v 2027).</li>
+          <li><b>Zdravotné poistenie</b> — zamestnanec 5 %. Za študenta denného štúdia platí zdravotné poistenie štát.</li>
+          <li><b>Základ dane</b> — hrubá mzda mínus odvody.</li>
+          <li><b>Nezdaniteľná časť</b> — 497,23 € mesačne v 2026, 516,64 € v 2027, ak máš podpísané vyhlásenie. Pri vyššom príjme sa postupne znižuje až na nulu.</li>
+          <li><b>Daň</b> — 19 % zo zvyšku. Pri vysokých príjmoch 25 %, 30 % a 35 % z časti nad zákonnými hranicami.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap faq-g">
+      <div class="sec-h">
+        <span class="kicker">Otázky</span>
+        <h2>Časté otázky o čistej mzde</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Koľko je čistá minimálna mzda?</summary><div class="a"><p>Pri minimálnej mzde 915 € v roku 2026 je to 728,90 € v čistom. V roku 2027 je minimálna mzda 972 € a v čistom to je 772,12 €. Obe sumy platia pre zamestnanca s uplatnenou nezdaniteľnou časťou.</p></div></details>
+        <details><summary>Koľko zarobí študent na dohodu?</summary><div class="a"><p>Do sumy odvodovej úľavy (200 € v 2026, 300 € v 2027) neplatí študent žiadne odvody. Zo sumy nad ňou platí 7 %. Ak má podpísané vyhlásenie a zarobí do 497,23 € (2026), resp. 516,64 € (2027) po odvodoch, daň neplatí. Napríklad z 500 € hrubého mu v roku 2026 príde 479 € a v roku 2027 486 €.</p></div></details>
+        <details><summary>Čo je „vyhlásenie“ a mám ho podpísať?</summary><div class="a"><p>Je to tlačivo, ktorým zamestnávateľovi poviete, aby vám uplatnil nezdaniteľnú časť. Podpísať ho môžete len u jedného zamestnávateľa za mesiac — zvyčajne u toho, kde zarábate najviac. Ak ho nepodpíšete, zamestnávateľ zráža daň z celej sumy a peniaze si môžete vrátiť po skončení roka cez ročné zúčtovanie alebo daňové priznanie.</p></div></details>
+        <details><summary>Musím podávať daňové priznanie?</summary><div class="a"><p>Ak vaše zdaniteľné príjmy za rok nepresiahnu 2 983,37 € (rok 2026) alebo 3 099,81 € (rok 2027), priznanie podávať nemusíte. Ak ste mali len príjem zo zamestnania, môžete namiesto priznania požiadať zamestnávateľa o ročné zúčtovanie.</p></div></details>
+        <details><summary>Prečo mi výplatná páska ukazuje inú sumu?</summary><div class="a"><p>Na páske môžu byť príplatky, nadčasy, stravné, daňový bonus na deti alebo zrážky, s ktorými kalkulačka nepočíta. Počítame čistú mzdu len zo základnej hrubej mzdy.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec zacni">
+    <div class="wrap">
+      <h2>Na Jobsy vidíš mzdu pri každej ponuke.</h2>
+      <p>Žiadne „mzda dohodou“. Pozri si ponuky a hneď vieš, koľko zarobíš — a s touto kalkulačkou aj koľko ti príde na účet.</p>
+      <div class="hbtn"><a class="btn sun" href="ponuky.html">Pozrieť ponuky práce</a><a class="btn line" href="app.html?lang=sk">Vytvoriť profil zadarmo</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <h3>Práca so mzdou pri každej ponuke.</h3>
+    <div class="col">
+      <b>Hľadám prácu</b>
+      <a href="ponuky.html">Voľné pracovné miesta</a>
+      <a href="kalkulacka-mzdy.html">Kalkulačka čistej mzdy</a>
+      <a href="app.html?lang=sk">Vytvoriť profil</a>
+    </div>
+    <div class="col">
+      <b>Pre firmy</b>
+      <a href="pre-firmy.html">Pridať ponuku bez registrácie</a>
+      <a href="app.html?lang=sk">Firemný účet</a>
+      <a href="podmienky.html">Podmienky</a>
+      <a href="sukromie.html">Ochrana súkromia</a>
+    </div>
+  </div>
+  <div class="fbar">
+    <div>© <span id="yr">2026</span> Jobsy.sk · Slovensko</div>
+    <div><a href="mailto:info@jobsy.sk">info@jobsy.sk</a> · <a href="https://www.tiktok.com/@jobsy.sk" target="_blank" rel="noopener me">TikTok @jobsy.sk</a></div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Kalkulačka čistej mzdy 2026 / 2027","url":"https://www.jobsy.sk/kalkulacka-mzdy.html","applicationCategory":"FinanceApplication",
+ "operatingSystem":"Any","inLanguage":"sk","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Jobsy.sk","url":"https://www.jobsy.sk/"}},
+{"@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"Koľko je čistá minimálna mzda?","acceptedAnswer":{"@type":"Answer","text":"Pri minimálnej mzde 915 € v roku 2026 je to 728,90 € v čistom. V roku 2027 je minimálna mzda 972 € a v čistom to je 772,12 €, s uplatnenou nezdaniteľnou časťou."}},
+ {"@type":"Question","name":"Koľko zarobí študent na dohodu?","acceptedAnswer":{"@type":"Answer","text":"Do odvodovej úľavy (200 € v 2026, 300 € v 2027) neplatí študent odvody, nad ňou 7 %. S podpísaným vyhlásením a nízkym príjmom neplatí daň. Z 500 € hrubého mu príde 479 € v roku 2026 a 486 € v roku 2027."}},
+ {"@type":"Question","name":"Musím podávať daňové priznanie?","acceptedAnswer":{"@type":"Answer","text":"Ak zdaniteľné príjmy za rok nepresiahnu 2 983,37 € (2026) alebo 3 099,81 € (2027), priznanie podávať nemusíte."}}
+]}]}
+</script>
+<script>
+/* NETTO — výpočet čistej mzdy (SR). Parametre z verejných zdrojov k 12/2026. */
+var NETTO=(function(){
+  var P={
+    2026:{zm:284.13,nczd:497.23,hr:26083.13,k:14661.11,oop:200,maxvz:16764,min:915,minh:5.259,dp:2983.37},
+    2027:{zm:295.22,nczd:516.64,hr:27101.20,k:15233.35,oop:300,maxvz:17820,min:972,minh:5.586,dp:3099.81}
+  };
+  function dole(x){return Math.floor(x*100+1e-7)/100;}
+  function r2(x){return Math.round(x*100)/100;}
+  function nczd(p,zd,ano){
+    if(!ano)return 0;
+    if(zd<=p.hr/12)return Math.min(p.nczd,zd);
+    return Math.max(0,Math.min(zd,r2(p.k/12-zd/3)));
+  }
+  function dan(p,z){
+    var t1=154.8*p.zm/12,t2=212.4*p.zm/12,t3=264*p.zm/12,d=0;
+    d+=Math.min(z,t1)*0.19;
+    if(z>t1)d+=(Math.min(z,t2)-t1)*0.25;
+    if(z>t2)d+=(Math.min(z,t3)-t2)*0.30;
+    if(z>t3)d+=(z-t3)*0.35;
+    return dole(d);
+  }
+  function vypocet(o){
+    var p=P[o.rok],H=r2(Math.max(0,o.hruba||0)),soc=0,zdr=0;
+    if(o.typ==='student'){
+      var vz=Math.max(0,Math.min(H,p.maxvz)-p.oop);
+      soc=r2(dole(vz*0.04)+dole(vz*0.03));
+    }else{
+      var b=Math.min(H,p.maxvz);
+      soc=r2(dole(b*0.014)+dole(b*0.04)+dole(b*0.03)+dole(b*0.01));
+      zdr=dole(H*0.05);
+    }
+    var zd=r2(H-soc-zdr),n=r2(nczd(p,zd,o.nczd!==false)),zakl=r2(Math.max(0,zd-n)),d=dan(p,zakl);
+    return {hruba:H,soc:soc,zdr:zdr,zd:zd,nczd:n,zaklad:zakl,dan:d,cista:r2(H-soc-zdr-d),p:p};
+  }
+  return {P:P,vypocet:vypocet};
+})();
+
+(function(){
+  var $=function(s){return document.querySelector(s);};
+  var PRIEMER=1620; /* priemerná mesačná mzda v SR za rok 2025 (ŠÚ SR) */
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  var r=document.documentElement;
+  $('#tgl').addEventListener('click',function(){
+    var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;
+    try{localStorage.setItem('jobsy_theme',n);}catch(e){}
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#090813':'#F7F4ED';
+  });
+
+  var S={typ:'z',rok:new Date()>=new Date('2027-01-01T00:00:00')?'2027':'2026',sp:'mes'};
+  var eur=function(n,d){return n.toLocaleString('sk-SK',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d});};
+  function cislo(v){v=String(v||'').replace(/[\s\u00a0€]/g,'').replace(',','.');var n=parseFloat(v);return isFinite(n)&&n>0?n:0;}
+
+  /* z adresy: ?typ=student&rok=2027&h=500 alebo &hod=7.5&hodiny=40 */
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('typ')==='student')S.typ='student';
+    if(q.get('rok')==='2026'||q.get('rok')==='2027')S.rok=q.get('rok');
+    if(q.get('hod')){S.sp='h';$('#suma').value=q.get('hod');if(q.get('hodiny'))$('#hod').value=q.get('hodiny');}
+    else if(q.get('h'))$('#suma').value=q.get('h');
+    else if(S.typ==='student')$('#suma').value='400';
+  }catch(e){}
+
+  function seg(id,k){
+    var el=document.getElementById(id);
+    [].forEach.call(el.querySelectorAll('button'),function(b){
+      b.setAttribute('aria-pressed',b.dataset.v===S[k]?'true':'false');
+      b.onclick=function(){
+        if(S[k]===b.dataset.v)return;
+        var pred=S[k];S[k]=b.dataset.v;
+        if(k==='typ'){ /* rozumná predvolená suma pri prepnutí */
+          var v=cislo($('#suma').value);
+          if(S.sp==='mes'&&b.dataset.v==='student'&&v>=1000)$('#suma').value='400';
+          if(S.sp==='mes'&&b.dataset.v==='z'&&v<600)$('#suma').value='1 620';
+          if(b.dataset.v==='student'&&cislo($('#hod').value)>120)$('#hod').value='40';
+          if(b.dataset.v==='z'&&cislo($('#hod').value)<100)$('#hod').value='168';
+        }
+        if(k==='sp'){
+          var v2=cislo($('#suma').value),h=cislo($('#hod').value)||168;
+          if(pred==='mes'&&b.dataset.v==='h'&&v2)$('#suma').value=eur(Math.round(v2/h*100)/100);
+          if(pred==='h'&&b.dataset.v==='mes'&&v2)$('#suma').value=eur(Math.round(v2*h),0);
+        }
+        seg(id,k);pocitaj();
+      };
+    });
+  }
+  seg('sTyp','typ');seg('sRok','rok');seg('sSposob','sp');
+
+  function rychle(){
+    var p=NETTO.P[S.rok],a;
+    if(S.sp==='h')a=[[eur(p.minh,3)+' € (minimum)',p.minh],['6 €',6],['7,50 €',7.5],['10 €',10],['15 €',15]];
+    else if(S.typ==='student')a=[['200 €',200],['300 €',300],['500 €',500],['800 €',800]];
+    else a=[[eur(p.min,0)+' € (minimum)',p.min],['1 200 €',1200],[eur(PRIEMER,0)+' € (priemer)',PRIEMER],['2 000 €',2000],['3 000 €',3000]];
+    $('#rychle').innerHTML='';
+    a.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];
+      b.onclick=function(){$('#suma').value=S.sp==='h'?eur(x[1],x[1]%1?(String(x[1]).split('.')[1].length):0):eur(x[1],0);pocitaj();};$('#rychle').appendChild(b);});
+  }
+
+  var naposledy=0;
+  function anim(el,to){
+    var od=naposledy;naposledy=to;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-od)<0.01){el.textContent=eur(to);return;}
+    var t0=performance.now();
+    (function k(t){var p=Math.min(1,(t-t0)/450);var e=1-Math.pow(1-p,3);el.textContent=eur(od+(to-od)*e);if(p<1)requestAnimationFrame(k);})(t0);
+  }
+
+  function pocitaj(){
+    var p=NETTO.P[S.rok],st=S.typ==='student';
+    $('#rHod').hidden=S.sp!=='h';
+    $('#jSuma').textContent=S.sp==='h'?'€ / h':'€ / mes';
+    $('#lSuma').textContent=S.sp==='h'?'Hrubá hodinová mzda':'Hrubá mesačná mzda';
+    rychle();
+    var v=cislo($('#suma').value),hod=Math.min(400,cislo($('#hod').value)),H=S.sp==='h'?Math.round(v*hod*100)/100:v;
+    var x=NETTO.vypocet({rok:+S.rok,typ:S.typ,hruba:H,nczd:$('#nczd').checked});
+    anim($('#vN'),x.cista);
+    $('#vRok').textContent=H?'Ročne približne '+eur(x.cista*12,0)+' € (bez 13. a 14. platu)':'Zadaj hrubú mzdu.';
+    var c=H||1;
+    $('#pC').style.width=(H?x.cista/c*100:0)+'%';$('#pS').style.width=(H?x.soc/c*100:0)+'%';
+    $('#pZ').style.width=(H?x.zdr/c*100:0)+'%';$('#pD').style.width=(H?x.dan/c*100:0)+'%';
+    var R=[];
+    R.push(['Hrubá mzda',S.sp==='h'?eur(v,v%1?2:0)+' € × '+eur(hod,0)+' h':'',eur(x.hruba),'']);
+    R.push(['Sociálne poistenie',st?(x.hruba>p.oop?'7 % zo sumy nad úľavou '+eur(p.oop,0)+' €':'pod odvodovou úľavou '+eur(p.oop,0)+' € — 0 €'):'9,4 %'+(x.hruba>p.maxvz?' zo stropu '+eur(p.maxvz,0)+' €':''),'− '+eur(x.soc),'min']);
+    R.push(['Zdravotné poistenie',st?'za študenta platí štát':'5 %','− '+eur(x.zdr),'min']);
+    R.push(['Základ dane','hrubá mzda mínus odvody',eur(x.zd),'']);
+    R.push(['Nezdaniteľná časť',$('#nczd').checked?(x.nczd<p.nczd&&x.zd>p.hr/12?'znížená pri vyššom príjme':'mesačne v roku '+S.rok):'neuplatňuješ','− '+eur(x.nczd),'min']);
+    R.push(['Daň z príjmu',x.zaklad>154.8*p.zm/12?'19 % a vyššie sadzby nad hranicou':'19 % zo '+eur(x.zaklad)+' €','− '+eur(x.dan),'min']);
+    R.push(['Čistá mzda','',eur(x.cista)+' €','sum']);
+    $('#roz').innerHTML=R.map(function(a){return '<tr class="'+a[3]+'"><td>'+a[0]+(a[1]?'<small>'+a[1]+'</small>':'')+'</td><td>'+a[2]+'</td></tr>';}).join('');
+
+    var I=[];
+    if(H){
+      var hodinova=S.sp==='h'?v:null;
+      if(hodinova!=null&&hodinova<p.minh)I.push(['var','Hodinová mzda je nižšia ako zákonné minimum '+eur(p.minh,3)+' € / h v roku '+S.rok+'.']);
+      if(!st&&S.sp==='mes'&&H<p.min)I.push(['var','Pri plnom úväzku je to menej ako minimálna mzda '+eur(p.min,0)+' € v roku '+S.rok+'. Pri kratšom úväzku sa minimum počíta pomerne.']);
+      if(!st&&H>=p.min)I.push(['','Hrubá mzda je '+Math.round(H/PRIEMER*100)+' % priemernej mzdy v SR ('+eur(PRIEMER,0)+' € v roku 2025).']);
+      if(st)I.push(['','Úľavu '+eur(p.oop,0)+' € si študent uplatňuje len na jednu dohodu v mesiaci. Platí pre študentov denného štúdia do 26 rokov.']);
+      if(!$('#nczd').checked)I.push(['','Bez vyhlásenia zamestnávateľ zráža daň z celej sumy. Preplatok si vrátiš po skončení roka cez ročné zúčtovanie alebo daňové priznanie.']);
+    }
+    $('#info').innerHTML=I.map(function(a){return '<p class="'+a[0]+'">'+a[1]+'</p>';}).join('');
+    $('#vCta').href=S.typ==='student'?'ponuky.html?q=brigáda':'ponuky.html';
+    if(pocitaj.raz)try{
+      var u=new URLSearchParams();if(S.typ==='student')u.set('typ','student');u.set('rok',S.rok);
+      if(S.sp==='h'){u.set('hod',String(v));u.set('hodiny',String(hod));}else u.set('h',String(v));
+      history.replaceState(null,'',location.pathname+'?'+u.toString());
+    }catch(e){}
+  }
+  ['input','change'].forEach(function(ev){$('#suma').addEventListener(ev,pocitaj);$('#hod').addEventListener(ev,pocitaj);$('#nczd').addEventListener(ev,pocitaj);});
+  $('#suma').addEventListener('blur',function(){var v=cislo(this.value);if(v)this.value=eur(v,v%1?2:0);});
+  pocitaj();pocitaj.raz=true;
+})();
+</script>
+</body>
+</html>

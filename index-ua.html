@@ -722,7 +722,42 @@ footer{margin-top:6vh}
   .ak-cta .btn,.z-a .btn{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.pk{animation:none}.dock{transition:none}}
+
+/* ===================== STRÁŽCA BEZ REGISTRÁCIE ===================== */
+.odb{margin-top:clamp(1.2rem,3vh,1.8rem);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:1rem 1.6rem;align-items:center;
+  padding:clamp(1.2rem,2.4vw,1.6rem) clamp(1.2rem,2.6vw,1.8rem);border-radius:24px;border:1px solid var(--edge);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--sun) 9%,var(--card)),var(--card) 55%)}
+.odb-t{display:flex;gap:.9rem;align-items:flex-start}
+.odb-i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:var(--sun);color:var(--onSun)}
+.odb-i svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.odb h3{font-size:1.08rem;line-height:1.25}
+.odb-t p{color:var(--mute);font-size:.86rem;line-height:1.5;margin-top:.3rem}
+.odb-f{display:flex;flex-wrap:wrap;gap:.5rem}
+.odb-f input,.odb-f select{flex:1 1 150px;min-width:0;height:48px;border-radius:14px;border:1px solid var(--edge);background:var(--soft);color:var(--ink);
+  padding:0 .95rem;font:inherit;font-size:.9rem;transition:border-color .25s,box-shadow .25s}
+.odb-f input{flex:2 1 220px}
+.odb-f select{appearance:none;-webkit-appearance:none;padding-right:2.1rem;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.odb-f select option{background:var(--card);color:var(--ink)}
+.odb-f select[hidden]{display:none}
+.odb-f input:focus,.odb-f select:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 22%,transparent)}
+.odb-f input.zle{border-color:#ff6b6b}
+.odb-f .btn{flex:1 1 170px;height:48px;padding:0 1.3rem;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:.9rem}
+.odb-f .btn[disabled]{opacity:.6;cursor:progress}
+.odb-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.odb-s{grid-column:2;font-size:.74rem;color:var(--mute);margin-top:-.4rem}
+.odb-s a{text-decoration:underline;text-underline-offset:2px}
+.odb-m{grid-column:1/-1;font-size:.9rem;border-radius:14px;padding:.8rem 1rem;display:none}
+.odb-m.on{display:block}
+.odb-m.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.odb-m.err{background:color-mix(in srgb,#ff6b6b 13%,transparent);border:1px solid color-mix(in srgb,#ff6b6b 40%,transparent)}
+.odb.hotovo .odb-f,.odb.hotovo .odb-s{display:none}
+@media (max-width:900px){.odb{grid-template-columns:1fr}.odb-s{grid-column:1}}
+@media (max-width:620px){.odb-f input,.odb-f select,.odb-f .btn{flex:1 1 100%}}
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -826,6 +861,19 @@ footer{margin-top:6vh}
       <a class="deck-more rv" data-d="2" href="ponuky-ua.html">Усі вакансії →</a>
     </div>
     <div class="pk-grid" id="pkGrid" aria-live="polite"><div class="pk sk3"></div><div class="pk sk3"></div><div class="pk sk3"></div></div>
+    <form class="odb rv" id="odb" novalidate>
+      <div class="odb-t"><i class="odb-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><div><h3>Сповіщення про вакансії без реєстрації</h3><p>Ми надсилатимемо нові вакансії за вашим вибором на e-mail. Не частіше ніж раз на день, відписка в один клік.</p></div></div>
+      <div class="odb-f">
+        <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="Ваш e-mail" aria-label="Ваш e-mail" required>
+        <select name="cat" aria-label="Категорія"><option value="">Усі категорії</option><option value="Administratíva">Адміністрування</option><option value="Gastro">Гастро</option><option value="IT">IT</option><option value="Predaj">Продажі</option><option value="Sklad">Склад</option><option value="Eventy">Події</option><option value="Doprava a logistika">Транспорт і логістика</option><option value="Financie a účtovníctvo">Фінанси та бухгалтерія</option><option value="Маркетинг">Маркетинг</option><option value="Stavebníctvo">Будівництво</option><option value="Výroba">Виробництво</option><option value="Zdravotníctvo">Охорона здоров’я</option><option value="Vzdelávanie">Освіта</option><option value="Zákaznícka podpora">Підтримка клієнтів</option><option value="Remeslá a služby">Ремесла та послуги</option><option value="Iné">Інше</option></select>
+        <select name="city" aria-label="Місто"><option value="">Уся Словаччина</option><option value="Bratislava">Bratislava</option><option value="Trnava">Trnava</option><option value="Trenčín">Trenčín</option><option value="Nitra">Nitra</option><option value="Žilina">Žilina</option><option value="B. Bystrica">Банська Бистриця</option><option value="Prešov">Prešov</option><option value="Košice">Košice</option><option value="Віддалено">Віддалено</option></select>
+        <select name="km" aria-label="Радіус" hidden><option value="0">лише місто</option><option value="20" selected>+ 20 км навколо</option><option value="50">+ 50 км навколо</option></select>
+        <button class="btn dark" type="submit">Увімкнути сповіщення</button>
+      </div>
+      <input class="odb-hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="odb-s">Надсилаючи, ви погоджуєтеся, що ми використаємо ваш e-mail для надсилання вакансій. <a href="sukromie.html">Конфіденційність</a></p>
+      <p class="odb-m" id="odbM" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <!-- ============ PREČO JOBSY ============ -->
@@ -881,8 +929,8 @@ footer{margin-top:6vh}
         <ul class="hire-l"><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Без кредитів, пакетів і зобов’язань</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Профілі кандидатів із відстанню</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Терміновий запит людям поруч на завтра</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l3.8 3.8L18 8"/></svg></i><span>Пробні зміни з бронюванням</span></li></ul>
       </div>
       <div class="acts">
-        <a class="btn dark mag" href="app.html?lang=uk">Додати вакансію →</a>
-        <a class="btn line mag" href="mailto:info@jobsy.sk">Зв’язатися</a>
+        <a class="btn dark mag" href="pre-firmy.html">Додати вакансію без реєстрації →</a>
+        <a class="btn line mag" href="app.html?lang=uk">Акаунт компанії</a>
         <div class="price">Оголошення безкоштовні · info@jobsy.sk</div>
       </div>
     </div>
@@ -927,6 +975,7 @@ footer{margin-top:6vh}
     <h3>Три хвилини — і ваш профіль працює всюди.</h3>
     <div class="col">
       <b>Шукаю роботу</b>
+      <a href="kalkulacka-mzdy.html">Калькулятор чистої зарплати (SK)</a>
       <a href="ponuky-ua.html">Переглянути вакансії</a>
       <a href="app.html?lang=uk">Створити профіль</a>
       <a href="#preco">Чому Jobsy</a>
@@ -935,7 +984,7 @@ footer{margin-top:6vh}
     <div class="col">
       <b>Для компаній</b>
       <a href="app.html?lang=uk">Додати вакансію</a>
-      <a href="#firmy">Для компаній</a>
+      <a href="pre-firmy.html">Вакансія без реєстрації</a>
       <a href="mailto:info@jobsy.sk">info@jobsy.sk</a>
       <a href="podmienky.html">Умови</a>
       <a href="sukromie.html">Конфіденційність</a>
@@ -1939,6 +1988,45 @@ try{
     var sleduj=function(el,k){if(!el)return;new IntersectionObserver(function(es){es.forEach(function(e){vid[k]=e.isIntersecting||(k==='hero'&&e.boundingClientRect.top>0);});nastav();}).observe(el);};
     sleduj(hc,'hero');sleduj(zv,'zaver');sleduj(ft,'pata');sleduj(ak,'ako');
   }
+})();
+</script>
+<script>
+/* ---------- strážca ponúk bez registrácie → /api/odber ---------- */
+(function(){
+  var f=document.getElementById('odb');if(!f)return;
+  var LG=String(document.documentElement.lang||'sk').slice(0,2);
+  var M={
+    sk:{ok:'Skontroluj si e-mail. Poslali sme ti odkaz na potvrdenie — strážca začne fungovať, keď naň klikneš.',caka:'Potvrdzovací e-mail sme ti už poslali pred chvíľou. Pozri aj priečinok Spam.',
+        uz:'Tento strážca už máš zapnutý. Nové ponuky ti chodia e-mailom.',zle:'Skontroluj e-mailovú adresu.',limit:'Na túto adresu už máš veľa strážcov. Zruš niektorý odkazom v e-maili.',
+        chyba:'Nepodarilo sa to. Skús to o chvíľu znova.',posielam:'Posielam…'},
+    en:{ok:'Check your inbox. We sent you a confirmation link — alerts start once you click it.',caka:'We sent you a confirmation email a moment ago. Check your spam folder too.',
+        uz:'This alert is already on. New jobs are coming to your inbox.',zle:'Please check your email address.',limit:'This address already has a lot of alerts. Cancel one via the link in an email.',
+        chyba:'Something went wrong. Please try again in a moment.',posielam:'Sending…'},
+    uk:{ok:'Перевірте пошту. Ми надіслали посилання для підтвердження — сповіщення запрацюють, коли ви на нього натиснете.',caka:'Ми щойно надіслали вам лист для підтвердження. Перевірте й папку «Спам».',
+        uz:'Це сповіщення вже увімкнене. Нові вакансії надходять вам на e-mail.',zle:'Перевірте адресу e-mail.',limit:'На цю адресу вже багато сповіщень. Скасуйте якесь за посиланням у листі.',
+        chyba:'Не вдалося. Спробуйте ще раз за мить.',posielam:'Надсилаю…'}
+  }[LG]||null;
+  if(!M)return;
+  var t0=Date.now(),btn=f.querySelector('button'),txt=btn.textContent,msg=document.getElementById('odbM');
+  function ukaz(t,ok){msg.textContent=t;msg.className='odb-m on '+(ok?'ok':'err');}
+  f.city.addEventListener('change',function(){f.km.hidden=!f.city.value||f.city.value==='Remote';});
+  f.email.addEventListener('input',function(){f.email.classList.remove('zle');});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var em=f.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){f.email.classList.add('zle');ukaz(M.zle,false);f.email.focus();return;}
+    btn.disabled=true;btn.textContent=M.posielam;
+    var d={email:em,cat:f.cat.value,city:f.city.value,km:f.km.hidden?0:+f.km.value,jazyk:LG,hp:f.web.value,t:Date.now()-t0};
+    fetch('/api/odber',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {s:r.status,j:j};});})
+    .then(function(o){
+      btn.disabled=false;btn.textContent=txt;
+      var st=o.j&&o.j.stav;
+      if(o.s===200&&(st==='novy'||st==='caka'||st==='uz')){ukaz(M[st==='novy'?'ok':st],true);if(st!=='caka')f.classList.add('hotovo');return;}
+      ukaz(o.s===400?M.zle:o.s===429?M.limit:M.chyba,false);
+    })
+    .catch(function(){btn.disabled=false;btn.textContent=txt;ukaz(M.chyba,false);});
+  });
 })();
 </script>
 </body>

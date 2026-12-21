@@ -728,6 +728,14 @@ img,svg,video,canvas{max-width:100%}
   color:inherit;font:inherit;font-size:.85rem;font-weight:600;padding:.5rem .9rem;cursor:pointer}
 .a-fix:hover{background:rgba(255,255,255,.06)}
 .reg-list{list-style:none;display:flex;flex-direction:column;gap:.45rem;margin-top:.6rem}
+.nv-list,.nv-hist{list-style:none;display:flex;flex-direction:column;gap:.6rem;margin-top:.7rem}
+.nv-list>li{border:1px solid var(--rule);border-radius:14px;padding:.85rem .95rem;display:flex;flex-direction:column;gap:.5rem}
+.nv-t b{display:block}.nv-t small{color:var(--mute);font-size:.8rem}
+.nv-d{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.82rem}
+.nv-d i{font-style:normal;color:var(--mute);margin-right:.3rem}
+.nv-p{font-size:.85rem;color:var(--mute);white-space:pre-line;max-height:7.5em;overflow:auto;overflow-wrap:anywhere}
+.nv-hist li{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+.nv-hist a{text-decoration:underline;text-underline-offset:3px}
 .reg-list li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;
   padding:.6rem .75rem;border:1px solid var(--rule);border-radius:12px}
 .reg-list li>div{min-width:0;flex:1 1 180px}
@@ -967,6 +975,8 @@ img,svg,video,canvas{max-width:100%}
 .rec-o{width:100%}
 .prof .toggle+.toggle{margin-top:.6rem}
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <canvas id="dots" aria-hidden="true"></canvas>
@@ -1800,12 +1810,22 @@ window.act={
         /* nová ponuka je rovno viditeľná; pri úprave firmu neprepisujeme */
         rec.company_id=me.id;rec.company_name=me.name;rec.active=true;
       }
-      const q=uprava?sb.from('jobs').update(rec).eq('id',modal.job.id).select('id'):sb.from('jobs').insert(rec);
+      const navrh=me.role==='admin'&&modal.navrh?modal.navrh:null;
+      const q=uprava?sb.from('jobs').update(rec).eq('id',modal.job.id).select('id'):navrh?sb.from('jobs').insert(rec).select('id'):sb.from('jobs').insert(rec);
       const {data:ulozene,error}=await q;
       if(error){alert('Uloženie zlyhalo: '+error.message);return;}
       /* databáza (RLS) môže úpravu potichu odmietnuť — vtedy nevráti žiadny riadok */
       if(uprava&&Array.isArray(ulozene)&&!ulozene.length){alert('Zmenu databáza neuložila — tento účet nemá oprávnenie upraviť túto ponuku.'+(me.role==='admin'?' Spusti supabase-nastavenie.sql (časť 7).':''));return;}
       if(me.role==='admin')logA(uprava?'ponuka.uprava':'ponuka.nova',t,{firma:rec.company_name||''});
+      if(navrh){
+        const jid=(Array.isArray(ulozene)?ulozene[0]||{}:ulozene||{}).id||null;
+        const {error:e2}=jid?await sb.rpc('jobsy_navrh_stav',{p_id:navrh,p_stav:'zverejneny',p_job:jid}):{error:{message:'databáza nevrátila číslo ponuky'}};
+        const n=(ADM.navrhy||[]).find(x=>x.id===navrh);
+        if(!e2&&n){n.stav='zverejneny';n.job_id=jid;}
+        modal=null;await loadRealData();await loadAdminData();
+        if(e2){render();toast('Ponuka je zverejnená, ale návrh sa nepodarilo označiť ('+e2.message+'). Firme napíš ručne.',true);return;}
+        await act.admNavrhOznam(navrh);return;
+      }
       const spat=modal.spat;
       modal=null;await loadRealData();if(me.role==='admin')await loadAdminData();
       if(spat)modal=spat;
@@ -2401,6 +2421,7 @@ function pozornost(){
   return `<div class="panel">
     <div class="adm-h"><b>Treba riešiť</b><span>na čo sa pozrieť</span></div>
     <ul class="attn">
+      ${riadok(navrhyCakaju().length,'ponúk od firiem bez registrácie čaká na zverejnenie',"act.tab('tools');setTimeout(()=>{const x=document.getElementById('navrhy');if(x)x.scrollIntoView({block:'start'})},60)")}
       ${riadok(repOpen().length,'nahlásených ponúk čaká na kontrolu (podvod, peniaze vopred…)',"act.tab('tools')")}
       ${riadok(naOverenie().length,'firiem čaká na overenie IČO',"act.af('u','st','verify');act.tab('users')")}
       ${riadok(nepotvrdeni(3).length,'účtov nepotvrdilo e-mail ani po 3 dňoch',"act.tab('tools');setTimeout(()=>{const x=document.getElementById('registracie');if(x)x.scrollIntoView({block:'start'})},60)")}
@@ -2631,7 +2652,7 @@ function viewModal(){
   const pz=j?MZDA.rozober(j.pay):null;
   return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()">
     <div class="modal">
-      <h3>${modal.kopia?'Kópia ponuky':j?'Upraviť ponuku':'Nová ponuka'}</h3>
+      <h3>${modal.navrh?'Ponuka od firmy — skontroluj a zverejni':modal.kopia?'Kópia ponuky':j?'Upraviť ponuku':'Nová ponuka'}</h3>
       <form onsubmit="act.saveJob(event)">
         ${me.role==='admin'?admFirmaPole(j):''}
         ${!j?`<details class="paste" ${modal.paste?'open':''}><summary>Máte hotový inzerát? Vložte text a formulár sa vyplní sám</summary>
@@ -2662,7 +2683,7 @@ function viewModal(){
         <label>Benefity (nepovinné)</label><textarea id="j-perks">${j&&j.perks?esc(j.perks):''}</textarea>
         <div class="j-warn" id="j-warn" role="alert" hidden></div>
         <div style="margin-top:1.3rem;display:flex;gap:.7rem">
-          <button class="btn p" type="submit">${j&&!modal.kopia?'Uložiť':'Zverejniť'} →</button>
+          <button class="btn p" type="submit">${j&&!modal.kopia&&!modal.navrh?'Uložiť':'Zverejniť'} →</button>
           <button class="btn g" type="button" onclick="act.closeModal()">Zrušiť</button>
         </div>
       </form>
@@ -2696,7 +2717,7 @@ const AKCIE={
   'firma.overena':'Overil firmu','firma.zrusena':'Zrušil overenie firmy','firma.zamietnuta':'Zamietol overenie firmy',
   'nahlasenie':'Vybavil nahlásenie','nahlasenie.stiahnute':'Stiahol nahlásenú ponuku',
   'potvrdenie.znova':'Poslal potvrdenie registrácie znova','nepotvrdene.zmazane':'Zmazal nepotvrdené účty',
-  'domena.zakazana':'Zakázal doménu','domena.povolena':'Povolil doménu'
+  'domena.zakazana':'Zakázal doménu','domena.povolena':'Povolil doménu','navrh.zamietnuty':'Zamietol ponuku od firmy'
 };
 const firmyZoznam=()=>(R.users||[]).filter(u=>u.role==='company')
   .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'sk'));
@@ -2722,19 +2743,22 @@ async function logA(akcia,ciel,detail){
 async function loadAdminExtra(){
   if(!me||me.role!=='admin'||!me.real||!sb)return;
   const tichy=p=>p.then(r=>r,()=>({error:{message:'sieť'}}));
-  const [em,oz,lg,fs,rp,dm]=await Promise.all([
+  const [em,oz,lg,fs,rp,dm,nv]=await Promise.all([
     tichy(sb.rpc('jobsy_admin_users')),
     tichy(sb.from('site_settings').select('*').eq('key','oznam')),
     tichy(sb.from('admin_log').select('*').order('at',{ascending:false}).limit(100)),
     tichy(sb.rpc('jobsy_firm_stats')),
     tichy(sb.from('reports').select('*').order('at',{ascending:false}).limit(300)),
-    tichy(sb.from('signup_blocked_domains').select('*').order('at',{ascending:false}).limit(500))
+    tichy(sb.from('signup_blocked_domains').select('*').order('at',{ascending:false}).limit(500)),
+    tichy(sb.rpc('jobsy_navrhy_admin'))
   ]);
   const icoStlpec=!(R.users||[]).length||(R.users||[]).some(u=>'ico_ok' in u);
   ADM.zdravie={emaily:!em.error,oznam:!oz.error,zaznam:!lg.error,garancia:!fs.error,pocty:!!R.stats,overenie:!rp.error&&icoStlpec};
   ADM.reports=!rp.error&&Array.isArray(rp.data)?rp.data:[];
   ADM.domeny=!dm.error&&Array.isArray(dm.data)?dm.data:[];
   ADM.zdravie.domeny=!dm.error;
+  ADM.navrhy=!nv.error&&Array.isArray(nv.data)?nv.data:[];
+  ADM.zdravie.navrhy=!nv.error;
   if(!em.error&&Array.isArray(em.data)){ADM.emails={};em.data.forEach(x=>{if(x&&x.id)ADM.emails[x.id]=x;});}
   if(!oz.error)ADM.oznam=(oz.data&&oz.data[0]&&oz.data[0].value)||null;
   if(!lg.error)ADM.log=lg.data||[];
@@ -2870,6 +2894,7 @@ function viewTools(){
   const sqlOk=z.emaily&&z.oznam&&z.zaznam&&z.garancia&&z.overenie&&z.domeny;
   return `${hlavickaAdmin('Nástroje','Nahlásenia, oznam na webe, hromadné správy, export a záznam zmien.')}
   <div class="adm-grid tools">
+    ${panelNavrhy()}
     ${panelNahlasenia()}
     ${panelRegistracie()}
     ${panelRecenzie()}
@@ -3187,6 +3212,59 @@ function sekciaOverenie(u){
   </div>`;
 }
 
+/* ---------- ponuky od firiem bez registrácie (pre-firmy.html → /api/navrh) ---------- */
+const navrhyCakaju=()=>(ADM.navrhy||[]).filter(n=>n.stav==='potvrdeny');
+function panelNavrhy(){
+  const z=ADM.zdravie||{},all=ADM.navrhy||[],cak=navrhyCakaju();
+  const nep=all.filter(n=>n.stav==='novy').length;
+  const hist=all.filter(n=>n.stav==='zverejneny'||n.stav==='zamietnuty').slice(0,6);
+  const riadky=(n,k)=>[['IČO',n.ico],['Kontakt',n.kontakt],['E-mail',n.email],['Telefón',n.telefon],['Mesto',n.city],['Typ',n.type],['Mzda',n.pay],['Čas',n.when_txt]]
+    .filter(x=>x[1]).map(x=>`<span><i>${x[0]}</i>${esc(x[1])}</span>`).join('');
+  return `<div class="panel" id="navrhy">
+    <div class="adm-h"><b>Ponuky od firiem</b><span>${z.navrhy===false?'spusti SQL (časť 21)':cak.length?cak.length+' na zverejnenie':'nič nečaká'}</span></div>
+    <div class="hint" style="margin-top:0">Firmy ich poslali cez <a href="pre-firmy.html" target="_blank" rel="noopener">formulár bez registrácie</a> a potvrdili e-mail. Po zverejnení dostane firma e-mail s odkazom. Prihlášky prídu tebe — prepošli ich firme.</div>
+    ${cak.length?`<ul class="nv-list">${cak.map(n=>`<li>
+      <div class="nv-t"><b>${esc(n.title)}</b><small>${esc(n.firma)} · ${esc(n.cat||'')} · ${kedy(new Date(n.potvrdene_at||n.created_at).getTime())}</small></div>
+      <div class="nv-d">${riadky(n)}</div>
+      <p class="nv-p">${esc(n.descr||'')}</p>
+      <div class="rep-acts"><button class="btn p s" onclick="act.admNavrhOtvor(${n.id})">Skontrolovať a zverejniť</button>
+        <button class="btn no s" id="nv-z-${n.id}" onclick="act.admNavrhZamietni(${n.id})">Zamietnuť</button>
+        <a class="btn g s" href="mailto:${esc(n.email)}?subject=${encodeURIComponent('Vaša ponuka na Jobsy.sk: '+n.title)}">Napísať firme</a></div></li>`).join('')}</ul>`:''}
+    ${nep?`<div class="hint">${pl(nep,'ponuka čaká','ponuky čakajú','ponúk čaká')} na potvrdenie e-mailu firmou. Nepotvrdené sa po 14 dňoch zmažú.</div>`:''}
+    ${hist.length?`<div class="dr-sec-h" style="margin-top:1rem"><b>Naposledy vybavené</b></div><ul class="nv-hist">${hist.map(n=>`<li><span class="tag ${n.stav==='zverejneny'?'act':'off'}">${n.stav==='zverejneny'?'zverejnená':'zamietnutá'}</span>
+      <span>${n.job_id&&n.stav==='zverejneny'?`<a href="/ponuka/${n.job_id}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} · ${esc(n.firma)}</span>${n.stav==='zverejneny'&&!n.oznamene_at?`<button class="btn g s" onclick="act.admNavrhOznam(${n.id})">Poslať firme e-mail</button>`:''}</li>`).join('')}</ul>`:''}
+  </div>`;
+}
+Object.assign(window.act,{
+  admNavrhOtvor(id){
+    const n=(ADM.navrhy||[]).find(x=>x.id===id);if(!n)return;
+    const city=CITIES.indexOf(n.city)>=0?n.city:'Iné mesto';
+    const desc=(n.descr||'')+(city!==n.city&&n.city?`\n\nMiesto práce: ${n.city}`:'');
+    modal={type:'job',job:{title:n.title||'',desc,pay:n.pay||'',cat:CATS.indexOf(n.cat)>=0?n.cat:'Iné',city,type:n.type||'',
+      when:n.when_txt||'',start:'',spots:1,tasks:'',reqs:'',perks:'',companyName:n.firma||'',active:true},navrh:id,spat:null};
+    render();
+  },
+  async admNavrhZamietni(id){
+    const b=document.getElementById('nv-z-'+id);
+    /* bez okna prehliadača: prvý klik sa opýta, druhý zamietne */
+    if(b&&!b.dataset.ok){b.dataset.ok='1';b.textContent='Naozaj zamietnuť?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Zamietnuť';}},4000);return;}
+    const {error}=await sb.rpc('jobsy_navrh_stav',{p_id:id,p_stav:'zamietnuty',p_job:null});
+    if(error){toast('Nepodarilo sa: '+error.message,true);return;}
+    const n=(ADM.navrhy||[]).find(x=>x.id===id);if(n)n.stav='zamietnuty';
+    logA('navrh.zamietnuty',n?n.title:id,{firma:n?n.firma:''});toast('Ponuka zamietnutá. Ak chceš, napíš firme prečo.');render();
+  },
+  async admNavrhOznam(id){
+    const tok=((await sb.auth.getSession()).data.session||{}).access_token;
+    if(!tok){toast('Prihlás sa znova.',true);return;}
+    let ok=false;
+    try{const r=await fetch('/api/navrh',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({akcia:'oznam',id})});
+      const j=await r.json().catch(()=>({}));ok=r.ok&&j.ok;}catch(e){}
+    const n=(ADM.navrhy||[]).find(x=>x.id===id);
+    if(ok&&n)n.oznamene_at=new Date().toISOString();
+    toast(ok?'Firme sme poslali e-mail s odkazom na ponuku':'E-mail firme sa nepodarilo poslať — skús to znova v Nástrojoch.',!ok);render();
+    return ok;
+  }
+});
 function panelNahlasenia(){
   const all=ADM.reports||[],open=all.filter(r=>!r.done);
   const jb=id=>(R.alljobs||[]).find(j=>String(j.id)===String(id));

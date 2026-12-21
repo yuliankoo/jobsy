@@ -201,6 +201,8 @@ h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw
 footer{max-width:880px;margin:0 auto;padding:0 clamp(18px,5vw,40px) 140px;color:var(--mute);font-size:.82rem}
 footer a{margin-right:1rem}
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="top"><a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>

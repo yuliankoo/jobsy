@@ -70,6 +70,71 @@ function email(a, jobs) {
   };
 }
 
+/* ---------- strážca bez registrácie (tabuľka odbery, /api/odber) ---------- */
+const OD = require('./odber');
+const OT = {
+  sk: { stit: 'Strážca ponúk', nad: n => `Pribudl${n === 1 ? 'a' : n <= 4 ? 'i' : 'o'} ${n} ${pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk')}`,
+        pred: (n, p) => n + ' ' + pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk') + ' · ' + p, tl: 'Pozrieť ponuky', dalsie: z => `a ${z} ${pl(z, 'ďalšia', 'ďalšie', 'ďalších')} na webe`,
+        preco: p => `Tento e-mail ti posielame, lebo si si na Jobsy.sk zapol strážcu ponúk „${p}“. Prichádza najviac raz denne a len keď pribudne niečo nové.`,
+        odhl: 'Odhlásiť sa', reg: 'Vytvoriť profil zadarmo', u: '/ponuky.html', app: '/app.html?lang=sk' },
+  en: { stit: 'Job alerts', nad: n => `${n} new ${n === 1 ? 'job' : 'jobs'}`, pred: (n, p) => `${n} new ${n === 1 ? 'job' : 'jobs'} · ${p}`,
+        tl: 'Browse jobs', dalsie: z => `and ${z} more on the website`,
+        preco: p => `You receive this email because you turned on the Jobsy.sk job alert “${p}”. It comes at most once a day and only when something new is posted.`,
+        odhl: 'Unsubscribe', reg: 'Create a free profile', u: '/ponuky-en.html', app: '/app.html?lang=en' },
+  uk: { stit: 'Сповіщення про вакансії', nad: n => `Нових вакансій: ${n}`, pred: (n, p) => `Нових вакансій: ${n} · ${p}`,
+        tl: 'Переглянути вакансії', dalsie: z => `і ще ${z} на сайті`,
+        preco: p => `Ви отримуєте цей лист, бо ввімкнули на Jobsy.sk сповіщення «${p}». Він приходить не частіше ніж раз на день і лише тоді, коли з’являється щось нове.`,
+        odhl: 'Відписатися', reg: 'Створити профіль безкоштовно', u: '/ponuky-ua.html', app: '/app.html?lang=uk' }
+};
+function emailOdber(a, jobs) {
+  const j = OT[a.jazyk] ? a.jazyk : 'sk', t = OT[j], p = OD.popis(a, j);
+  const n = jobs.length, ukaz = jobs.slice(0, 10), zvysok = n - ukaz.length;
+  const odhl = WEB + '/api/odber?zrus=' + a.token + '&l=' + j;
+  const riadky = ukaz.map(x => E.ponuka({ nazov: x.title, odkaz: WEB + odkaz(x),
+    info: [x.company, x.city, x.type].filter(Boolean).join(' · '), mzda: x.pay ? MZDA.kratko(x.pay) : '' })).join('');
+  const html = E.obal({
+    stitok: t.stit, nadpis: t.nad(n), pod: p,
+    telo: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riadky}</table>` +
+      (zvysok > 0 ? `<div style="color:${E.FARBA.tlmena};font-size:14px;padding:6px 0 4px">${t.dalsie(zvysok)}</div>` : ''),
+    tlacidlo: t.tl, odkaz: WEB + t.u, druhy: [t.reg + ' →', WEB + t.app], preco: t.preco(p), pata: [[t.odhl, odhl]]
+  });
+  const text = `${t.stit} Jobsy.sk — ${p}\n\n` +
+    ukaz.map(x => `${x.title}\n${[x.company, x.city, x.type].filter(Boolean).join(' · ')}${x.pay ? '\n' + MZDA.kratko(x.pay) : ''}\n${WEB + odkaz(x)}`).join('\n\n') +
+    `\n\n${t.odhl}: ${odhl}\n`;
+  return { from: 'Jobsy.sk <info@jobsy.sk>', to: [a.email], reply_to: 'info@jobsy.sk', subject: t.pred(n, p), html, text, headers: E.odhlasenie(odhl) };
+}
+
+async function odbery(tajne, kluc, nanecisto) {
+  const d = await rpc('jobsy_odber_davka', { p_token: tajne });
+  const zoz = (d && d.odbery) || [], jobs = (d && d.jobs) || [];
+  const posli = [], bezNovych = [];
+  for (const a of zoz) {
+    const m = jobs.filter(j => sedi(a, j));
+    if (m.length) posli.push({ a, mail: emailOdber(a, m), n: m.length });
+    else bezNovych.push(a.id);
+  }
+  if (nanecisto) return { odberov: zoz.length, emailov: posli.length,
+    ukazka: posli.slice(0, 5).map(p => ({ komu: p.a.email.replace(/^(.).*@/, '$1…@'), predmet: p.mail.subject, ponuk: p.n })) };
+  const hotove = bezNovych.slice(), chyby = [];
+  let odoslane = 0;
+  for (let i = 0; i < posli.length; i += 100) {
+    const kus = posli.slice(i, i + 100);
+    try {
+      const r = await fetch('https://api.resend.com/emails/batch', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + kluc, 'Content-Type': 'application/json',
+          'Idempotency-Key': 'odber-' + new Date().toISOString().slice(0, 10) + '-' + kus.map(p => p.a.id).join('.').slice(0, 200) },
+        body: JSON.stringify(kus.map(p => p.mail))
+      });
+      if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+      kus.forEach(p => hotove.push(p.a.id));
+      odoslane += kus.length;
+    } catch (e) { chyby.push(e.message); }
+  }
+  if (hotove.length) await rpc('jobsy_odber_hotovo', { p_token: tajne, p_ids: hotove });
+  return { odberov: zoz.length, odoslane, bezNovych: bezNovych.length, chyby };
+}
+
 async function rpc(fn, body) {
   const r = await fetch(SB + '/rest/v1/rpc/' + fn, {
     method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
@@ -129,8 +194,13 @@ module.exports = async (req, res) => {
   try { pripomienky = await UPOZ.rannePripomienky(tajne, nanecisto); }
   catch (e) { pripomienky = { chyba: e.message.slice(0, 200) }; }
 
+  /* odbery bez registrácie (samostatne — chyba tu neovplyvní strážcov ani pripomienky) */
+  let bezUctu;
+  try { bezUctu = await odbery(tajne, kluc, nanecisto); }
+  catch (e) { bezUctu = { chyba: e.message.slice(0, 200) }; }
+
   if (nanecisto) {
-    return json(res, 200, { nanecisto: true, pripomienky, strazcov: alerts.length, novychPonuk: jobs.length,
+    return json(res, 200, { nanecisto: true, pripomienky, bezUctu, strazcov: alerts.length, novychPonuk: jobs.length,
       emailov: posli.length, ukazka: posli.slice(0, 5).map(p => ({ komu: p.a.email.replace(/^(.).*@/, '$1…@'), predmet: p.mail.subject, ponuk: p.n })) });
   }
 
@@ -152,7 +222,7 @@ module.exports = async (req, res) => {
   }
   try { if (hotove.length) await rpc('jobsy_straz_hotovo', { p_token: tajne, p_ids: hotove }); }
   catch (e) { chyby.push(e.message); }
-  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby, pripomienky });
+  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby, pripomienky, bezUctu });
 };
 module.exports.sedi = sedi;
 module.exports.email = email;
