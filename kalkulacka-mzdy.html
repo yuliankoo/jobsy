@@ -57,9 +57,11 @@
 .vysl{position:sticky;top:92px}
 .vysl .card{padding:clamp(1.3rem,3vw,2rem)}
 .netto small{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.netto .n{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,7vw,4.2rem);letter-spacing:-.05em;line-height:1.02;color:var(--sunTx);margin-top:.35rem;
-  font-variant-numeric:tabular-nums}
-.netto .n i{font-style:normal;font-size:.45em;color:var(--mute);margin-left:.3rem;letter-spacing:-.02em}
+.netto .n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem;font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,4.4vw,3.3rem);
+  letter-spacing:-.05em;line-height:1.05;color:var(--sunTx);margin-top:.35rem;font-variant-numeric:tabular-nums}
+.netto .n span{white-space:nowrap}
+.netto .n i{font-style:normal;font-size:.42em;color:var(--mute);letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:900px){.netto .n{font-size:clamp(2.2rem,10vw,3.4rem)}}
 .netto .rok{color:var(--mute);font-size:.88rem;margin-top:.2rem}
 .pas{display:flex;height:14px;border-radius:100px;overflow:hidden;margin:1.4rem 0 .7rem;background:var(--soft)}
 .pas i{display:block;height:100%;transition:width .6s var(--ez)}
