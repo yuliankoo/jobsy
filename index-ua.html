@@ -2259,7 +2259,8 @@ try{
   function zivo(){
     var el=document.getElementById('deckLive');if(!el)return;
     var t=0;Object.keys(J()).forEach(function(k){var c=new Date(J()[k].created_at).getTime();if(c>t)t=c;});
-    if(!t){el.textContent='';return;}
+    /* ukazuje sa len vtedy, keď pribudla ponuka za posledný týždeň */
+    if(!t||Date.now()-t>7*864e5){el.textContent='';return;}
     var d=Math.floor((Date.now()-t)/864e5),s=d<=0?TX.dnes:d===1?TX.vcera:d<7?TX.dni.replace('{n}',d):TX.tyz.replace('{n}',Math.floor(d/7));
     el.textContent=TX.nove.replace('{t}',s);
   }
