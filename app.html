@@ -545,6 +545,7 @@ img,svg,video,canvas{max-width:100%}
   .uchip .nm{max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .uchip .role{font-size:9.5px;white-space:nowrap;letter-spacing:.04em}
   .uchip .nm{max-width:24vw}
+  @media(max-width:350px){.uchip .role{display:none}}
   .uchip .out{width:34px;height:34px;justify-content:center;border:1px solid var(--rule);border-radius:50%;
     text-decoration:none;color:var(--paper)}
   .uchip .out svg{display:block}
@@ -991,7 +992,22 @@ img,svg,video,canvas{max-width:100%}
 .hod-v b{color:var(--sun);font-weight:600;white-space:nowrap}
 .hod>.hint{margin:.8rem 0 0}
 :root[data-theme="light"] .hod-p b,:root[data-theme="light"] .hod-v b,:root[data-theme="light"] .pen-p b,:root[data-theme="light"] .hod-d.nad .hod-p{color:#8A5A00}
-.pen-fr.dva{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pen-r{margin:.9rem 0 0;font-size:.98rem;line-height:1.5;color:var(--paper)}
+.pen-r b{color:var(--sun);font-weight:600}
+:root[data-theme="light"] .pen-r b{color:#8A5A00}
+.pen-zle{color:var(--bad)}.pen-ok{color:var(--ok)}
+.panel.pen-mes{margin-bottom:1rem;padding:1.35rem 1.4rem 1.2rem}
+.pen-f{scroll-margin-top:110px}
+.pen-st .lnk{color:var(--sun);padding-left:0;margin-left:0}
+:root[data-theme="light"] .pen-st .lnk{color:#8A5A00}
+.pen-mes .hod-g{margin:.9rem 0 .8rem}
+.pen-mes .hod-d{gap:.4rem}
+.pen-c2{font-size:clamp(1.35rem,2.4vw,1.75rem)}
+.pen-mes .tbl{margin:0 0 .6rem}
+@media(min-width:761px) and (max-width:1050px){.pen-mes .tbl td,.pen-mes .tbl th{white-space:normal;padding-left:.4rem;padding-right:.4rem;font-size:.86rem}.pen-mes .tbl th{font-size:9px;letter-spacing:.06em}}
+.pen-st{display:flex;flex-direction:column;gap:.1rem;align-items:flex-start}
+.pen-st small{font-size:.8rem}
+.pen-mes .tbl td:not(:first-child):not(:nth-child(2)){font-variant-numeric:tabular-nums}
 .hod-e{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:.7rem;align-items:end;margin:0 0 1rem;padding:1rem;border:1px solid var(--rule);border-radius:16px}
 .hod-e label{margin-top:0}
 .hod-b{display:flex;gap:.4rem}
@@ -1000,7 +1016,13 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:760px){
   .pen-fr{grid-template-columns:1fr 1fr}
   .pen-fr>div:first-child{grid-column:1/-1}
-  .pen-fr.dva>div:first-child{grid-column:auto}
+  .pen-st{align-items:flex-end;text-align:right}
+  .panel.pen-mes{padding:1.15rem 1.1rem;background:linear-gradient(180deg,rgba(30,27,52,.55),rgba(14,12,26,.7));border:1px solid var(--rule)}
+  :root[data-theme="light"] .panel.pen-mes{background:var(--panel)}
+  .pen-mes .hod-g{gap:.45rem}
+  .pen-mes .hod-d{flex-direction:row;align-items:center;justify-content:space-between;padding:.75rem .9rem}
+  .pen-c2{font-size:1.15rem}
+  .pen-mes .tbl tr{background:var(--panel2);box-shadow:none}
   .pen-z .tbl td,.pen-z .tbl th{white-space:normal}
 }
 /* firma: skúšobné zmeny a súrne pri ponuke */
@@ -1167,7 +1189,7 @@ var NETTO=(function(){
     var p=P[rok()],sp=r2(Math.max(0,g-p.oop)*0.07),zd=g-sp,t=dan(Math.max(0,zd-nczd(zd,p)),p);
     return {cista:r2(g-sp-t),odvody:sp,dan:t};
   }
-  return {zamestnanec:zamestnanec,student:student,rok:rok,par:function(){return P[rok()];}};
+  return {zamestnanec:zamestnanec,student:student,rok:rok,par:function(){return P[rok()];},P:P,dan:dan,nczd:nczd};
 })();
 /* kategórie: oprava hodnôt, ktoré uložil automatický prekladač prehliadača */
 var KAT_OPRAVA={'Nəqliyyat və logistika':'Doprava a logistika'};
@@ -3860,6 +3882,45 @@ try{
 const uaOn=()=>LANG!=='sk'&&(!me||me.role==='worker');   /* preklad je zapnutý (EN alebo UA) */
 const domovUrl=()=>uaOn()?(LANG==='uk'?'index-ua.html':'index-en.html'):'index.html';
 const UK={
+ /* hodinovka a čistá v peňaženke */
+ 'Tento mesiac máš zarobené':'Цього місяця ви заробили',
+ 'v hrubom':'брутто',
+ 'v hrubom.':'брутто.',
+ ', asi':', приблизно',
+ 'v čistom':'чистими',
+ 'Hodinovka v hrubom (€)':'Погодинна ставка брутто (€)',
+ 'napr. 6':'напр. 6',
+ 'Prišlo v čistom (€)':'Отримано чистими (€)',
+ 'napr. 270':'напр. 270',
+ 'V hrubom (€)':'Брутто (€)',
+ 'dopočítame':'порахуємо',
+ 'V hrubom':'Брутто',
+ 'V čistom':'Чистими',
+ 'V čistom asi':'Чистими приблизно',
+ 'Zárobok po mesiacoch':'Заробіток за місяцями',
+ 'Zarobené v hrubom':'Зароблено брутто',
+ 'V čistom vychádza asi':'Чистими виходить приблизно',
+ 'Prišlo na účet':'Надійшло на рахунок',
+ 'Mesiac':'Місяць',
+ 'Odvody a daň':'Внески та податок',
+ 'Prišlo':'Надійшло',
+ 'Zapísať výplatu':'Записати виплату',
+ 'sedí':'збігається',
+ 'menej o':'менше на',
+ 'viac o':'більше на',
+ 'Prišlo menej, než vychádza? Pozri si výplatnú pásku a opýtaj sa firmy, z čoho rozdiel je.':'Надійшло менше, ніж виходить? Перегляньте розрахунковий листок і запитайте компанію, звідки різниця.',
+ 'Vyhlásenie na nezdaniteľnú časť mám podpísané u':'Заяву на неоподатковувану частину я підписав(-ла) в',
+ 'S vyhlásením z malej brigády neplatíš daň. Podpísať ho môžeš len u jednej firmy naraz. Bez neho ti strhnú 19 % a peniaze si vypýtaš späť po skončení roka.':'Із заявою з невеликого підробітку податок не платиться. Підписати її можна лише в однієї компанії одночасно. Без неї утримають 19 %, а гроші можна повернути після закінчення року.',
+ 'Je to menej ako minimálna mzda':'Це менше за мінімальну зарплату',
+ 'na hodinu.':'за годину.',
+ 'Zo zapísaných hodín:':'Із записаних годин:',
+ 'V čistom má prísť asi':'Чистими має надійти приблизно',
+ 'V hrubom je to asi':'Брутто це приблизно',
+ 'Orientačný prehľad z čísel, ktoré zadáš. Čistá suma je odhad, presnú máš na výplatnej páske. Limity a sadzby: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.':'Орієнтовний огляд за вашими даними. Чиста сума приблизна, точна є в розрахунковому листку. Ліміти та ставки: Трудовий кодекс Словаччини (години), Соціальна страхова компанія та Фінансове управління СР.',
+ 'Najprv zapíš hodiny alebo výplatu s typom „Dohoda o brigádnickej práci študentov“.':'Спочатку запишіть години або виплату з типом «Угода про студентський підробіток».',
+ 'Hodinovku napíš v eurách, napr. 6.':'Ставку напишіть у євро, напр. 6.',
+ 'Napíš, koľko ti prišlo v čistom, alebo sumu v hrubom.':'Напишіть, скільки ви отримали чистими, або суму брутто.',
+ 'Čistá suma nemôže byť vyššia ako hrubá.':'Чиста сума не може бути більшою за брутто.',
  /* hodiny v peňaženke */
  'Tento týždeň':'Цього тижня',
  'tento mesiac':'цього місяця',
@@ -4070,6 +4131,45 @@ const UK_PAT=[
 const UK_JEDN=[[/€ \/ mes\b/g,'€ / міс'],[/€ \/ h\b/g,'€ / год'],[/€ \/ deň\b/g,'€ / день'],[/€ jednorazovo/g,'€ разово'],
   [/\+ provízia\b/g,'+ комісія'],[/\+ príplatky\b/g,'+ надбавки'],[/\+ prémie\b/g,'+ премії'],[/\bod (?=\d)/g,'від ']];
 const EN={
+ /* hodinovka a čistá v peňaženke */
+ 'Tento mesiac máš zarobené':'This month you’ve earned',
+ 'v hrubom':'gross',
+ 'v hrubom.':'gross.',
+ ', asi':', about',
+ 'v čistom':'net',
+ 'Hodinovka v hrubom (€)':'Hourly rate, gross (€)',
+ 'napr. 6':'e.g. 6',
+ 'Prišlo v čistom (€)':'Received, net (€)',
+ 'napr. 270':'e.g. 270',
+ 'V hrubom (€)':'Gross (€)',
+ 'dopočítame':'we’ll work it out',
+ 'V hrubom':'Gross',
+ 'V čistom':'Net',
+ 'V čistom asi':'Net, approx.',
+ 'Zárobok po mesiacoch':'Earnings by month',
+ 'Zarobené v hrubom':'Earned, gross',
+ 'V čistom vychádza asi':'That’s about, net',
+ 'Prišlo na účet':'Received',
+ 'Mesiac':'Month',
+ 'Odvody a daň':'Contributions and tax',
+ 'Prišlo':'Received',
+ 'Zapísať výplatu':'Add pay',
+ 'sedí':'matches',
+ 'menej o':'less by',
+ 'viac o':'more by',
+ 'Prišlo menej, než vychádza? Pozri si výplatnú pásku a opýtaj sa firmy, z čoho rozdiel je.':'Received less than expected? Check your payslip and ask the company what the difference is.',
+ 'Vyhlásenie na nezdaniteľnú časť mám podpísané u':'I signed the tax allowance declaration with',
+ 'S vyhlásením z malej brigády neplatíš daň. Podpísať ho môžeš len u jednej firmy naraz. Bez neho ti strhnú 19 % a peniaze si vypýtaš späť po skončení roka.':'With the declaration you pay no tax on a small side job. You can sign it with only one company at a time. Without it, 19 % is withheld and you can claim it back after the year ends.',
+ 'Je to menej ako minimálna mzda':'That’s below the minimum wage of',
+ 'na hodinu.':'an hour.',
+ 'Zo zapísaných hodín:':'From your logged hours:',
+ 'V čistom má prísť asi':'You should receive about, net:',
+ 'V hrubom je to asi':'Gross, that’s about',
+ 'Orientačný prehľad z čísel, ktoré zadáš. Čistá suma je odhad, presnú máš na výplatnej páske. Limity a sadzby: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.':'An approximate overview from the numbers you enter. The net amount is an estimate, the exact one is on your payslip. Limits and rates: Slovak Labour Code (hours), Social Insurance Agency and Financial Administration of the SR.',
+ 'Najprv zapíš hodiny alebo výplatu s typom „Dohoda o brigádnickej práci študentov“.':'First add hours or pay with the type “Student work agreement”.',
+ 'Hodinovku napíš v eurách, napr. 6.':'Enter the hourly rate in euros, e.g. 6.',
+ 'Napíš, koľko ti prišlo v čistom, alebo sumu v hrubom.':'Enter how much you received net, or the gross amount.',
+ 'Čistá suma nemôže byť vyššia ako hrubá.':'Net can’t be higher than gross.',
  /* hodiny v peňaženke */
  'Tento týždeň':'This week',
  'tento mesiac':'this month',
@@ -4327,7 +4427,7 @@ window.act.jazyk=jazykPrepni;
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penDoh:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
+  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */
@@ -4380,6 +4480,41 @@ function hodCitaj(t){
   if(m){const a=+m[1]*60+(+m[2]||0),b=+m[3]*60+(+m[4]||0);if(a>1440||b>1440||(+m[2]||0)>59||(+m[4]||0)>59)return null;return Math.round(((b-a+1440)%1440)/6)/10||null;}
   if(m=/^(\d{1,3}):(\d{2})$/.exec(t))return +m[2]<60?Math.round((+m[1]+m[2]/60)*10)/10:null;
   return /^\d{1,3}(\.\d+)?$/.test(t)?Math.round(parseFloat(t)*10)/10||null:null;
+}
+/* ČISTÁ Z HRUBEJ za mesiac u jednej firmy. Odvody pracovníka v roku 2026:
+   študentská dohoda 7 % zo sumy nad odvodovou úľavou (zdravotné platí štát), dohoda o pracovnej činnosti a pracovný pomer 9,4 % + 5 %,
+   dohoda o vykonaní práce (nepravidelný príjem) 7 % + 5 %, sezónna 4,4 % + 5 % a ďalších 5 % zo sumy nad 762 €.
+   ul = úľava u tejto firmy, vy = podpísané vyhlásenie (nezdaniteľná časť). null = nevieme odhadnúť. */
+const SEZ_OOP=762,p2=x=>Math.round((x+1e-9)*100)/100;
+function penCista(g,typ,rok,ul,vy){
+  const p=NETTO.P[rok];if(!p||!(g>=0)||!/^(dobps|dopc|dovp|sezon|pp)$/.test(typ))return null;
+  const od=typ==='dobps'?p2(Math.max(0,g-(ul?p.oop:0))*.07):typ==='dovp'?p2(g*.07)+p2(g*.05):typ==='sezon'?p2(g*.044+Math.max(0,g-SEZ_OOP)*.05)+p2(g*.05):p2(g*.094)+p2(g*.05);
+  const zd=g-od,dan=NETTO.dan(Math.max(0,zd-(vy?NETTO.nczd(zd,p):0)),p);
+  return {cista:p2(g-od-dan),odvody:p2(od),dan:p2(dan)};
+}
+/* hrubá, z ktorej vyjde táto čistá */
+function penHruba(c,typ,rok,ul,vy){
+  if(!penCista(1,typ,rok,ul,vy))return null;
+  let a=c,b=c*2.2+50;for(let i=0;i<60;i++){const m=(a+b)/2;if(penCista(m,typ,rok,ul,vy).cista<c)a=m;else b=m;}return p2(b);
+}
+/* záznamy → jeden riadok za mesiac, firmu a typ zmluvy */
+const penYm=r=>String(r.druh==='zmena'?r.datum:r.za_mesiac||r.datum).slice(0,7);
+function penSkupiny(z,ulFn,vyFn){
+  const M=new Map();
+  z.forEach(r=>{const ym=penYm(r),k=ym+'|'+fnNorm(r.firma)+'|'+r.dohoda;let g=M.get(k);
+    if(!g)M.set(k,g={ym,firma:r.firma,typ:r.dohoda,zaz:[],zm:0,zmHod:0,bez:0,vy:0,presna:true,pocet:0,prislo:null});
+    g.zaz.push(r);
+    if(r.druh==='zmena'){if(r.sadzba){g.zm=p2(g.zm+p2(r.hodiny*r.sadzba));g.zmHod+=r.hodiny;}else g.bez+=r.hodiny;}
+    else{g.pocet++;g.vy=p2(g.vy+(r.suma||0));if(r.hruba_odhad)g.presna=false;if(r.cista!=null)g.prislo=p2((g.prislo||0)+r.cista);}});
+  return [...M.values()].map(g=>{
+    const rok=+g.ym.slice(0,4),ul=ulFn(g,rok),vy=vyFn(g,rok);
+    g.hodiny=hodMesiac(g.zaz,g.ym);g.presna=g.presna&&g.pocet>0;
+    g.hruba=g.presna?g.vy:Math.max(g.zm,g.vy);
+    const c=g.hruba?penCista(g.hruba,g.typ,rok,ul,vy):null;g.cista=c?c.cista:null;g.zrazky=c?p2(c.odvody+c.dan):null;
+    /* porovnať sa dá len to, čo nevzniklo z čistej sumy */
+    const zaklad=g.presna?g.vy:g.zm,o=zaklad&&!(g.bez&&!g.presna)?penCista(zaklad,g.typ,rok,ul,vy):null;
+    g.rozdiel=o&&g.prislo!=null?p2(g.prislo-o.cista):null;g.sedi=g.rozdiel!=null&&Math.abs(g.rozdiel)<=Math.max(1,o.cista*.01);
+    return g;}).sort((a,b)=>a.ym<b.ym?1:a.ym>b.ym?-1:b.hruba-a.hruba);
 }
 /* HODINY-KONIEC */
 const PEN_DOH=[['dobps','Dohoda o brigádnickej práci študentov'],['dopc','Dohoda o pracovnej činnosti'],
@@ -4539,28 +4674,36 @@ async function loadPen(){
     sb.from('penazenka_ulava').select('*')]);
   const c=await sb.from('penazenka_dohody').select('*').then(r=>r.error?[]:r.data||[],()=>[]);
   FN.penDoh={};c.forEach(r=>{FN.penDoh[fnNorm(r.firma)]={firma:r.firma,od:r.od,do:r.do_dna};});
+  const cis=x=>x==null?null:+x;
   if(a.error){FN.penErr=/penazenka|schema cache|does not exist/i.test(a.error.message)?'sql':a.error.message;FN.pen=[];FN.penUl={};return;}
-  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma||0,druh:r.druh||'vyplata',hodiny:r.hodiny==null?null:+r.hodiny}));
-  FN.penUl={};(b.data||[]).forEach(r=>{FN.penUl[r.rok]=r.firma;});
+  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma||0,druh:r.druh||'vyplata',hodiny:cis(r.hodiny),sadzba:cis(r.sadzba),cista:cis(r.cista)}));
+  FN.penUl={};FN.penVy={};(b.data||[]).forEach(r=>{FN.penUl[r.rok]=r.firma||'';if(r.vyhlasenie!=null)FN.penVy[r.rok]=r.vyhlasenie;});
 }
+/* u koho má úľavu a u koho vyhlásenie; kým si nevyberie, berieme hlavnú firmu roka */
+function penHlavna(rok,len){const m={};(FN.pen||[]).forEach(r=>{if(+penYm(r).slice(0,4)!==rok||(len&&r.dohoda!==len))return;const k=fnNorm(r.firma);(m[k]=m[k]||{f:r.firma,n:0}).n++;});return (Object.values(m).sort((a,b)=>b.n-a.n)[0]||{f:''}).f;}
+const penUlF=rok=>FN.penUl&&rok in FN.penUl?FN.penUl[rok]:penHlavna(rok,'dobps');
+const penVyF=rok=>FN.penVy&&rok in FN.penVy?FN.penVy[rok]:penUlF(rok)||penHlavna(rok);
+const penUlje=(firma,rok)=>{const f=penUlF(rok);return !!f&&fnNorm(f)===fnNorm(firma);};
+const penVyje=(firma,rok)=>{const f=penVyF(rok);return !!f&&fnNorm(f)===fnNorm(firma);};
 function penSuhrn(rok){
-  const L=PEN_LIM[rok]||null,zaz=(FN.pen||[]).filter(r=>String(r.datum).slice(0,4)===String(rok));
-  const spolu=zaz.reduce((s,r)=>s+r.suma,0);
-  const ulF=FN.penUl&&FN.penUl[rok]?FN.penUl[rok]:'';
-  const mes=Array.from({length:12},()=>0);
-  zaz.forEach(r=>{if(ulF&&r.dohoda==='dobps'&&fnNorm(r.firma)===fnNorm(ulF))mes[+String(r.datum).slice(5,7)-1]+=r.suma;});
-  return {L,zaz,spolu,ulF,mes};
+  const L=PEN_LIM[rok]||null,zaz=(FN.pen||[]).filter(r=>+penYm(r).slice(0,4)===rok);
+  const sk=penSkupiny(zaz,(g,r)=>penUlje(g.firma,r),(g,r)=>penVyje(g.firma,r));
+  const spolu=p2(sk.reduce((x,g)=>x+g.hruba,0)),ulF=penUlF(rok),mes=Array.from({length:12},()=>0);
+  sk.forEach(g=>{if(ulF&&g.typ==='dobps'&&fnNorm(g.firma)===fnNorm(ulF))mes[+g.ym.slice(5)-1]+=g.hruba;});
+  return {L,zaz,sk,spolu,ulF,mes,vyF:penVyF(rok)};
 }
 function penKarta(){
   if(!me||!me.real)return '';
   if(FN.pen===null){loadPen().then(()=>{if(me&&tab==='overview'&&!modal)render();});return '';}
   if(FN.penErr==='sql')return '';
   const rok=new Date().getFullYear(),s=penSuhrn(rok);
-  const vyplaty=s.zaz.filter(r=>r.druh!=='zmena').length,hv=hodVyber(),hp=hv.firma?hodPlan(hv.typ,hv.z,new Date(),hv.doh):null;
+  const teraz=hodS(new Date()).slice(0,7),tm=s.sk.filter(g=>g.ym===teraz&&g.hruba),th=p2(tm.reduce((x,g)=>x+g.hruba,0)),tc=tm.every(g=>g.cista!=null)?p2(tm.reduce((x,g)=>x+g.cista,0)):null;
+  const vyplaty=s.spolu>0,hv=hodVyber(),hp=hv.firma?hodPlan(hv.typ,hv.z,new Date(),hv.doh):null;
   const hodR=hp&&(hp.mes||hp.tyz||hp.rok)?`<span>${hp.tyzMax?`<span>Tento týždeň</span> <b data-nt>${fnCislo(hp.tyz)} / ${hp.tyzMax} h</b>, <span>tento mesiac</span> <b data-nt>${fnCislo(hp.mes)} / ${hp.mesMax} h</b>.`
     :`<span>Tento rok</span> <b data-nt>${fnCislo(hp.rok)} / ${hp.rokMax} h</b>.`}</span>`:'';
+  const zarR=th?`<span><span>Tento mesiac máš zarobené</span> <b data-nt>${fnEur(th)}</b> <span>v hrubom</span>${tc!=null?`<span>, asi</span> <b data-nt>${fnEur(tc)}</b> <span>v čistom</span>`:''}.</span>`:'';
   const obsah=(vyplaty&&s.L)||hodR
-    ?hodR+(!vyplaty||!s.L?'':`<span><span>Tento rok si zarobil(a)</span> <b data-nt>${fnEur(s.spolu)}</b>.
+    ?hodR+zarR+(!vyplaty||!s.L?'':`<span><span>Tento rok si zarobil(a)</span> <b data-nt>${fnEur(s.spolu)}</b>.
       ${s.spolu>s.L.dp?'<span>Prekročil(a) si hranicu pre daňové priznanie.</span>'
         :`<span>Do hranice pre daňové priznanie ti zostáva</span> <b data-nt>${fnEur(s.L.dp-s.spolu)}</b>.`}</span>`)
     :`<span>Zapisuj si hodiny a zárobky z brigád. Uvidíš, koľko hodín ešte môžeš robiť, a postrážime ti odvodovú úľavu aj daňové priznanie.</span>`;
@@ -4572,7 +4715,7 @@ function penKarta(){
 function hodVyber(){
   const vs=(FN.pen||[]).filter(r=>HOD_LIM[r.dohoda]),typ=HOD_LIM[FN.hod.typ]?FN.hod.typ:(vs[0]?vs[0].dohoda:'dobps');
   const firmy=[...new Map(vs.filter(r=>r.dohoda===typ).map(r=>[fnNorm(r.firma),r.firma])).values()];
-  if(typ==='dobps')Object.values(FN.penDoh||{}).forEach(x=>{if(!firmy.some(f=>fnNorm(f)===fnNorm(x.firma)))firmy.push(x.firma);});
+  if(typ==='dobps')Object.values(FN.penDoh||{}).forEach(x=>{if(x.od&&!firmy.some(f=>fnNorm(f)===fnNorm(x.firma)))firmy.push(x.firma);});
   const firma=firmy.find(f=>fnNorm(f)===fnNorm(FN.hod.firma))||firmy[0]||'';
   return {typ,firmy,firma,z:vs.filter(r=>r.dohoda===typ&&fnNorm(r.firma)===fnNorm(firma)),doh:typ==='dobps'&&firma?FN.penDoh[fnNorm(firma)]||null:null};
 }
@@ -4622,12 +4765,62 @@ function penBar(hodnota,limit,zle){
   const p=Math.max(0,Math.min(100,limit?hodnota/limit*100:0));
   return `<div class="pen-bar${zle?' zle':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${Math.round(limit)}" aria-valuenow="${Math.round(hodnota)}"><i style="width:${p}%"></i></div>`;
 }
+/* posledná hodinovka v tejto firme */
+function penSadzba(f){const r=(FN.pen||[]).find(r=>r.sadzba&&fnNorm(r.firma)===fnNorm(f));return r?r.sadzba:0;}
+/* prehľad po mesiacoch: hrubá → čistá → koľko naozaj prišlo */
+function penMesiace(s){
+  const sk=s.sk.filter(g=>g.hodiny||g.hruba);if(!sk.length)return '';
+  const rok=FN.penRok,sum=(z,k)=>p2(z.reduce((x,g)=>x+(g[k]||0),0)),vid=FN.penMesV?sk:sk.slice(0,6);
+  const firmy=[...new Map([s.vyF,...sk.filter(g=>/^(dobps|dopc|dovp|sezon|pp)$/.test(g.typ)).map(g=>g.firma)].filter(Boolean).map(f=>[fnNorm(f),f])).values()];
+  const naz=g=>hodD(g.ym+'-01').toLocaleDateString(fnLoc(),{month:'long'});
+  const stav=g=>{
+    if(g.prislo==null)return g.pocet?'—':`<button class="lnk" type="button" onclick="act.penVyplata('${g.ym}',${g.zaz[0].id})">Zapísať výplatu</button>`;
+    const e=`<b data-nt>${fnEur(g.prislo)}</b>`;
+    if(g.rozdiel==null)return e;
+    if(g.sedi)return e+'<small class="pen-ok">sedí</small>';
+    return e+`<small class="${g.rozdiel<0?'pen-zle':'pen-ok'}"><span>${g.rozdiel<0?'menej o':'viac o'}</span> <span data-nt>${fnEur(Math.abs(g.rozdiel))}</span></small>`;};
+  const chyba=sk.some(g=>g.rozdiel!=null&&!g.sedi&&g.rozdiel<0),cisteV=sk.filter(g=>g.cista!=null);
+  return `<section class="panel rt pen-z pen-mes">
+    <div class="pen-h"><b>Zárobok po mesiacoch</b><span class="pill" data-nt>${rok}</span></div>
+    <div class="hod-g">
+      <div class="hod-d"><span class="hod-n">Zarobené v hrubom</span><b class="hod-c pen-c2" data-nt>${fnEur(sum(sk,'hruba'))}</b></div>
+      <div class="hod-d"><span class="hod-n">V čistom vychádza asi</span><b class="hod-c pen-c2" data-nt>${cisteV.length?fnEur(sum(cisteV,'cista')):'—'}</b></div>
+      <div class="hod-d"><span class="hod-n">Prišlo na účet</span><b class="hod-c pen-c2" data-nt>${fnEur(sum(sk,'prislo'))}</b></div>
+    </div>
+    <table class="tbl"><thead><tr><th>Mesiac</th><th>Firma</th><th>Hodiny</th><th>V hrubom</th><th>Odvody a daň</th><th>V čistom asi</th><th>Prišlo</th></tr></thead><tbody>
+    ${vid.map(g=>`<tr><td><b data-nt>${esc(naz(g))}</b></td><td data-l="Firma" data-nt>${esc(g.firma)}</td><td data-l="Hodiny" data-nt>${g.hodiny?fnCislo(g.hodiny)+' h':'—'}</td>
+      <td data-l="V hrubom" data-nt>${g.hruba?fnEur(g.hruba):'—'}</td><td data-l="Odvody a daň" data-nt>${g.zrazky!=null?(g.zrazky?'− ':'')+fnEur(g.zrazky):'—'}</td>
+      <td data-l="V čistom asi"><b data-nt>${g.cista!=null?fnEur(g.cista):'—'}</b></td><td data-l="Prišlo"><div class="pen-st">${stav(g)}</div></td></tr>`).join('')}</tbody></table>
+    ${vid.length<sk.length?`<button class="btn g s" type="button" onclick="act.penMesV()"><span>Zobraziť všetky</span> <span data-nt>(${sk.length})</span></button>`:''}
+    ${chyba?'<p class="pen-p">Prišlo menej, než vychádza? Pozri si výplatnú pásku a opýtaj sa firmy, z čoho rozdiel je.</p>':''}
+    ${firmy.length?`<label for="pen-vy">Vyhlásenie na nezdaniteľnú časť mám podpísané u</label>
+    <select id="pen-vy" onchange="act.penVyhl(this.value)"><option value="">— nikde —</option>${firmy.map(f=>`<option value="${esc(f)}" ${fnNorm(f)===fnNorm(s.vyF)?'selected':''}>${esc(f)}</option>`).join('')}</select>
+    <p class="hint">S vyhlásením z malej brigády neplatíš daň. Podpísať ho môžeš len u jednej firmy naraz. Bez neho ti strhnú 19 % a peniaze si vypýtaš späť po skončení roka.</p>`:''}
+  </section>`;
+}
+/* riadok pod formulárom: koľko je to v hrubom a v čistom */
+function penHlaska(){
+  const v=i=>{const e=document.getElementById(i);return e?String(e.value).trim():'';},c=t=>{const n=parseFloat(t.replace(/\s/g,'').replace(',','.'));return n>0?n:0;};
+  const firma=v('pen-fi'),typ=v('pen-t');
+  if(FN.penForm!=='vyplata'){
+    const h=hodCitaj(v('pen-hz')),sa=c(v('pen-sa')),d=v('pen-d');if(!sa)return '';
+    const mn=typ==='zivnost'||typ==='ine'?null:TRH.minimum(d?hodD(d):new Date());
+    const zle=mn&&sa<mn.h?`<span class="pen-zle"><span>Je to menej ako minimálna mzda</span> <span data-nt>${fnEur(Math.ceil(mn.h*100)/100)}</span> <span>na hodinu.</span></span>`:'';
+    if(!h)return zle;
+    return `<span data-nt>${fnCislo(h)} h × ${fnEur(sa)} =</span> <b data-nt>${fnEur(p2(h*sa))}</b> <span>v hrubom.</span> ${zle}`;
+  }
+  const m=v('pen-m'),rok=+m.slice(0,4),hr=c(v('pen-s')),ci=c(v('pen-ci')),ul=penUlje(firma,rok)||!penUlF(rok),vy=penVyje(firma,rok)||!penVyF(rok);
+  const g=penSuhrn(rok).sk.find(g=>g.ym===m.slice(0,7)&&fnNorm(g.firma)===fnNorm(firma)&&g.typ===typ),z=hr||(g?g.zm:0),o=z?penCista(z,typ,rok,ul,vy):null;
+  if(o)return `${hr?'':`<span>Zo zapísaných hodín:</span> <b data-nt>${fnEur(z)}</b> <span>v hrubom.</span> `}<span>V čistom má prísť asi</span> <b data-nt>${fnEur(o.cista)}</b>.`;
+  const x=ci&&firma?penHruba(ci,typ,rok,ul,vy):null;
+  return x?`<span>V hrubom je to asi</span> <b data-nt>${fnEur(x)}</b>.`:'';
+}
 function viewPenazenka(){
   const spat=`<button class="lnk spat" type="button" onclick="act.tab('overview')">← Prehľad</button>`;
   if(FN.pen===null){loadPen().then(()=>{if(me&&tab==='penazenka')render();});return `${spat}<h1 class="h-page">Peňaženka brigádnika</h1><div class="sub">Načítavam…</div>`;}
   if(FN.penErr==='sql')return `${spat}<h1 class="h-page">Peňaženka brigádnika</h1><div class="panel"><p class="sub" style="margin:0">Peňaženka sa zapne po spustení SQL (časť 13).</p></div>`;
   const rokTeraz=new Date().getFullYear();
-  const roky=[...new Set([rokTeraz,...(FN.pen||[]).map(r=>+String(r.datum).slice(0,4))])].sort((a,b)=>b-a);
+  const roky=[...new Set([rokTeraz,...(FN.pen||[]).map(r=>+penYm(r).slice(0,4))])].sort((a,b)=>b-a);
   if(!roky.includes(FN.penRok))FN.penRok=rokTeraz;
   const rok=FN.penRok,s=penSuhrn(rok),L=s.L;
   const firmy=[...new Map([...(R.apps||[]).filter(a=>a.status==='ok').map(a=>a.companyName),...(FN.pen||[]).map(r=>r.firma)]
@@ -4645,7 +4838,7 @@ function viewPenazenka(){
       <p class="pen-p">Z odmeny do tejto sumy mesačne neplatíš dôchodkové odvody. Platí pri dohode o brigádnickej práci študentov a uplatniť si ju môžeš len u jedného zamestnávateľa.</p>
       <label for="pen-ul">Úľavu uplatňujem u</label>
       <select id="pen-ul" onchange="act.penUlava(this.value)"><option value="">— nikde —</option>${[...new Set([s.ulF,...firmyRok].filter(Boolean))].map(f=>`<option value="${esc(f)}" ${fnNorm(f)===fnNorm(s.ulF)?'selected':''}>${esc(f)}</option>`).join('')}</select>
-      ${!firmyRok.length&&!s.ulF?'<p class="hint">Najprv zapíš výplatu s typom „Dohoda o brigádnickej práci študentov“.</p>':''}
+      ${!firmyRok.length&&!s.ulF?'<p class="hint">Najprv zapíš hodiny alebo výplatu s typom „Dohoda o brigádnickej práci študentov“.</p>':''}
       ${s.ulF&&tento!=null?`<div class="pen-num"><span data-nt>${esc(mesNazov(mesTeraz))}</span><b data-nt>${fnEur(tento)} / ${fnEur(L.ul)}</b></div>${penBar(tento,L.ul,tento>L.ul)}
         <p class="pen-p">${tento<=L.ul?`<span>Tento mesiac môžeš u tejto firmy zarobiť ešte</span> <b data-nt>${fnEur(L.ul-tento)}</b> <span>bez dôchodkových odvodov.</span>`
           :`<span>Nad úľavou je</span> <b data-nt>${fnEur(tento-L.ul)}</b> <span>— z tejto časti ti zamestnávateľ strhne dôchodkové odvody.</span>`}</p>`:''}
@@ -4663,9 +4856,10 @@ function viewPenazenka(){
     </div>`
     :`<div class="panel pen-c"><div class="pen-h"><b>Daňové priznanie</b></div><div class="pen-num"><span>Zarobené za rok</span><b data-nt>${fnEur(s.spolu)}</b></div><p class="hint">Limity pre tento rok zatiaľ nemáme overené.</p></div>`;
   const dnesS=`${dnes.getFullYear()}-${String(dnes.getMonth()+1).padStart(2,'0')}-${String(dnes.getDate()).padStart(2,'0')}`;
-  const zm=FN.penForm!=='vyplata';
+  const zm=FN.penForm!=='vyplata',pr=FN.penPre||{},hv=hodVyber();
+  const fDef=pr.firma||hv.firma||'',tDef=pr.typ||(hv.firma?hv.typ:'dobps'),sDef=penSadzba(fDef);
   /* výplata chodí väčšinou za minulý mesiac */
-  const mesOpt=Array.from({length:12},(_,i)=>{const d=new Date(dnes.getFullYear(),dnes.getMonth()-i,1,12);return `<option value="${hodS(d)}" ${i===(dnes.getDate()<=20?1:0)?'selected':''}>${esc(d.toLocaleDateString(fnLoc(),{month:'long',year:'numeric'}))}</option>`;}).join('');
+  const mesOpt=Array.from({length:12},(_,i)=>{const d=new Date(dnes.getFullYear(),dnes.getMonth()-i,1,12);return `<option value="${hodS(d)}" ${(pr.m?hodS(d)===pr.m:i===(dnes.getDate()<=20?1:0))?'selected':''}>${esc(d.toLocaleDateString(fnLoc(),{month:'long',year:'numeric'}))}</option>`;}).join('');
   const riadky=FN.penVsetko?s.zaz:s.zaz.slice(0,30);
   return `${spat}<h1 class="h-page">Peňaženka brigádnika</h1>
   <div class="sub">Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty.</div>
@@ -4674,31 +4868,37 @@ function viewPenazenka(){
   
   <form class="panel pen-f" onsubmit="act.penPridaj(event)">
     <div class="pen-h"><b>Zapísať</b><div class="hod-t" role="group" aria-label="Čo chceš zapísať"><button type="button" class="${zm?'on':''}" aria-pressed="${zm}" onclick="act.penForm('zmena')">Odpracované hodiny</button><button type="button" class="${zm?'':'on'}" aria-pressed="${!zm}" onclick="act.penForm('vyplata')">Výplata</button></div></div>
-    <div class="pen-fr${zm?' dva':''}">
-      <div><label for="pen-d">${zm?'Deň':'Dátum výplaty'}</label><input id="pen-d" type="date" value="${dnesS}" max="${dnesS}" required></div>
-      ${zm?`<div><label for="pen-hz">Hodiny</label><input id="pen-hz" autocomplete="off" placeholder="6 alebo 8–14" required></div>`
-      :`<div><label for="pen-s">Suma v hrubom (€)</label><input id="pen-s" inputmode="decimal" autocomplete="off" placeholder="napr. 180" required></div>
-      <div><label for="pen-h">Hodiny <small class="dim">(nepovinné)</small></label><input id="pen-h" inputmode="decimal" autocomplete="off" placeholder="napr. 46"></div>
-      <div><label for="pen-m">Za mesiac</label><select id="pen-m" data-keep>${mesOpt}</select></div>`}
+    <div class="pen-fr" oninput="act.penRataj()">
+      ${zm?`<div><label for="pen-d">Deň</label><input id="pen-d" type="date" value="${dnesS}" max="${dnesS}" required></div>
+      <div><label for="pen-hz">Hodiny</label><input id="pen-hz" autocomplete="off" placeholder="6 alebo 8–14" required></div>
+      <div><label for="pen-sa">Hodinovka v hrubom (€)</label><input id="pen-sa" inputmode="decimal" autocomplete="off" placeholder="napr. 6" value="${sDef?fnCislo(sDef):''}"></div>`
+      :`<div><label for="pen-d">Dátum výplaty</label><input id="pen-d" type="date" value="${dnesS}" max="${dnesS}" required></div>
+      <div><label for="pen-m">Za mesiac</label><select id="pen-m" data-keep onchange="act.penRataj()">${mesOpt}</select></div>
+      <div><label for="pen-ci">Prišlo v čistom (€)</label><input id="pen-ci" inputmode="decimal" autocomplete="off" placeholder="napr. 270"></div>
+      <div><label for="pen-s">V hrubom (€) <small class="dim">(nepovinné)</small></label><input id="pen-s" inputmode="decimal" autocomplete="off" placeholder="dopočítame"></div>
+      <div><label for="pen-h">Hodiny <small class="dim">(nepovinné)</small></label><input id="pen-h" inputmode="decimal" autocomplete="off" placeholder="napr. 46"></div>`}
     </div>
-    <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" value="${esc(zm?hodVyber().firma:'')}" required>
+    <p class="pen-r" id="pen-r" role="status" hidden></p>
+    <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" value="${esc(fDef)}" oninput="act.penFirma()" required>
     <datalist id="pen-firmy">${firmy.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
-    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep>${PEN_DOH.map(([v,t])=>`<option value="${v}" ${zm&&v===hodVyber().typ?'selected':''}>${t}</option>`).join('')}</select>
+    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep onchange="act.penRataj()">${PEN_DOH.map(([v,t])=>`<option value="${v}" ${v===tDef?'selected':''}>${t}</option>`).join('')}</select>
     <div style="margin-top:1.1rem"><button class="btn p" type="submit" ${FN.penBusy?'disabled':''}>${FN.penBusy?'Ukladám…':zm?'Zapísať hodiny':'Pridať výplatu'}</button></div>
   </form>
+  ${penMesiace(s)}
   <div class="pen-grid">${ul}${dp}</div>
   <div class="panel rt pen-z" style="padding:.4rem 0">
     <div class="pen-h" style="padding:.9rem 1.2rem .2rem"><b>Hodiny a výplaty</b>${s.zaz.length?`<button class="btn g s" type="button" onclick="act.penCsv()">Stiahnuť CSV</button>`:''}</div>
-    <table class="tbl"><thead><tr><th>Dátum</th><th>Firma</th><th>Zmluva</th><th>Hodiny</th><th>Suma</th><th></th></tr></thead><tbody>
+    <table class="tbl"><thead><tr><th>Dátum</th><th>Firma</th><th>Zmluva</th><th>Hodiny</th><th>V hrubom</th><th>V čistom</th><th></th></tr></thead><tbody>
     ${riadky.map(r=>`<tr><td data-nt>${esc(new Date(r.datum+'T12:00:00').toLocaleDateString(fnLoc()))}${r.druh!=='zmena'&&r.za_mesiac?`<small class="pen-za">${esc(hodD(r.za_mesiac).toLocaleDateString(fnLoc(),{month:'long'}))}</small>`:''}</td><td data-l="Firma"><b data-nt>${esc(r.firma)}</b></td>
       <td data-l="Zmluva"><span title="${esc((PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1])}">${PEN_DOH_KR[r.dohoda]||''}</span></td>
-      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h':'—'}</td><td data-l="Suma"><b data-nt>${r.druh==='zmena'?'—':fnEur(r.suma)}</b></td>
+      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h'+(r.sadzba?` × ${fnEur(r.sadzba)}`:''):'—'}</td><td data-l="V hrubom"><b data-nt>${r.druh==='zmena'?(r.sadzba?fnEur(p2(r.hodiny*r.sadzba)):'—'):(r.hruba_odhad?'asi ':'').replace('asi',uaOn()?'~':'asi')+fnEur(r.suma)}</b></td>
+      <td data-l="V čistom"><b data-nt>${r.cista!=null?fnEur(r.cista):'—'}</b></td>
       <td class="acts"><button class="btn g s" type="button" onclick="act.penZmaz(${r.id})" aria-label="Zmazať záznam">Zmazať</button></td></tr>`).join('')
-      ||'<tr><td colspan="6" class="adm-empty">Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.</td></tr>'}
+      ||'<tr><td colspan="7" class="adm-empty">Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.</td></tr>'}
     </tbody></table>
     ${riadky.length<s.zaz.length?`<div style="padding:.6rem 1.2rem 1rem"><button class="btn g s" type="button" onclick="act.penVsetko()"><span>Zobraziť všetky</span> <span data-nt>(${s.zaz.length})</span></button></div>`:''}
   </div>
-  <p class="hint pen-zdroj">Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.</p>`;
+  <p class="hint pen-zdroj">Orientačný prehľad z čísel, ktoré zadáš. Čistá suma je odhad, presnú máš na výplatnej páske. Limity a sadzby: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.</p>`;
 }
 
 /* ---------- 3) + 2) firma: skúšobné zmeny a súrne pri ponuke ---------- */
@@ -5011,7 +5211,23 @@ Object.assign(window.act,{
     await loadRealData();render();toast('Prihláška je zamietnutá');
   },
   penRok(r){FN.penRok=r;render();},
-penForm(f){FN.penForm=f;render();},
+  penForm(f){FN.penForm=f;FN.penPre=null;const x=document.getElementById('pen-d');if(x)x.value='';render();act.penRataj();},
+  penRataj(){const e=document.getElementById('pen-r');if(!e)return;const h=penHlaska();e.innerHTML=h;e.hidden=!h;if(h)prelozUI(e);},
+  penFirma(){const a=document.getElementById('pen-sa'),f=$('#pen-fi').value,sa=penSadzba(f);if(a&&sa&&!a.dataset.rucne)a.value=fnCislo(sa);act.penRataj();},
+  penMesV(){FN.penMesV=true;render();},
+  penVyplata(ym,id){
+    const r=(FN.pen||[]).find(x=>x.id===id);if(!r)return;
+    FN.penForm='vyplata';FN.penPre={m:ym+'-01',firma:r.firma,typ:r.dohoda};render();
+    const m=document.getElementById('pen-m'),t=document.getElementById('pen-t'),f=document.getElementById('pen-fi'),c=document.getElementById('pen-ci');
+    if(m)m.value=ym+'-01';if(t)t.value=r.dohoda;if(f)f.value=r.firma;act.penRataj();
+    if(c){c.closest('form').scrollIntoView({block:'start',behavior:'smooth'});c.focus({preventScroll:true});}
+  },
+  async penVyhl(f){
+    const rok=FN.penRok,z={user_id:me.id,rok,vyhlasenie:f};if(!(rok in FN.penUl))z.firma=penUlF(rok)||null;
+    const {error}=await sb.from('penazenka_ulava').upsert(z);
+    if(error){toast('Neuložené: '+error.message,true);return;}
+    await loadPen();render();
+  },
   penVsetko(){FN.penVsetko=true;render();},
   hodTyp(t){FN.hod={typ:t,firma:'',edit:false};render();},
   hodFirma(f){FN.hod.typ=hodVyber().typ;FN.hod.firma=f;FN.hod.edit=false;render();},
@@ -5038,25 +5254,36 @@ penForm(f){FN.penForm=f;render();},
       const hodiny=hodCitaj($('#pen-hz').value);
       if(!(hodiny>0&&hodiny<=24)){toast('Hodiny napíš číslom, napr. 6 alebo 5,5, alebo ako čas 8–14.',true);return;}
       if(!firma){toast('Napíš, v ktorej firme si robil(a).',true);return;}
-      z={user_id:me.id,druh:'zmena',datum,firma,hodiny,dohoda};
+      const sa=String($('#pen-sa').value||'').trim(),sadzba=sa?parseFloat(sa.replace(/\s/g,'').replace(',','.')):null;
+      if(sa&&!(sadzba>0&&sadzba<=500)){toast('Hodinovku napíš v eurách, napr. 6.',true);return;}
+      z={user_id:me.id,druh:'zmena',datum,firma,hodiny,dohoda,sadzba:sadzba?p2(sadzba):null};
     }else{
-      const suma=parseFloat(String($('#pen-s').value).replace(/\s/g,'').replace(',','.'));
-      const hs=String($('#pen-h').value||'').trim(),hodiny=hs?hodCitaj(hs):null;
+      const cislo=i=>{const t=String($(i).value||'').replace(/\s/g,'').replace(',','.');return t?parseFloat(t):null;};
+      const hr=cislo('#pen-s'),cista=cislo('#pen-ci'),hs=String($('#pen-h').value||'').trim(),hodiny=hs?hodCitaj(hs):null,m=$('#pen-m').value,rok=+m.slice(0,4);
       if(!firma){toast('Napíš, od ktorej firmy sú peniaze.',true);return;}
-      if(!(suma>0&&suma<=50000)){toast('Zadaj sumu v eurách, napr. 180.',true);return;}
+      if(hr==null&&cista==null){toast('Napíš, koľko ti prišlo v čistom, alebo sumu v hrubom.',true);return;}
+      if([hr,cista].some(x=>x!=null&&!(x>0&&x<=50000))){toast('Zadaj sumu v eurách, napr. 180.',true);return;}
+      if(hr!=null&&cista!=null&&cista>hr){toast('Čistá suma nemôže byť vyššia ako hrubá.',true);return;}
       if(hs&&!(hodiny>0&&hodiny<=400)){toast('Hodiny: číslo od 0 do 400.',true);return;}
-      z={user_id:me.id,druh:'vyplata',datum,firma,suma:Math.round(suma*100)/100,hodiny,dohoda,za_mesiac:$('#pen-m').value||null};
+      let suma=hr;
+      if(suma==null){
+        /* hrubá zo zapísaných hodín; keď prišlo viac, než z nich vychádza, dopočítame ju z čistej */
+        const ul=penUlje(firma,rok)||!penUlF(rok),vy=penVyje(firma,rok)||!penVyF(rok),g=penSuhrn(rok).sk.find(g=>g.ym===m.slice(0,7)&&fnNorm(g.firma)===fnNorm(firma)&&g.typ===dohoda);
+        const zo=g&&!g.pocet?g.zm:0,o=zo?penCista(zo,dohoda,rok,ul,vy):null,z2=penHruba(cista,dohoda,rok,ul,vy);
+        suma=o&&(o.cista>=cista||Math.abs(o.cista-cista)<=1)?zo:z2||cista;
+      }
+      z={user_id:me.id,druh:'vyplata',datum,firma,suma:p2(suma),cista:cista==null?null:p2(cista),hruba_odhad:hr==null,hodiny,dohoda,za_mesiac:m||null};
     }
     /* hodnoty čítame PRED render() — render formulár prekreslí a výber by sa vrátil na prvú možnosť */
     FN.penBusy=true;render();
     const {error}=await sb.from('penazenka').insert(z);
     FN.penBusy=false;
-    if(error){toast(/penazenka|schema cache/.test(error.message)?'Peňaženka sa zapne po spustení SQL (časť 13 a 23).':'Neuložené: '+error.message,true);render();return;}
-    FN.penRok=+datum.slice(0,4);
+    if(error){toast(/penazenka|schema cache/.test(error.message)?'Peňaženka sa zapne po spustení SQL (časti 13, 23 a 24).':'Neuložené: '+error.message,true);render();return;}
+    FN.penRok=+penYm(z).slice(0,4);FN.penPre=null;
     const rok=FN.penRok;
-    if(!zm&&dohoda==='dobps'&&!(FN.penUl||{})[rok]){await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma});}
+    if(dohoda==='dobps'&&!(rok in (FN.penUl||{}))){await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma});}
     if(HOD_LIM[dohoda])FN.hod={typ:dohoda,firma,edit:false};
-    ['pen-s','pen-h','pen-hz','pen-fi'].forEach(i=>{const x=document.getElementById(i);if(x)x.value='';});
+    ['pen-s','pen-h','pen-hz','pen-ci','pen-fi','pen-sa'].forEach(i=>{const x=document.getElementById(i);if(x)x.value='';});
     await loadPen();render();
     if(zm&&HOD_LIM[dohoda]&&z.hodiny>12)toast('Zapísané. Pozor, na dohodu sa smie robiť najviac 12 hodín za 24 hodín, do 18 rokov najviac 8.',true);
     else toast(zm?'Hodiny sú zapísané':'Výplata je zapísaná');
@@ -5069,16 +5296,15 @@ penForm(f){FN.penForm=f;render();},
   },
   async penUlava(f){
     const rok=FN.penRok;
-    const {error}=f?await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma:f})
-      :await sb.from('penazenka_ulava').delete().eq('rok',rok);
+    const {error}=await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma:f||null});
     if(error){toast('Neuložené: '+error.message,true);return;}
     await loadPen();render();
   },
   penCsv(){
-    const rok=FN.penRok,z=(FN.pen||[]).filter(r=>String(r.datum).slice(0,4)===String(rok)).slice().sort((a,b)=>a.datum<b.datum?-1:1);
+    const rok=FN.penRok,z=(FN.pen||[]).filter(r=>+penYm(r).slice(0,4)===rok).slice().sort((a,b)=>a.datum<b.datum?-1:1);
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-    const csv='﻿'+[['Dátum','Záznam','Firma','Typ zmluvy','Hodiny','Za mesiac','Suma v hrubom (EUR)'].map(q).join(';')]
-      .concat(z.map(r=>[r.datum,r.druh==='zmena'?'zmena':'výplata',r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),r.za_mesiac?r.za_mesiac.slice(0,7):'',r.druh==='zmena'?'':String(r.suma.toFixed(2)).replace('.',',')].map(q).join(';'))).join('\r\n');
+    const csv='﻿'+[['Dátum','Záznam','Firma','Typ zmluvy','Hodiny','Hodinovka (EUR)','Za mesiac','V hrubom (EUR)','V čistom (EUR)'].map(q).join(';')]
+      .concat(z.map(r=>[r.datum,r.druh==='zmena'?'zmena':'výplata',r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),r.sadzba?r.sadzba.toFixed(2).replace('.',','):'',penYm(r),(r.druh==='zmena'?(r.sadzba?p2(r.hodiny*r.sadzba).toFixed(2):''):r.suma.toFixed(2)).replace('.',','),r.cista!=null?r.cista.toFixed(2).replace('.',','):''].map(q).join(';'))).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='jobsy-penazenka-'+rok+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
   }

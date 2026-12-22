@@ -521,3 +521,11 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
   študentská dohoda 20 h týždenne v priemere za celú dohodu, DoPČ 10 h týždenne, DoVP 350 h za rok u jedného zamestnávateľa, sezónna 520 h za rok. Pri zmene zákona uprav len `HOD_LIM` a texty `PR`.
 - `penazenka.druh`: `zmena` = hodiny v konkrétny deň bez sumy, `vyplata` = zárobok (`za_mesiac` = za ktorý mesiac sú hodiny). Zmeny a hodiny z výplaty za ten istý mesiac sa nesčítavajú, platí väčšie číslo.
 - `penazenka_dohody` = odkedy dokedy platí študentská dohoda; z toho sa ráta, koľko sa dá ešte robiť do jej konca. Vidí ich len uchádzač.
+
+## 34. Peňaženka brigádnika: hodinovka a výplata v čistom (SQL časť 24)
+- Zmena má `sadzba` (hodinovka v hrubom, predvyplní sa posledná v danej firme). Výplata má `cista` (koľko prišlo) a `suma` (hrubá); keď hrubú človek nezadá,
+  dopočíta sa zo zapísaných hodín alebo spätne z čistej (`hruba_odhad = true`).
+- `penCista()` = odhad čistej za mesiac u jednej firmy (sadzby odvodov podľa typu dohody, daň a nezdaniteľná časť z `NETTO.P`). Keď sa menia sadzby alebo pribudne rok, uprav `NETTO.P`, `PEN_LIM`, `SEZ_OOP`.
+- `penSkupiny()` = riadok za mesiac, firmu a typ zmluvy; porovná odhad s tým, čo prišlo (tolerancia 1 € alebo 1 %).
+- `penazenka_ulava.firma` = odvodová úľava, `penazenka_ulava.vyhlasenie` = u koho je podpísané vyhlásenie (null = neurčené, berie sa hlavná firma; prázdne = nikde).
+- Ročný súčet a hranica pre daňové priznanie sa rátajú podľa mesiaca, za ktorý je výplata, a zahŕňajú aj zapísané, ešte nevyplatené hodiny s hodinovkou.

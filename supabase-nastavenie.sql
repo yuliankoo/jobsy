@@ -2158,3 +2158,24 @@ end $$;
 drop trigger if exists penazenka_dohody_limit on public.penazenka_dohody;
 create trigger penazenka_dohody_limit before insert on public.penazenka_dohody
   for each row execute function public.jobsy_dohody_limit();
+
+-- ============================================================
+-- 24) Peňaženka brigádnika: hodinovka a výplata v čistom
+--     sadzba       → hodinovka v hrubom pri zapísanej zmene
+--     cista        → koľko pri výplate naozaj prišlo na účet
+--     hruba_odhad  → hrubú sumu dopočítala aplikácia (zo zmien alebo z čistej)
+--     vyhlasenie   → u ktorej firmy má podpísané vyhlásenie na nezdaniteľnú časť
+--                    (null = neurčené, prázdny text = nikde)
+-- ============================================================
+alter table public.penazenka add column if not exists sadzba numeric(6,2);
+alter table public.penazenka add column if not exists cista numeric(9,2);
+alter table public.penazenka add column if not exists hruba_odhad boolean not null default false;
+alter table public.penazenka drop constraint if exists penazenka_sadzba_check;
+alter table public.penazenka add constraint penazenka_sadzba_check check (sadzba is null or (sadzba > 0 and sadzba <= 500));
+alter table public.penazenka drop constraint if exists penazenka_cista_check;
+alter table public.penazenka add constraint penazenka_cista_check
+  check (cista is null or (druh = 'vyplata' and cista > 0 and cista <= 50000));
+alter table public.penazenka_ulava alter column firma drop not null;
+alter table public.penazenka_ulava add column if not exists vyhlasenie text;
+alter table public.penazenka_ulava drop constraint if exists penazenka_ulava_vyhl_check;
+alter table public.penazenka_ulava add constraint penazenka_ulava_vyhl_check check (vyhlasenie is null or char_length(vyhlasenie) <= 80);
