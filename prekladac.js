@@ -83,7 +83,7 @@ var $=function(i){return document.getElementById(i);},V=null,uk=0;
 function el(t,c,s){var e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;}
 function ukaz(){
   V=preloz(tx.value);var n=V.frazy.length;
-  $('vNad').textContent=n?'V inzeráte je '+pocet(n)+'.':'Žiadna fráza. Buď je to dobrý inzerát, alebo nový druh.';
+  $('vNad').textContent=n?'V inzeráte '+(n>1&&n<5?'sú ':'je ')+pocet(n)+'.':'Žiadna fráza. Buď je to dobrý inzerát, alebo nový druh.';
   var ul=$('vFr');ul.replaceChildren();
   V.frazy.forEach(function(f){var li=el('li'),o=el('span','o');if(f.pred)o.append(f.pred);o.append(el('s','',f.fraza));if(f.po)o.append(f.po);li.append(o,el('b','',f.preklad));ul.append(li);});
   ul.hidden=!n;
