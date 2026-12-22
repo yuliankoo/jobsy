@@ -2,8 +2,12 @@
   "name": "jobsy-web",
   "private": true,
   "description": "Jobsy.sk — statický web + serverové funkcie vo Verceli (priečinok api).",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "web-push": "3.6.7"
+    "web-push": "3.6.7",
+    "@resvg/resvg-js": "2.6.2",
+    "opentype.js": "1.3.4"
   }
 }

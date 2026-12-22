@@ -78,16 +78,17 @@ function preAdmina(x) {
 
 function zverejnena(x) {
   const url = WEB + odkaz({ id: x.job_id, title: x.title });
+  const plagat = WEB + '/plagat.html?id=' + x.job_id;
   return {
     from: 'Jobsy.sk <info@jobsy.sk>', to: [x.email], reply_to: ADMIN, subject: 'Vaša ponuka je zverejnená: ' + x.title,
     html: E.obal({
       stitok: 'Ponuka na Jobsy.sk', nadpis: 'Vaša ponuka je zverejnená', pod: x.title + ' · ' + x.firma,
       telo: E.odsek('Ponuku už vidia uchádzači na Jobsy.sk a nájde ju aj Google. Prihlášky vám prepošleme e-mailom. ' +
         'Ak chcete uchádzačov spravovať sami — vidieť ich profily, odpovedať a písať si s nimi — vytvorte si bezplatný firemný účet a napíšte nám, ponuku vám naň presunieme.'),
-      tlacidlo: 'Pozrieť ponuku', odkaz: url, druhy: ['Vytvoriť firemný účet →', WEB + '/app.html?lang=sk'],
-      preco: 'Tento e-mail prišiel, lebo ste na Jobsy.sk poslali ponuku cez formulár pre firmy.', pata: []
+      tlacidlo: 'Pozrieť ponuku', odkaz: url, druhy: ['Vytlačiť plagát s QR kódom →', plagat],
+      preco: 'Tento e-mail prišiel, lebo ste na Jobsy.sk poslali ponuku cez formulár pre firmy.', pata: [['Vytvoriť firemný účet', WEB + '/app.html?lang=sk']]
     }),
-    text: `Vaša ponuka je zverejnená\n${x.title} · ${x.firma}\n\n${url}\n\nPrihlášky vám prepošleme e-mailom. Firemný účet: ${WEB}/app.html?lang=sk\n`
+    text: `Vaša ponuka je zverejnená\n${x.title} · ${x.firma}\n\n${url}\n\nPlagát na vytlačenie: ${plagat}\n\nPrihlášky vám prepošleme e-mailom. Firemný účet: ${WEB}/app.html?lang=sk\n`
   };
 }
 

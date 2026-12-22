@@ -35,4 +35,7 @@ const UVAZOK = {
   'stáž': ['INTERN'], 'sezónna práca': ['TEMPORARY'], 'na živnosť': ['CONTRACTOR']
 };
 
-module.exports = { SB, KEY, WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK };
+/* verzia obrázka ponuky do adresy: po úprave ponuky sa obnoví aj náhľad (rovnaký výpočet je v zdielat.js) */
+const verzia = j => { let h = 7; for (const z of [j.title, j.company_name, j.city, j.type, j.pay].map(x => x == null ? '' : x).join('|')) h = (h * 31 + z.codePointAt(0)) >>> 0; return h.toString(36); };
+
+module.exports = { verzia, SB, KEY, WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK };

@@ -2273,6 +2273,7 @@ function viewCompany(){
           </div>
           <div style="display:flex;gap:.5rem;flex-wrap:wrap">
             <button class="btn g s" onclick="act.editJob(${j.id})">Upraviť</button>
+            ${j.active&&me.real?`<a class="btn g s" href="/plagat.html?id=${j.id}" target="_blank" rel="noopener">Plagát s QR kódom</a>`:''}
             <button class="btn g s" onclick="act.toggleJob(${j.id})">${j.active?'Pozastaviť':'Aktivovať'}</button>
             <button class="btn no s" onclick="act.delJob(${j.id})">Zmazať</button>
           </div>
@@ -4676,7 +4677,7 @@ Object.assign(EN,{
  'napr. 180':'e.g. 180','napr. 16':'e.g. 16','napr. Kaviareň Pod Hradom':'e.g. Café Pod Hradom','Typ zmluvy':'Contract type',
  'Dohoda o brigádnickej práci študentov':'Student temporary work agreement','Dohoda o pracovnej činnosti':'Work activity agreement',
  'Dohoda o vykonaní práce':'Agreement to complete a job','Pracovný pomer':'Employment','Živnosť':'Self-employed','Iné':'Other',
- 'Zárobky':'Earnings','Stiahnuť CSV':'Download CSV','Dátum':'Date','Zmluva':'Contract','Suma':'Amount','Zmazať':'Delete','Zmazať záznam':'Delete entry',
+ 'Zárobky':'Earnings','Stiahnuť CSV':'Download CSV','Dátum':'Date','Zmluva':'Contract','Suma':'Amount','Zmazať':'Delete','Plagát s QR kódom':'Poster with QR code','Zmazať záznam':'Delete entry',
  'Za tento rok zatiaľ nič. Pridaj prvý zárobok vyššie.':'Nothing for this year yet. Add your first earnings above.',
  'Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Sociálna poisťovňa a Finančná správa SR.':'An approximate overview from the numbers you enter. Enter gross amounts (before contributions). Limits: Social Insurance Agency and Financial Administration of the Slovak Republic.',
  'Anonymné prihlášky':'Anonymous applications',
@@ -4746,7 +4747,7 @@ Object.assign(UK,{
  'napr. 180':'напр. 180','napr. 16':'напр. 16','napr. Kaviareň Pod Hradom':'напр. Kaviareň Pod Hradom','Typ zmluvy':'Тип договору',
  'Dohoda o brigádnickej práci študentov':'Студентська угода про тимчасову роботу','Dohoda o pracovnej činnosti':'Угода про трудову діяльність',
  'Dohoda o vykonaní práce':'Угода про виконання роботи','Pracovný pomer':'Трудовий договір','Živnosť':'ФОП (živnosť)','Iné':'Інше',
- 'Zárobky':'Заробітки','Stiahnuť CSV':'Завантажити CSV','Dátum':'Дата','Zmluva':'Договір','Suma':'Сума','Zmazať':'Видалити','Zmazať záznam':'Видалити запис',
+ 'Zárobky':'Заробітки','Stiahnuť CSV':'Завантажити CSV','Dátum':'Дата','Zmluva':'Договір','Suma':'Сума','Zmazať':'Видалити','Plagát s QR kódom':'Плакат із QR-кодом','Zmazať záznam':'Видалити запис',
  'Za tento rok zatiaľ nič. Pridaj prvý zárobok vyššie.':'За цей рік ще нічого. Додайте перший заробіток вище.',
  'Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Sociálna poisťovňa a Finančná správa SR.':'Орієнтовний огляд за вашими даними. Записуйте суми брутто (до внесків). Ліміти: Соціальна страхова компанія і Фінансова адміністрація СР.',
  'Anonymné prihlášky':'Анонімні відгуки',

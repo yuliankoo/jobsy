@@ -478,3 +478,13 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
   Prihlášky na takú ponuku chodia adminovi — prepošli ich firme.
 - **kalkulacka-mzdy.html** — čistá mzda 2026/2027 (zamestnanec aj študent na DoBPŠ). Parametre sú v `NETTO.P` priamo v stránke — každý rok ich treba aktualizovať.
 - **Vercel Web Analytics** — skript `/_vercel/insights/script.js` je na všetkých stránkach (bez parametrov v adrese). Zapína sa v projekte na Verceli: Analytics → Enable.
+
+## 30. Prekladač inzerátov, zdieľanie ponúk obrázkom, plagát pre firmy (nové, bez SQL)
+- **prekladac.html** (adresa `/prekladac`) + `prekladac.js` — slovník fráz je v poli `SLOVNIK` (regulárny výraz bez diakritiky + preklad), stačí pridať riadok.
+  Všetko beží v prehliadači, text inzerátu sa nikam neposiela. Obrázok na story sa kreslí priamo v zariadení.
+  Na úvodnej stránke (SK) je k nemu krátka sekcia — `tools/index2/patch6.py` (spúšťa sa po `patch5.py`).
+- **/api/obrazok?id=…** — obrázok ponuky so mzdou (1200 × 630 do náhľadu odkazu, `&f=story` 1080 × 1920). Používa balíky `@resvg/resvg-js` a `opentype.js`,
+  písma sú v `api/_pismo.js` (vytvára `tools/pismo.py`). Pri chybe presmeruje na všeobecný obrázok `og/jobsy-og.jpg`.
+- **zdielat.js** — spoločné tlačidlá „Poslať ďalej“ a „Obrázok na story“ (stránka ponuky, detail v zozname, prekladač).
+- **plagat.html?id=…** + `qr.js` — plagát A4 k zverejnenej ponuke; bez `id` je to ukážka. Odkaz naň je v aplikácii (Moje ponuky), v e-maile „ponuka je zverejnená“ a na stránke pre firmy.
+- Náhľad `og/prekladac-og.png` vytvára `tools/og-prekladac.js`.

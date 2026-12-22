@@ -1,7 +1,7 @@
 /* Samostatná stránka ponuky pre vyhľadávače: /ponuka/123-nazov-ponuky
    Vykreslí sa na serveri (Google ju vidí celú), s údajmi JobPosting.
    Prihláška, čistá mzda a nahlásenie ostávajú v interaktívnom detaile na /ponuky.html. */
-const { WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK } = require('./_spolocne');
+const { WEB, sb, esc, slug, odkaz, kat, riadky, UVAZOK, verzia } = require('./_spolocne');
 const MZDA = require('./_mzda');
 const TRH = require('./_trh');
 
@@ -18,7 +18,8 @@ const JAZ = {
     hodnT: 'Hodnotenia od prijatých', hodn: ['hodnotenie', 'hodnotenia', 'hodnotení'], plat: 'Vyplatili načas: {a} z {b}', mzdaS: 'Mzda ako v inzeráte: {a} z {b}',
     hodnInfo: 'Hodnotiť môžu len ľudia, ktorých firma cez Jobsy naozaj prijala. Mená neukazujeme.', odp: 'Odpoveď firmy',
     skT: 'Skúšobná zmena s rezerváciou', skText: 'Termín si vyberieš a zarezervuješ v aplikácii — tým sa zároveň prihlásiš.',
-    skN: 'Voľné termíny: {n} · najbližší {d}', skB: 'Vybrať termín →', z5: 'z 5', tz: 'sk-SK' },
+    skN: 'Voľné termíny: {n} · najbližší {d}', skB: 'Vybrať termín →', z5: 'z 5', tz: 'sk-SK',
+    zdT: 'Poznáš niekoho, komu sa to hodí?', zdB: 'Poslať ďalej', zdS: 'Obrázok na story', zdK: 'Odkaz je skopírovaný', zdC: 'Pripravujem…', zdH: 'Hotovo, ťukni ešte raz' },
   en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
     miesta: 'Open spots', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
     potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
@@ -30,7 +31,8 @@ const JAZ = {
     hodnT: 'Ratings from people they hired', hodn: ['rating', 'ratings', 'ratings'], plat: 'Paid on time: {a} of {b}', mzdaS: 'Pay as advertised: {a} of {b}',
     hodnInfo: 'Only people the company actually hired through Jobsy can rate it. We never show names.', odp: 'Company reply',
     skT: 'Trial shift you can book', skText: 'Pick and book a time in the app — booking also applies you for the job.',
-    skN: 'Free time slots: {n} · next {d}', skB: 'Pick a time →', z5: 'of 5', tz: 'en-GB' },
+    skN: 'Free time slots: {n} · next {d}', skB: 'Pick a time →', z5: 'of 5', tz: 'en-GB',
+    zdT: 'Know someone who would like this job?', zdB: 'Share', zdS: 'Image for stories', zdK: 'Link copied', zdC: 'Preparing…', zdH: 'Ready, tap again' },
   uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
     miesta: 'Вільні місця', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
     potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
@@ -42,7 +44,8 @@ const JAZ = {
     hodnT: 'Оцінки від найнятих людей', hodn: ['оцінка', 'оцінки', 'оцінок'], plat: 'Заплатили вчасно: {a} з {b}', mzdaS: 'Зарплата як в оголошенні: {a} з {b}',
     hodnInfo: 'Оцінювати можуть лише люди, яких компанія справді найняла через Jobsy. Імена ми не показуємо.', odp: 'Відповідь компанії',
     skT: 'Пробна зміна з бронюванням', skText: 'Виберіть і забронюйте час у застосунку — бронюванням ви водночас відгукуєтеся.',
-    skN: 'Вільний час: {n} · найближчий {d}', skB: 'Вибрати час →', z5: 'з 5', tz: 'uk-UA' }
+    skN: 'Вільний час: {n} · найближчий {d}', skB: 'Вибрати час →', z5: 'з 5', tz: 'uk-UA',
+    zdT: 'Знаєте когось, кому це підійде?', zdB: 'Поділитися', zdS: 'Зображення для сторіз', zdK: 'Посилання скопійовано', zdC: 'Готую…', zdH: 'Готово, натисніть ще раз' }
 };
 const NAZVY = {
   en: { 'Administratíva': 'Administration', 'Gastro': 'Hospitality', 'Predaj': 'Sales', 'Sklad': 'Warehouse', 'Eventy': 'Events',
@@ -58,6 +61,7 @@ const NAZVY = {
     'skrátený úväzok': 'неповний робочий день', 'brigáda': 'підробіток', 'stáž': 'стажування', 'sezónna práca': 'сезонна робота',
     'na živnosť': 'як самозайнятий (živnosť)', 'Iné mesto': 'Інше місто', 'Remote': 'Віддалено', 'B. Bystrica': 'Банська Бистриця' }
 };
+const js = x => JSON.stringify(String(x)).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
 const nazov = (L, x) => (NAZVY[L] && NAZVY[L][x]) || x;
 const JEDN = {
   en: [[/€ \/ mes\b/g, '€ / mo'], [/€ \/ deň\b/g, '€ / day'], [/€ jednorazovo/g, '€ one-off'], [/^od (?=\d)/, 'from '], [/\+ provízia\b/g, '+ commission']],
@@ -79,7 +83,7 @@ function mzdaLd(pay) {
   return { '@type': 'MonetaryAmount', currency: 'EUR', value: v };
 }
 
-function stranka({ titul, popis, kanon, ld, telo, kod, L = 'sk', drobky }) {
+function stranka({ titul, popis, kanon, ld, telo, kod, L = 'sk', drobky, obr }) {
   const T = JAZ[L];
   return `<!DOCTYPE html>
 <html lang="${L}" data-theme="dark">
@@ -96,7 +100,9 @@ ${kod !== 200 ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(titul)}">
 <meta property="og:description" content="${esc(popis)}">
 ${kanon ? `<meta property="og:url" content="${esc(kanon)}">` : ''}
-<meta property="og:image" content="${WEB}/og/jobsy-og.jpg?v=5">
+<meta property="og:image" content="${esc(obr || WEB + '/og/jobsy-og.jpg?v=5')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#090813">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -188,6 +194,10 @@ h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw
 #panel .trh-src{color:var(--mute);font-size:.74rem;line-height:1.55;margin:.6rem 0 0}
 #panel .trh{margin-top:1.4rem}
 #panel{--display:'Unbounded',sans-serif;--mono:'JetBrains Mono',monospace}
+.zd{margin-top:1.6rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.zd p{flex:1 1 100%;font-size:.92rem;color:var(--mute)}
+.zd button{font:inherit;font-size:.9rem;font-weight:600;min-height:44px;padding:.6rem 1.15rem;border-radius:100px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.zd button:hover{border-color:var(--sun)}.zd button[disabled]{opacity:.6;cursor:progress}
 .box{margin-top:1.6rem;padding:1rem 1.1rem;border:1px solid var(--edge);border-radius:16px;background:var(--card);font-size:.92rem;color:var(--mute)}
 .box b{color:var(--ink)}
 .sim{margin-top:2.6rem}
@@ -347,10 +357,17 @@ module.exports = async (req, res) => {
   ${zoz(T.robit, ulohy)}${zoz(T.potrebujes, pozad)}${zoz(T.mas, benef)}
   ${skHtml}${hodnHtml}
   <div class="box">${T.box}</div>
+  <section class="zd" id="zd"><p>${T.zdT}</p><button type="button" id="zdB">${T.zdB}</button><button type="button" id="zdS">${T.zdS}</button></section>
   ${podobneHtml(podobne(j), L)}
-  <div class="cta"><a href="${T.zoznam}#job-${j.id}">${T.cta}</a></div>`;
+  <div class="cta"><a href="${T.zoznam}#job-${j.id}">${T.cta}</a></div>
+  <script src="/zdielat.js?v=1" defer></script>
+  <script>addEventListener('DOMContentLoaded',function(){var Z=window.JobsyZdielat;if(!Z)return;
+    var t={kop:${js(T.zdK)},cakaj:${js(T.zdC)},este:${js(T.zdH)}},nazov=${js(j.title)};
+    Z.odkaz(document.getElementById('zdB'),{url:${js(kanon + Q)},nazov:nazov},t);
+    Z.obrazok(document.getElementById('zdS'),{url:'/api/obrazok?f=story&id=${j.id}&v=${verzia(j)}',subor:'jobsy-ponuka-${j.id}.png',nazov:nazov},t);});</script>`;
 
   res.statusCode = 200;
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=86400');
-  res.end(stranka({ L, titul: `${j.title} — ${firma}${j.city && j.city !== 'Iné mesto' ? ', ' + nazov(L, j.city) : ''} | Jobsy.sk`, popis, kanon, ld, telo, kod: 200, drobky }));
+  res.end(stranka({ L, titul: `${j.title} — ${firma}${j.city && j.city !== 'Iné mesto' ? ', ' + nazov(L, j.city) : ''} | Jobsy.sk`, popis, kanon, ld, telo, kod: 200, drobky,
+    obr: WEB + '/api/obrazok?id=' + j.id + '&v=' + verzia(j) }));
 };
