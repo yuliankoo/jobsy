@@ -35,27 +35,39 @@
 .pan .btn{width:100%}
 .pan .pozn{color:var(--mute);font-size:.86rem;margin-top:.9rem}
 .ram{container-type:inline-size;width:100%;max-width:640px;margin:0 auto;box-shadow:var(--shadowBig);border-radius:6px;overflow:hidden}
-/* plagát: rozmery v cqw, takže na obrazovke aj na A4 vyzerá rovnako */
-.a4{width:100%;aspect-ratio:210/297;background:#fff;color:#15141F;display:flex;flex-direction:column;padding:7cqw 7cqw 6cqw;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+/* plagát: rozmery v cqw, takže na obrazovke aj na A4 vyzerá rovnako.
+   Poradie pozornosti: mzda (žltý pás cez celú šírku), pozícia, QR kód. */
+.a4{--p:#090813;--t:#F2F3FF;--m:#B4B1C6;--h:#FFD24A;width:100%;aspect-ratio:210/297;background:var(--p);color:var(--t);display:flex;flex-direction:column;padding:6.4cqw 0 6.6cqw;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.a4.biely{--p:#fff;--t:#0B0A14;--m:#4F4C5E;--h:#0B0A14}
+.a4>*{margin-left:6.8cqw;margin-right:6.8cqw}
 .a4 .logo2{font-family:var(--display);font-weight:800;font-size:4.4cqw;letter-spacing:-.05em;line-height:1}
-.a4 .logo2 b{color:#F5B81F}
-.a4 .nad{font-size:3.6cqw;font-weight:500;color:#4F4C5E;margin-top:7cqw;line-height:1.2}
-.a4 h2{font-family:var(--display);font-weight:800;font-size:12cqw;line-height:1.04;letter-spacing:-.045em;margin-top:1.4cqw;text-wrap:balance;overflow-wrap:normal}
+.a4 .logo2 b{color:#FFD24A}
+.a4 .nad{font-family:var(--display);font-weight:700;font-size:6.6cqw;letter-spacing:-.035em;color:var(--h);margin-top:6.4cqw;line-height:1.1}
+.a4 h2{font-family:var(--display);font-weight:800;font-size:14cqw;line-height:1;letter-spacing:-.05em;word-spacing:.07em;margin-top:2cqw;text-wrap:balance;overflow-wrap:normal}
 .a4 h2.lam{overflow-wrap:break-word}
-.a4 .fir{font-size:3.5cqw;line-height:1.35;margin-top:3cqw;color:#4F4C5E;font-weight:500}
-.a4 .mz{margin-top:auto;background:#12101F;color:#EEF0FF;border-radius:4.4cqw;padding:5cqw 5.4cqw 5.2cqw}
-.a4 .mz b{display:block;font-family:var(--display);font-weight:800;color:#FFD24A;letter-spacing:-.04em;line-height:1.05;font-size:12cqw;white-space:nowrap}
-.a4 .mz span{display:block;font-size:3.5cqw;margin-top:1.8cqw;line-height:1.35}
-.a4 .dole{display:flex;align-items:center;gap:4.6cqw;margin-top:5cqw}
-.a4 .dole svg{width:25cqw;height:25cqw;flex:0 0 auto}
-.a4 .dole b{display:block;font-family:var(--display);font-weight:700;font-size:4.7cqw;line-height:1.16;letter-spacing:-.03em}
-.a4 .dole span{display:block;font-size:3.2cqw;margin-top:1.6cqw;color:#4F4C5E;line-height:1.35}
+.a4 .fir{font-size:4cqw;line-height:1.3;margin-top:3cqw;color:var(--m);font-weight:500}
+.a4 .mz{margin:auto 0 0;background:#FFD24A;color:#0B0A14;padding:4.4cqw 6.8cqw 5cqw}
+.a4 .mz b{display:block;font-family:var(--display);font-weight:800;letter-spacing:-.055em;line-height:.98;font-size:18cqw;white-space:nowrap;margin-left:-.03em}
+.a4 .mz b i{font-style:normal;font-size:.42em;letter-spacing:-.03em;margin-left:.36em}
+.a4 .mz b em{font-style:normal;display:block}
+.a4 .mz span{display:block;font-size:4.6cqw;font-weight:600;margin-top:2cqw;line-height:1.25}
+.a4 .dole{display:flex;align-items:center;gap:5.4cqw;margin-top:6cqw}
+.a4 .dole svg{box-sizing:border-box;width:32cqw;height:32cqw;padding:3cqw;background:#fff;border-radius:3cqw;flex:0 0 auto}
+.a4.biely .dole svg{padding:0;border-radius:0;width:29cqw;height:29cqw}
+.a4 .dole b{display:block;font-family:var(--display);font-weight:800;font-size:7.4cqw;line-height:1.04;letter-spacing:-.045em}
+.a4 .dole span{display:block;font-size:3.9cqw;margin-top:2.2cqw;color:var(--m);line-height:1.35}
+.a4 .dole span+span{margin-top:.6cqw;color:var(--h);font-weight:600}
+html[data-theme="dark"] .ram{box-shadow:0 0 0 1px rgba(237,235,250,.16),var(--shadowBig)}
+.rych{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 0}
+.rych button{border:1px solid var(--edge);border-radius:100px;padding:.45rem .85rem;font-size:.86rem;font-weight:500;color:var(--mute);background:none;font-family:inherit;cursor:pointer;transition:color .2s,border-color .2s}
+.rych button:hover,.rych button[aria-pressed="true"]{color:var(--ink);border-color:var(--sun)}
+.pan .sk{margin-top:1.1rem;font-size:.9rem;font-weight:500}
 @media (max-width:900px){.pan{grid-template-columns:1fr}}
 @page{size:A4 portrait;margin:0}
 @media print{
   html,body{background:#fff!important;margin:0;padding:0} body::before,.hdr,.lava,.nic{display:none!important}
   main,.wrap,.pan,.prava{display:block;padding:0;margin:0;max-width:none;width:210mm}
-  .ram{width:210mm;max-width:none;box-shadow:none;border-radius:0;margin:0} .a4{width:210mm;height:296.8mm;aspect-ratio:auto}
+  .ram{width:210mm;max-width:none;box-shadow:none;border-radius:0;margin:0} html[data-theme] .ram{box-shadow:none} .a4{width:210mm;height:296.8mm;aspect-ratio:auto}
 }
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
@@ -83,10 +95,13 @@
       <h1 id="nadp">Plagát k vašej ponuke</h1>
       <p class="lede" id="pop">Vytlačte ho na obyčajnú A4 a vyveste na dvere alebo nástenku. Kto ide okolo, naskenuje kód a prihlási sa mobilom.</p>
       <div class="f">
-        <label><span>Horný riadok</span><input id="iN" maxlength="60"></label>
-        <label><span>Pozícia</span><input id="iT" maxlength="100"></label>
-        <label><span>Riadok pod mzdou</span><input id="iD" maxlength="120"></label>
-        <button class="btn sun" id="tlac" type="button">Vytlačiť alebo uložiť ako PDF</button>
+        <label><span>Čím osloviť</span><input id="iN" maxlength="40"></label>
+        <div class="rych" id="rych" role="group" aria-label="Hotové oslovenia"></div>
+        <label><span id="lT">Pozícia</span><input id="iT" maxlength="100"></label>
+        <label><span id="lD">Riadok pod mzdou</span><input id="iD" maxlength="120"></label>
+        <div class="sk">Podklad</div>
+        <div class="rych" id="podkl" role="group" aria-label="Podklad plagátu"><button type="button" data-p="" aria-pressed="true">Tmavý</button><button type="button" data-p="biely" aria-pressed="false">Biely, šetrí farbu</button></div>
+        <button class="btn sun" id="tlac" style="margin-top:1.3rem" type="button">Vytlačiť alebo uložiť ako PDF</button>
       </div>
       <p class="pozn" id="pozn">Úpravy textu platia len pre tento plagát, ponuka na webe sa nezmení. Ak sa pri tlači stratia farby, zapnite v okne tlače „Grafika na pozadí“.</p>
     </div>
@@ -97,7 +112,7 @@
         <h2 id="pT"></h2>
         <div class="fir" id="pF"></div>
         <div class="mz"><b id="pM"></b><span id="pD"></span></div>
-        <div class="dole"><svg id="pQ" role="img" aria-label="QR kód s odkazom na ponuku" shape-rendering="crispEdges"></svg><div><b>Naskenuj kód a prihlás sa bez životopisu.</b><span id="pU"></span></div></div>
+        <div class="dole"><svg id="pQ" role="img" aria-label="QR kód s odkazom na ponuku" shape-rendering="crispEdges"></svg><div><b id="pC">Naskenuj a prihlás sa</b><span id="pB">Mobilom a bez životopisu.</span><span id="pU"></span></div></div>
       </div></div>
     </div>
   </div>
@@ -110,6 +125,8 @@
   $('tgl').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('jobsy_theme',n);}catch(e){}});
   var q=new URLSearchParams(location.search),id=parseInt(q.get('id'),10);
   var UK={id:0,title:'Obsluha v kaviarni',company_name:'Názov vašej firmy',city:'Vaše mesto',type:'brigáda',pay:'8,50 € / h',when_txt:'víkendy'};
+  /* plagát samotného Jobsy pre firmy: plagat.html?pre=firmy (platí aj pre „ponuku“, ktorou Jobsy láka na inzerciu) */
+  var FIRMY={nad:'Hľadáte ľudí?',titul:'Zverejnite ponuku práce',pod:'Na jobsy.sk, aj bez registrácie.',cena:'0 €',riadok:'za zverejnenie inzerátu',cta:'Pridajte ju mobilom',veta:'Stačí vyplniť formulár.'};
   function velke(t){t=String(t||'').trim();return t.charAt(0).toUpperCase()+t.slice(1);}
   /* rovnaký zápis mzdy ako na webe (api/_mzda.js) */
   function mzda(p){
@@ -119,32 +136,63 @@
     var j=/jednoraz/i.test(p)?' jednorazovo':/hod|\/ ?h\b/i.test(p)?' / h':/mes/i.test(p)?' / mes':/de[nň]|deň/i.test(p)?' / deň':'';
     return (/^\s*od\b/i.test(p)&&!m[2]?'od ':'')+c(m[1])+(m[2]?' – '+c(m[2]):'')+' €'+j;
   }
-  function zmesti(e,max,min,ok){for(var v=max;v>=min;v-=.4){e.style.fontSize=v+'cqw';if(ok())return true;}return false;}
+  /* číslo čo najväčšie, jednotka malá; rozpätie do dvoch riadkov, keď tak vyjde číslo väčšie */
+  function cislo(e,x,dva){
+    e.textContent='';var m=/^(.*€)( .+)?$/.exec(x),h=m?m[1]:x,u=m&&m[2]?m[2].trim():'',r=dva&&h.split(' – ');
+    function kus(t,j){var k=document.createElement(dva?'em':'span');k.style.cssText=dva?'':'display:inline;font:inherit;margin:0';k.textContent=t;if(j){var n=document.createElement('i');n.textContent=j;k.appendChild(n);}e.appendChild(k);}
+    if(r&&r.length===2){kus(r[0]+' –','');kus(r[1],u);}else kus(h,u);
+  }
+  var SUMA='',CIEL=11.5;   /* CIEL: pri akej veľkosti pozície už radšej rastie číslo */
   function sadz(){
     $('pN').textContent=$('iN').value;$('pT').textContent=$('iT').value;$('pD').textContent=$('iD').value;$('pN').hidden=!$('iN').value;$('pD').hidden=!$('iD').value;
-    var a=$('a4'),m=$('pM'),t=$('pT');
-    zmesti(m,13,5,function(){return m.scrollWidth<=m.clientWidth+1;});
-    t.classList.remove('lam');
-    if(!zmesti(t,13,5,function(){return t.scrollWidth<=t.clientWidth+1&&a.scrollHeight<=a.clientHeight+1&&t.getBoundingClientRect().height<a.clientHeight*.36;}))t.classList.add('lam');
+    var a=$('a4'),m=$('pM'),t=$('pT'),sirka=function(){return m.scrollWidth<=m.clientWidth+1;};
+    /* najväčšia veľkosť, pri ktorej sa prvok ešte zmestí (polenie intervalu) */
+    function naj(e,lo,hi,ok){e.style.fontSize=hi+'cqw';if(ok())return hi;for(var k=0;k<7;k++){var v=(lo+hi)/2;e.style.fontSize=v+'cqw';if(ok())lo=v;else hi=v;}e.style.fontSize=lo+'cqw';return ok()?lo:0;}
+    var ok=function(){return t.scrollWidth<=t.clientWidth+1&&a.scrollHeight<=a.clientHeight+1&&$('pF').getBoundingClientRect().bottom+a.clientWidth*.045<=m.parentNode.getBoundingClientRect().top;};
+    /* mzda aj pozícia majú byť veľké: vyskúšaj viac veľkostí mzdy a vyber najlepší pomer */
+    var naj1={b:-1};t.classList.remove('lam');
+    (/ – /.test(SUMA)?[false,true]:[false]).forEach(function(dva){
+      cislo(m,SUMA,dva);t.style.fontSize='4cqw';var max=naj(m,5,dva?18:27,sirka);
+      for(var v=max;v>=Math.min(max,9);v-=1.2){m.style.fontSize=v+'cqw';var x=naj(t,4,17,ok);
+        var b=Math.min(x/CIEL,1)*1.15+Math.min(x/17,1)*.15+Math.min(v/17,1)+Math.min(v/27,1)*.15;if(x&&b>naj1.b)naj1={b:b,d:dva,v:v,x:x};}
+    });
+    if(naj1.b>0){cislo(m,SUMA,naj1.d);m.style.fontSize=naj1.v+'cqw';t.style.fontSize=naj1.x+'cqw';}
+    else{t.classList.add('lam');cislo(m,SUMA,false);naj(m,5,11,sirka);naj(t,3.4,9,ok);}
+    [].forEach.call($('rych').children,function(b){b.setAttribute('aria-pressed',b.textContent===$('iN').value);});
+  }
+  function qr(u){var k=JobsyQR(u),s=$('pQ');s.setAttribute('viewBox','0 0 '+k.n+' '+k.n);s.innerHTML='<path d="'+k.d+'" fill="#0B0A14"/>';}
+  function oslov(z){
+    $('rych').textContent='';z.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',function(){$('iN').value=x;sadz();});$('rych').appendChild(b);});
+    $('iN').value=z[0];
+  }
+  function hotovo(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sadz);sadz();}
+  function preFirmy(){
+    oslov([FIRMY.nad,'Chýbajú vám ľudia?','Naberáte?']);$('iT').value=FIRMY.titul;$('iD').value=FIRMY.riadok;$('pF').textContent=FIRMY.pod;SUMA=FIRMY.cena;CIEL=8.4;
+    $('pC').textContent=FIRMY.cta;$('pB').textContent=FIRMY.veta;$('pU').textContent='jobsy.sk/pre-firmy.html';qr('https://www.jobsy.sk/pre-firmy.html');
+    $('lT').textContent='Veľký text';$('lD').textContent='Riadok pod sumou';$('pozn').textContent='Ak sa pri tlači stratia farby, zapnite v okne tlače „Grafika na pozadí“.';$('nadp').textContent='Plagát Jobsy pre firmy';$('pop').textContent='Vyveste ho tam, kam chodia majitelia prevádzok. Kód vedie na formulár, cez ktorý firma pošle ponuku bez účtu.';hotovo();
   }
   function vypln(j,uk){
     var kde={'B. Bystrica':'Banská Bystrica','Iné mesto':'','Remote':'práca z domu'}[j.city];if(kde===undefined)kde=j.city||'';
-    $('iN').value='Hľadáme človeka na pozíciu';$('iT').value=velke(j.title);
-    $('iD').value=[mzda(j.pay)?'v hrubom':'',j.type,j.when_txt].filter(Boolean).join(', ').replace(/\s+/g,' ').slice(0,120);
+    var c=mzda(j.pay),hned=/ihne/i.test(j.start_txt||'');
+    oslov(['Hľadáme ťa!','Príď robiť k nám','Pridaj sa k nám'].concat(hned?['Nástup ihneď']:[]));$('iT').value=velke(j.title);
+    $('iD').value=[c?'v hrubom':'',c?j.type:'',j.when_txt].filter(Boolean).join(', ').replace(/\s+/g,' ').slice(0,120);
     $('pF').textContent=[j.company_name,kde].filter(Boolean).join(', ');
-    $('pM').textContent=mzda(j.pay)||'Mzda v ponuke';
-    var u='https://www.jobsy.sk/'+(uk?'pre-firmy.html':'ponuka/'+j.id),k=JobsyQR(u),s=$('pQ');
-    s.setAttribute('viewBox','0 0 '+k.n+' '+k.n);s.innerHTML='<path d="'+k.d+'" fill="#15141F"/>';
+    SUMA=c||velke(j.type)||'Pridaj sa';
+    qr('https://www.jobsy.sk/'+(uk?'pre-firmy.html':'ponuka/'+j.id));
     $('pU').textContent=uk?'jobsy.sk/ponuka/…':'jobsy.sk/ponuka/'+j.id;
+    if(!c)$('pozn').textContent='V ponuke chýba suma, preto na plagáte nie je. Doplňte ju v Mojich ponukách, bude na ňom to najväčšie.';
     if(uk){$('nadp').textContent='Takto vyzerá plagát k ponuke';$('pop').textContent='Dostanete ho ku každej zverejnenej ponuke, zadarmo. Mzda, mesto a QR kód sa doplnia samy.';}
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sadz);sadz();
+    hotovo();
   }
+  [].forEach.call($('podkl').children,function(b){b.addEventListener('click',function(){
+    $('a4').classList.toggle('biely',b.dataset.p==='biely');[].forEach.call($('podkl').children,function(x){x.setAttribute('aria-pressed',x===b);});sadz();});});
   ['iN','iT','iD'].forEach(function(i){$(i).addEventListener('input',sadz);});
   addEventListener('resize',sadz);addEventListener('beforeprint',sadz);
   $('tlac').addEventListener('click',function(){sadz();window.print();});
+  if(q.get('pre')==='firmy'){preFirmy();return;}
   if(!id){vypln(UK,true);return;}
-  fetch('https://hcxocjediijwpxfnwfbt.supabase.co/rest/v1/jobs?select=id,title,company_name,city,type,pay,when_txt&active=eq.true&id=eq.'+id,{headers:{apikey:'sb_publishable_-wRV4wAE8HMljOzp3ZXBSA_Tk9VS3ZB'}})
-  .then(function(r){return r.json();}).then(function(d){if(d&&d[0])vypln(d[0]);else throw 0;})
+  fetch('https://hcxocjediijwpxfnwfbt.supabase.co/rest/v1/jobs?select=id,title,company_name,city,type,pay,when_txt,start_txt&active=eq.true&id=eq.'+id,{headers:{apikey:'sb_publishable_-wRV4wAE8HMljOzp3ZXBSA_Tk9VS3ZB'}})
+  .then(function(r){return r.json();}).then(function(d){if(!d||!d[0])throw 0;if(/^jobsy/i.test(d[0].company_name||'')&&/inzerova/i.test(d[0].title||''))preFirmy();else vypln(d[0]);})
   .catch(function(){vypln(UK,true);$('nadp').textContent='Ponuka nie je zverejnená';$('pop').textContent='Plagát sa dá vytlačiť len k ponuke, ktorá je práve na webe. Nižšie je ukážka.';});
 })();
 </script>

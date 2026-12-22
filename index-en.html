@@ -165,6 +165,7 @@ main,header,footer{position:relative;z-index:2}
 .logo{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.05em}
 .logo b{color:var(--vio)}
 .nav{display:flex;align-items:center;gap:clamp(.5rem,1.6vw,1.4rem);font-size:.88rem;font-weight:500}
+.nav a{white-space:nowrap}
 .nav a:not(.cta){color:var(--mute);padding:.5rem .2rem;transition:color .25s}
 .nav a:not(.cta):hover{color:var(--ink)}
 .cta{background:var(--sun);color:var(--onSun);padding:.7rem 1.25rem;border-radius:100px;
@@ -368,9 +369,12 @@ main,header,footer{position:relative;z-index:2}
 .btn.line:hover{border-color:var(--sun);color:var(--sun);transform:translateY(-3px)}
 
 /* ===================== FAQ ===================== */
-.faqwrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(2rem,5vw,4rem);
+.faqwrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,5vw,4rem);
   align-items:start}
-.faqwrap .side{position:sticky;top:18vh}
+.faqwrap .side{position:sticky;top:18vh;container-type:inline-size}
+/* veľkosť podľa šírky stĺpca, aby sa najdlhšie slovo vždy zmestilo do riadku */
+.faqwrap .side h2{font-size:min(clamp(1.85rem,4.4vw,3.2rem),11.8cqi)}
+.faqwrap .side .lede a{white-space:nowrap}
 .faq details{border:1px solid var(--edge);border-radius:18px;background:var(--card);margin-bottom:.7rem;
   transition:box-shadow .35s}
 .faq details[open]{box-shadow:var(--shadow)}
@@ -942,7 +946,7 @@ footer{margin-top:6vh}
       <div class="side">
         <div class="kicker rv">Anything else?</div>
         <h2 class="rv" data-d="1" style="margin-top:1rem">What people ask most.</h2>
-        <p class="lede rv" data-d="2" style="margin-top:1rem">Did not find your question? Write to <a href="mailto:info@jobsy.sk" style="color:var(--vio);font-weight:600">info@jobsy.sk</a>.</p>
+        <p class="lede rv" data-d="2" style="margin-top:1rem">Did not find your question?<br>Write to <a href="mailto:info@jobsy.sk" style="color:var(--vio);font-weight:600">info@jobsy.sk</a>.</p>
       </div>
       <div class="faq rv" data-d="1">
         <details><summary>What will it cost me?</summary><div class="a">Nothing. Your profile, applications and messages are free — and posting a listing is free for companies too.</div></details>

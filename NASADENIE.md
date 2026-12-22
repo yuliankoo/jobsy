@@ -487,6 +487,9 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
   písma sú v `api/_pismo.js` (vytvára `tools/pismo.py`). Pri chybe presmeruje na všeobecný obrázok `og/jobsy-og.jpg`.
 - **zdielat.js** — spoločné tlačidlá „Poslať ďalej“ a „Obrázok na story“ (stránka ponuky, detail v zozname, prekladač).
 - **plagat.html?id=…** + `qr.js` — plagát A4 k zverejnenej ponuke; bez `id` je to ukážka. Odkaz naň je v aplikácii (Moje ponuky), v e-maile „ponuka je zverejnená“ a na stránke pre firmy.
+  Plagát je tmavý so žltým pásom, v ktorom je mzda; veľkosť mzdy a pozície sa vyváži sama (`sadz()`). Firma si vyberie oslovenie a podklad (tmavý / biely, šetrí farbu).
+  `plagat.html?pre=firmy` je plagát samotného Jobsy pre firmy (0 € za zverejnenie, QR na `pre-firmy.html`). Ukáže sa aj pri ponuke od firmy „Jobsy…“ s názvom o inzerovaní.
+- `tools/index2/patch7.py` — nadpis pri otázkach podľa šírky stĺpca, menu v jednom riadku. Spúšťa sa na hotových úvodných stránkach (SK, EN, UA).
 - Náhľad `og/prekladac-og.png` vytvára `tools/og-prekladac.js`.
 
 ## 31. Registrácia cez Google (a Apple) (nové, SQL časť 22)

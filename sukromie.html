@@ -43,8 +43,10 @@ table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
 th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--mute);text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--rule)}
 td{padding:.6rem .7rem;border-bottom:1px solid var(--rule);color:var(--mute);vertical-align:top}
-th,td{overflow-wrap:anywhere}
-@media (max-width:480px){th,td{padding:.5rem .4rem}table{font-size:.85rem}}
+th,td{overflow-wrap:break-word}
+/* na mobile je každý riadok tabuľky samostatný blok, aby sa slová nelámali */
+@media (max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}
+  tr{padding:.75rem 0;border-bottom:1px solid var(--rule)}td{padding:0;border:0;margin-bottom:.2rem}td:first-child{color:var(--paper)}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
 <script defer src="/_vercel/insights/script.js"></script>
