@@ -1042,6 +1042,10 @@ img,svg,video,canvas{max-width:100%}
 .akt>span:first-child{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .akt b{font-weight:600}.akt small{color:var(--mute);font-size:.84rem}
 .akt-a{display:flex;flex-wrap:wrap;gap:.45rem}
+.akt-n{margin-bottom:1.3rem}
+.akt-d{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .9rem;margin:.7rem 0 0 .2rem;font-size:.9rem;color:var(--mute)}
+.akt-d small{flex:1 1 100%;font-size:.84rem}
+.chk.j-akt{align-items:flex-start;margin-top:1.1rem;line-height:1.45}.j-akt input{flex:0 0 auto;margin-top:.15rem}.j-akt small{display:block;color:var(--mute);font-size:.84rem}
 .akt-p{margin-top:1.4rem}.akt-p>b{font-family:var(--display);font-weight:600;font-size:1.05rem}
 @media (max-width:760px){.praca-f,.praca-f.viac{grid-template-columns:1fr}.praca-a .btn,.ot-a .btn{flex:1 1 auto;justify-content:center}}
 .pen-st .lnk{color:var(--sun);padding-left:0;margin-left:0}
@@ -2005,7 +2009,7 @@ window.act={
         /* nová ponuka je rovno viditeľná; pri úprave firmu neprepisujeme */
         rec.company_id=me.id;rec.company_name=me.name;rec.active=true;
       }
-      const navrh=me.role==='admin'&&modal.navrh?modal.navrh:null;
+      const navrh=me.role==='admin'&&modal.navrh?modal.navrh:null,chceAkt=!!(($('#j-akt')||{}).checked);
       const q=uprava?sb.from('jobs').update(rec).eq('id',modal.job.id).select('id'):navrh?sb.from('jobs').insert(rec).select('id'):sb.from('jobs').insert(rec);
       const {data:ulozene,error}=await q;
       if(error){alert('Uloženie zlyhalo: '+error.message);return;}
@@ -2022,6 +2026,7 @@ window.act={
         await act.admNavrhOznam(navrh);return;
       }
       const spat=modal.spat;
+      if(chceAkt){const a=await sb.rpc('jobsy_aktualne_nastav',{p_dni:30});if(!a.error)FN.akt=a.data;}
       modal=null;await loadRealData();if(me.role==='admin')await loadAdminData();
       if(spat)modal=spat;
       render();if(me.role==='admin')toast(uprava?'Ponuka uložená':'Ponuka zverejnená');return;
@@ -2487,7 +2492,7 @@ function viewCompany(){
       ${statCard('Odpovedáš na',mo.pct==null?'—':mo.pct+' %',mo.n?'z '+mo.n+(mo.n===1?' uzavretej':' uzavretých'):'')}
       ${statCard('Zvyčajná odpoveď',dobaTxt(mo.hod))}
     </div>
-    ${real&&myJobs.some(nepotvrdena)?`<div class="panel akt-p"><b>${myJobs.filter(nepotvrdena).length>1?'Sú tieto ponuky ešte aktuálne?':'Je táto ponuka ešte aktuálna?'}</b><div class="sub" style="margin:.2rem 0 0">Keď ponuku potvrdíš, uchádzači to pri nej uvidia. Obsadenú stiahni, nech ti nepíšu zbytočne.</div>${myJobs.filter(nepotvrdena).map(j=>aktualnaOtazka(j,true)).join('')}</div>`:''}
+    ${real?(aktNacitaj(),''):''}${real&&myJobs.some(nepotvrdena)?`<div class="panel akt-p"><b>${myJobs.filter(nepotvrdena).length>1?'Sú tieto ponuky ešte aktuálne?':'Je táto ponuka ešte aktuálna?'}</b><div class="sub" style="margin:.2rem 0 0">Keď ponuku potvrdíš, uchádzači to pri nej uvidia. Obsadenú stiahni, nech ti nepíšu zbytočne.</div>${myJobs.filter(nepotvrdena).map(j=>aktualnaOtazka(j,true)).join('')}</div>`:''}
     ${cakaju.length?`
     <div class="sec-h"><h2>Čakajú na tvoju odpoveď</h2>${cakaju.length>ukaz.length?`<button class="btn g s" onclick="act.tab('jobs')">Všetky (${cakaju.length})</button>`:''}</div>
     <div class="sub" style="margin:.3rem 0 0">Uchádzačom garantujeme odpoveď do 7 dní. Najbližšia lehota: <b class="${najblizsia<=2*DEN?'urg-t':''}">${zostavaTxt(cakaju[0])}</b>. Po nej sa prihláška uzavrie ako „bez odpovede“ a ráta sa do štatistiky, ktorú vidia uchádzači.</div>
@@ -2508,6 +2513,7 @@ function viewCompany(){
     <h1 class="h-page">Moje ponuky</h1>
     <div class="sub">Uchádzačov schvaľuješ priamo tu — pri každom vidíš profil, odkiaľ je a dokedy mu treba odpovedať.</div>
     <div style="margin-bottom:1.2rem"><button class="btn p" onclick="act.openJobForm()">+ Nová ponuka</button></div>
+    ${real&&myJobs.length?aktPanel():''}
     <div class="grid" style="gap:1.2rem">
     ${myJobs.map(j=>{
       const apps=uchZorad(myApps.filter(a=>a.jobId===j.id));
@@ -2937,6 +2943,7 @@ function viewModal(){
         <label>Čo potrebuje (nepovinné)</label><textarea id="j-req">${j&&j.reqs?esc(j.reqs):''}</textarea>
         <label>Benefity (nepovinné)</label><textarea id="j-perks">${j&&j.perks?esc(j.perks):''}</textarea>
         <div class="j-warn" id="j-warn" role="alert" hidden></div>
+        ${me.real&&me.role==='company'&&(!j||modal.kopia)&&FN.akt&&!FN.akt.dni?`<label class="chk j-akt"><input type="checkbox" id="j-akt"> <span>Raz za 30 dní sa ma opýtaj, či moje ponuky ešte platia. <small>Nepovinné, kedykoľvek to vypneš v Moje ponuky.</small></span></label>`:''}
         <div style="margin-top:1.3rem;display:flex;gap:.7rem">
           <button class="btn p" type="submit">${j&&!modal.kopia&&!modal.navrh?'Uložiť':'Zverejniť'} →</button>
           <button class="btn g" type="button" onclick="act.closeModal()">Zrušiť</button>
@@ -4651,7 +4658,7 @@ window.act.jazyk=jazykPrepni;
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false};
+  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */
@@ -5094,7 +5101,19 @@ function ulozPrehlad(real,myApps){
 }
 
 /* ---------- firma: je ponuka ešte aktuálna? (30 dní bez potvrdenia) ---------- */
-const nepotvrdena=j=>!!(me&&me.real&&j.active&&j.pridana&&Date.now()-Math.max(j.pridana,j.potv||0)>30*DEN);
+/* pýtame sa len firmy, ktorá si to zapla (FN.akt.dni = 14 / 30 / 60, null = vypnuté) */
+const nepotvrdena=j=>!!(me&&me.real&&FN.akt&&FN.akt.dni&&j.active&&j.pridana&&Date.now()-Math.max(j.pridana,j.potv||0)>FN.akt.dni*DEN);
+function aktNacitaj(){
+  if(FN.akt!==undefined||!me||!me.real||me.role!=='company')return;
+  FN.akt=null;fnRpc('jobsy_aktualne_stav').then(d=>{if(!d||typeof d!=='object')return;FN.akt=d;if(me&&!modal&&(tab==='jobs'||tab==='overview'))render();});
+}
+function aktPanel(){
+  aktNacitaj();const a=FN.akt;if(!a)return '';
+  return `<div class="akt-n"><label class="toggle"><input type="checkbox" id="akt-on" ${a.dni?'checked':''} onchange="act.aktNastav(this.checked?30:null)">
+      <span><b>Pýtať sa ma, či ponuky ešte platia</b><small>${a.dni?'Potvrdíš ich jedným ťuknutím a uchádzači pri nich uvidia „potvrdené dnes“. Obsadenú ponuku rovnako rýchlo stiahneš.':'Zapni si to a pri potvrdených ponukách uvidia uchádzači „potvrdené dnes“. Kým je to vypnuté, nepošleme ti nič.'}</small></span></label>
+    ${a.dni?`<div class="akt-d"><span>Ako často</span><div class="hod-t" role="group" aria-label="Ako často">${[14,30,60].map(n=>`<button type="button" class="${a.dni===n?'on':''}" aria-pressed="${a.dni===n}" onclick="act.aktNastav(${n})">${n} dní</button>`).join('')}</div>
+      ${a.email?'':'<small>E-maily máš v Správach vypnuté, preto sa opýtame len tu v aplikácii.</small>'}</div>`:''}</div>`;
+}
 function aktualnaOtazka(j,nazov){
   if(!nepotvrdena(j))return '';
   return `<div class="akt"><span>${nazov?`<b>${esc(j.title)}</b> `:'<b>Je ponuka ešte aktuálna?</b> '}<small>na webe od ${datumKr(j.pridana)}${j.potv?`, potvrdená ${datumKr(j.potv)}`:''}</small></span>
@@ -5757,6 +5776,12 @@ Object.assign(window.act,{
       }});
   },
   /* firma: je ponuka ešte aktuálna? */
+  async aktNastav(dni){
+    const {data,error}=await sb.rpc('jobsy_aktualne_nastav',{p_dni:dni});
+    if(error){render();toast('Nepodarilo sa: '+error.message,true);return;}
+    const bolo=FN.akt&&FN.akt.dni;FN.akt=data;render();
+    toast(!dni?'Vypnuté. Na ponuky sa pýtať nebudeme.':bolo?'Opýtame sa raz za '+dni+' dní':'Zapnuté. Opýtame sa raz za '+dni+' dní');
+  },
   async aktualna(id,ano){
     const {error}=await sb.from('jobs').update(ano?{potvrdene_at:new Date().toISOString()}:{active:false}).eq('id',id);
     if(error){toast('Nepodarilo sa: '+error.message,true);return;}
@@ -6079,7 +6104,7 @@ async function loadRealProfile(user){
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
   try{localStorage.setItem('jobsy_ja',JSON.stringify({id:me.id,n:me.name,r:me.role}));}catch(e){}
   OV.edit=false;OV.vysl=null;OV.ico='';
-  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false});
+  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined});
   err='';tab='overview';
   try{const qt=new URLSearchParams(location.search).get('tab');
     if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}

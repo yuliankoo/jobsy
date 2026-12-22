@@ -84,7 +84,7 @@ function aktualne(c) {
   const rokom = d => new Date(d).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Bratislava' });
   const subject = n === 1 ? `Je ponuka „${p[0].title}“ ešte aktuálna?`
     : n <= 4 ? `Sú vaše ${n} ponuky na Jobsy ešte aktuálne?` : `Je vašich ${n} ponúk na Jobsy ešte aktuálnych?`;
-  const odhl = c.tok ? WEB + '/api/odhlasit?e=' + c.tok : '';
+  const odhl = u(p[0], 'vypnut'), dni = c.dni || 30;
   const html = E.obal({
     stitok: 'Vaše ponuky', nadpis: subject,
     telo: E.odsek('Keď ponuku potvrdíte, uchádzači to pri nej uvidia. Ak je miesto už obsadené, stiahnite ju a nebudú vám písať zbytočne.') +
@@ -92,13 +92,12 @@ function aktualne(c) {
     <a href="${WEB}/ponuka/${x.id}" style="color:${E.FARBA.biela};font-size:17px;font-weight:700;text-decoration:none;line-height:1.35">${esc(x.title)}</a>
     <div style="color:${E.FARBA.tlmena};font-size:14px;margin-top:4px">${esc([x.city, 'na webe od ' + rokom(x.od)].filter(Boolean).join(', '))}</div>
     ${E.dvojica(['Áno, platí', u(x, 'ano')], ['Stiahnuť z webu', u(x, 'nie')])}</div>`).join(''),
-    preco: 'Pýtame sa, keď ponuka 30 dní nebola potvrdená ani upravená, a ak neodpoviete, ešte raz po týždni. Sami ju z webu nestiahneme.',
-    pata: odhl ? [['Vypnúť e-mailové upozornenia', odhl]] : []
+    preco: `Pýtame sa, lebo ste si to na Jobsy.sk zapli: vždy, keď ponuka ${dni} dní nebola potvrdená ani upravená. Ak neodpoviete, ozveme sa ešte raz po týždni. Sami ju z webu nestiahneme.`,
+    pata: [['Vypnúť tieto otázky', odhl]]
   });
   const text = `${subject}\n\n` + p.map(x => `${x.title}${x.city ? ', ' + x.city : ''} (na webe od ${rokom(x.od)})\nÁno, platí: ${u(x, 'ano')}\nStiahnuť z webu: ${u(x, 'nie')}`).join('\n\n') +
-    `\n\nAk neodpoviete, ponuku sami z webu nestiahneme.\n` + (odhl ? `Vypnúť e-mailové upozornenia: ${odhl}\n` : '');
-  const m = { from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html, text };
-  if (odhl) m.headers = E.odhlasenie(odhl);
+    `\n\nAk neodpoviete, ponuku sami z webu nestiahneme.\nVypnúť tieto otázky: ${odhl}\n`;
+  const m = { from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html, text, headers: E.odhlasenie(odhl) };
   return m;
 }
 
@@ -167,7 +166,7 @@ async function ukazka(email) {
     pripomienka({ email, tok, pocet: 2, lehota: zajtra, zoznam: [{ kto: 'Anonymný uchádzač', pozicia: 'Barista — víkendy', lehota: zajtra },
       { kto: 'Eva Malá', pozicia: 'Skladník', lehota: pozajtra }] })
   ];
-  maily.push(aktualne({ email, tok, ponuky: [{ id: 12, title: 'Barista — víkendy (ukážka)', city: 'Bratislava', od: new Date(Date.now() - 45 * 864e5).toISOString(), tok }] }));
+  maily.push(aktualne({ email, tok, ponuky: [{ id: 12, title: 'Barista — víkendy (ukážka)', city: 'Bratislava', od: new Date(Date.now() - 45 * 864e5).toISOString(), tok }], dni: 30 }));
   const STRAZ = require('./straz'), SURNE = require('./surne');
   const ted = new Date().toISOString();
   maily.push(STRAZ.email({ id: 0, token: tok, email, meno: 'Admin', cat: 'Gastro', city: 'Bratislava', km: 30, typ: '', q: '' }, [

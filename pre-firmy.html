@@ -206,6 +206,7 @@ aside .btn{width:100%;margin-top:1.1rem}
               <div class="poc" id="poc">0 / 4000</div>
             </fieldset>
             <label class="chk" data-p="suhlas"><input type="checkbox" name="suhlas"> <span>Súhlasím s <a href="podmienky.html" target="_blank" rel="noopener">podmienkami</a> a beriem na vedomie <a href="sukromie.html" target="_blank" rel="noopener">ochranu súkromia</a>. Ponuka je skutočná a mzda zodpovedá tomu, čo firma vyplatí.</span></label>
+            <label class="chk"><input type="checkbox" name="pytat"> <span>Raz za 30 dní sa ma e-mailom opýtajte, či ponuka ešte platí. Nepovinné, vypnete to odkazom v e-maile.</span></label>
             <div class="hp" aria-hidden="true"><label>Web <input name="web" tabindex="-1" autocomplete="off"></label></div>
             <div class="msg err" id="err" role="alert"></div>
             <button class="btn sun full-s" id="send" type="submit">Odoslať ponuku →</button>
@@ -370,7 +371,7 @@ aside .btn{width:100%;margin-top:1.1rem}
     var b=$('#send');b.disabled=true;b.textContent='Odosielam…';
     var d={firma:f.firma.value,ico:f.ico.value,kontakt:f.kontakt.value,email:f.email.value,telefon:f.telefon.value,title:f.title.value,
       cat:f.cat.value,city:f.city.value,city_ine:f.city_ine.value,type:f.type.value,od:f.od.value,do:f.do.value,jed:f.jed.value,
-      when_txt:f.when_txt.value,descr:f.descr.value,suhlas:f.suhlas.checked,hp:f.web.value,t:Date.now()-t0};
+      when_txt:f.when_txt.value,descr:f.descr.value,suhlas:f.suhlas.checked,pytat:f.pytat.checked,hp:f.web.value,t:Date.now()-t0};
     fetch('/api/navrh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
     .then(function(x){return x.json().catch(function(){return {};}).then(function(j){return {s:x.status,j:j};});})
     .then(function(o){

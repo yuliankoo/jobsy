@@ -2414,3 +2414,115 @@ begin
 end $$;
 revoke all on function public.jobsy_zmaz_moj_ucet() from public, anon;
 grant execute on function public.jobsy_zmaz_moj_ucet() to authenticated;
+
+
+-- ============================================================
+-- 26) Otázku „Je ponuka ešte aktuálna?“ si firma zapína sama (štandardne vypnutá)
+--     upozornenia_nastavenia.aktualne_dni: null = nepýtať sa, 14 / 30 / 60 = ako často
+--     navrhy_ponuk.pytat: to isté pri ponuke poslanej formulárom bez účtu (raz za 30 dní)
+-- ============================================================
+alter table public.upozornenia_nastavenia add column if not exists aktualne_dni int;
+alter table public.upozornenia_nastavenia drop constraint if exists upozornenia_aktualne_dni;
+alter table public.upozornenia_nastavenia add constraint upozornenia_aktualne_dni check (aktualne_dni is null or aktualne_dni in (14, 30, 60));
+alter table public.navrhy_ponuk add column if not exists pytat boolean not null default false;
+
+create or replace function public.jobsy_aktualne_stav() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('dni', (select aktualne_dni from public.upozornenia_nastavenia where user_id = auth.uid()),
+    'email', coalesce((select email_on from public.upozornenia_nastavenia where user_id = auth.uid()), true));
+$$;
+revoke all on function public.jobsy_aktualne_stav() from public, anon;
+grant execute on function public.jobsy_aktualne_stav() to authenticated;
+
+create or replace function public.jobsy_aktualne_nastav(p_dni int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Prihlás sa.'; end if;
+  insert into public.upozornenia_nastavenia(user_id, aktualne_dni) values (auth.uid(), p_dni)
+  on conflict (user_id) do update set aktualne_dni = excluded.aktualne_dni, updated_at = now();
+  return public.jobsy_aktualne_stav();
+end $$;
+revoke all on function public.jobsy_aktualne_nastav(int) from public, anon;
+grant execute on function public.jobsy_aktualne_nastav(int) to authenticated;
+
+-- vypnutie z e-mailu (/api/aktualna?…&o=vypnut)
+create or replace function public.jobsy_aktualna_vypni(p_t uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare c uuid; j bigint; r text;
+begin
+  select x.company_id, x.id, p.role into c, j, r
+    from public.ponuky_overenie o join public.jobs x on x.id = o.job_id join public.profiles p on p.id = x.company_id where o.tok = p_t;
+  if not found then return false; end if;
+  if r = 'admin' then update public.navrhy_ponuk set pytat = false where job_id = j;
+  else update public.upozornenia_nastavenia set aktualne_dni = null, updated_at = now() where user_id = c; end if;
+  return true;
+end $$;
+revoke all on function public.jobsy_aktualna_vypni(uuid) from public;
+grant execute on function public.jobsy_aktualna_vypni(uuid) to anon, authenticated;
+
+-- dávka z časti 25, ale len pre tých, ktorí si otázku zapli
+create or replace function public.jobsy_aktualne_davka(p_token text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare f record; prij jsonb; vysl jsonb := '[]'::jsonb;
+begin
+  if not public.jobsy_straz_ok(p_token) then
+    raise exception 'Zakázané.' using errcode = '42501';
+  end if;
+  insert into public.ponuky_overenie(job_id) select id from public.jobs where active on conflict do nothing;
+  for f in
+    select x.company_id, x.role, x.nemail, max(x.nfirma) as nfirma, max(x.dni) as dni,
+           jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'city', x.city, 'pay', x.pay,
+                                        'od', x.od, 'tok', x.tok) order by x.od) as ponuky
+      from (select j.id, j.title, j.city, j.pay, j.company_id, p.role, o.tok, coalesce(j.potvrdene_at, j.created_at) as od,
+                   case when p.role = 'admin' then n.email end as nemail, n.firma as nfirma,
+                   case when p.role = 'admin' then 30 else s.aktualne_dni end as dni
+              from public.jobs j
+              join public.profiles p on p.id = j.company_id
+              join public.ponuky_overenie o on o.job_id = j.id
+              left join public.upozornenia_nastavenia s on s.user_id = j.company_id
+              left join lateral (select email, firma from public.navrhy_ponuk
+                                  where job_id = j.id and stav = 'zverejneny' and pytat order by id desc limit 1) n on p.role = 'admin'
+             where j.active
+               and ((p.role = 'company' and s.aktualne_dni is not null) or (p.role = 'admin' and n.email is not null))
+               and coalesce(j.potvrdene_at, j.created_at) < now() - make_interval(days => case when p.role = 'admin' then 30 else s.aktualne_dni end)
+               and (o.poslane_at is null or o.poslane_at < coalesce(j.potvrdene_at, j.created_at)
+                    or (o.pocet < 2 and o.poslane_at < now() - interval '7 days'))) x
+     group by x.company_id, x.role, x.nemail
+  loop
+    if f.role = 'admin' then
+      prij := jsonb_build_object('email', f.nemail, 'meno', f.nfirma, 'tok', null);
+    else
+      prij := public.jobsy_email_prijemca(f.company_id);
+      if prij is null then continue; end if;
+    end if;
+    vysl := vysl || jsonb_build_array(prij || jsonb_build_object('dni', f.dni, 'ponuky', f.ponuky));
+  end loop;
+  return vysl;
+end $$;
+revoke all on function public.jobsy_aktualne_davka(text) from public;
+grant execute on function public.jobsy_aktualne_davka(text) to anon, authenticated;
+
+-- návrh od firmy bez účtu: ukladá aj voľbu „pýtať sa“
+create or replace function public.jobsy_navrh_novy(p_token text, p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(btrim(coalesce(p->>'email', ''))); t uuid; i bigint;
+  ic text := nullif(regexp_replace(coalesce(p->>'ico', ''), '\s', '', 'g'), '');
+begin
+  if not public.jobsy_straz_ok(p_token) then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' then return jsonb_build_object('stav', 'zly_email'); end if;
+  delete from public.navrhy_ponuk where stav = 'novy' and created_at < now() - interval '14 days';
+  delete from public.navrhy_ponuk where stav in ('zverejneny', 'zamietnuty') and created_at < now() - interval '12 months';
+  if (select count(*) from public.navrhy_ponuk where lower(email) = e and stav = 'novy' and created_at > now() - interval '1 day') >= 3
+     or (select count(*) from public.navrhy_ponuk where created_at > now() - interval '1 hour') >= 60 then
+    return jsonb_build_object('stav', 'limit');
+  end if;
+  if ic is not null and ic !~ '^[0-9]{6,8}$' then ic := null; end if;
+  insert into public.navrhy_ponuk (firma, ico, kontakt, email, telefon, title, cat, city, type, pay, when_txt, descr, pytat)
+  values (btrim(p->>'firma'), ic, nullif(btrim(coalesce(p->>'kontakt', '')), ''), e, nullif(btrim(coalesce(p->>'telefon', '')), ''),
+          btrim(p->>'title'), nullif(p->>'cat', ''), nullif(p->>'city', ''), nullif(p->>'type', ''), btrim(p->>'pay'),
+          nullif(btrim(coalesce(p->>'when_txt', '')), ''), btrim(p->>'descr'), coalesce(p->>'pytat', '') = 'true')
+  returning token, id into t, i;
+  return jsonb_build_object('stav', 'novy', 'token', t, 'id', i);
+end $$;
+revoke all on function public.jobsy_navrh_novy(text, jsonb) from public;
+grant execute on function public.jobsy_navrh_novy(text, jsonb) to anon, authenticated;

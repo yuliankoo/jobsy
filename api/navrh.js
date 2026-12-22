@@ -26,7 +26,7 @@ function over(b) {
     firma: txt(b.firma, 80), ico: txt(b.ico, 12).replace(/\s/g, ''), kontakt: txt(b.kontakt, 80), email: txt(b.email, 200).toLowerCase(),
     telefon: txt(b.telefon, 30), title: txt(b.title, 100), cat: CATS.includes(b.cat) ? b.cat : 'Iné',
     city: CITIES.includes(b.city) ? b.city : 'Iné mesto', type: TYPY.includes(b.type) ? b.type : 'plný úväzok',
-    when_txt: txt(b.when_txt, 120), descr: blok(b.descr, 4000)
+    when_txt: txt(b.when_txt, 120), descr: blok(b.descr, 4000), pytat: b.pytat === true
   };
   if (d.city === 'Iné mesto' && txt(b.city_ine, 40)) d.city = txt(b.city_ine, 40);
   if (d.firma.length < 2) chyby.push('firma');

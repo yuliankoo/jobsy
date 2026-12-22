@@ -538,7 +538,7 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **Stiahnutie prihlášky** — `jobsy_prihlaska_stiahni`, len kým firma neodpovedala. Prihlášku zmaže (dá sa podať znova) a firme pošle správu; pri anonymnej správu neposiela, lebo by prezradila meno.
 - **Uložené ponuky** — `ulozene.js` na `ponuky*.html`, `/ponuka/…` aj v `app.html`. Bez účtu v `localStorage jobsy_ulozene`, prihlásenému v tabuľke `ulozene` cez `jobsy_ulozene(pridaj, zrus)`.
   Do stránok s ponukami ho vkladá `python3 tools/index2/patch10.py` (po každom zostavení `ponuky-ua.html` ho spusti znova).
-- **Je ponuka ešte aktuálna?** — `/api/straz` ráno pošle firme jeden e-mail so všetkými ponukami, ktoré 30 dní nepotvrdila ani neupravila; bez odpovede ešte raz po 7 dňoch, potom už nie.
+- **Je ponuka ešte aktuálna?** — len pre firmy, ktoré si to samy zapnú (SQL časť 26, Moje ponuky → „Pýtať sa ma, či ponuky ešte platia“, 14 / 30 / 60 dní; pri formulári bez účtu zaškrtávacie políčko). `/api/straz` im ráno pošle jeden e-mail so všetkými ponukami, ktoré zvolený čas nepotvrdili ani neupravili; bez odpovede ešte raz po 7 dňoch, potom už nie. V e-maile je „Vypnúť tieto otázky“.
   Tlačidlá vedú na `/api/aktualna?t=…&o=ano|nie`, zmena nastane až po ťuknutí na stránke. Ponuka sa sama nikdy nestiahne. `jobs.potvrdene_at` nastaví aj každá úprava alebo zapnutie ponuky firmou.
   Pri ponukách pridaných cez formulár bez účtu ide e-mail na adresu z formulára. Skúška naprázdno: `/api/straz?nanecisto=1` → pole `aktualne`.
 - **Kopírovať ponuku** — firma má tlačidlo v Moje ponuky. Úplne rovnakú aktívnu ponuku druhýkrát nepustí.
