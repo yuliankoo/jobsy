@@ -493,6 +493,7 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **SQL časť 22**: `jobsy_ucet_novy`, `jobsy_dokonci_ucet` a upravená ochrana rolí. Účet z Googlu vznikne ako uchádzač bez mesta;
   pri prvom prihlásení si človek na obrazovke „Ešte dve veci“ vyberie typ účtu, potvrdí meno a doplní mesto. Rola sa potom už zmeniť nedá.
 - **Google** — v `app.html` je `const SOC={google:'…',apple:false}`. Client ID nie je tajný, **Client Secret netreba** (nikam ho nevkladaj).
+  Nastavené 22. 12. 2026: projekt `jobsy-518514` pod účtom svanky11@gmail.com, klient „jobsy.sk web“. Logo v Brandingu nenahrávaj — Google by si potom pýtal overenie aplikácie.
   1. console.cloud.google.com → Google Auth Platform: Branding (názov Jobsy, úvodná stránka, `sukromie.html`, `podmienky.html`, doména jobsy.sk), Audience = External a „Publish app“.
   2. Clients → Create client → Web application. Authorized JavaScript origins: `https://www.jobsy.sk`. Authorized redirect URIs: `https://www.jobsy.sk/app.html`.
   3. Supabase → Authentication → Sign In / Providers → Google: zapnúť, vložiť Client ID do „Client IDs“, „Skip nonce checks“ nechať vypnuté.
