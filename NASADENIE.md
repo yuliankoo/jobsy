@@ -506,3 +506,12 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
   tajný kľúč vložiť v Supabase (Providers → Apple) a potom `SOC.apple=true`. Kľúč platí najviac 6 mesiacov — treba ho obnovovať, inak prihlásenie prestane fungovať.
 - **Odkazy na registráciu**: `app.html?ucet=novy` a `?ucet=firma` otvoria rovno registráciu. Po každom zostavení úvodných stránok spusti `python3 tools/odkazy-ucet.py`.
   Kto príde z ponuky (`?job=…`) a na tomto zariadení sa ešte neprihlásil, uvidí registráciu, ostatní prihlásenie.
+
+## 32. Prihlásenie na celom webe a tlačidlo Späť (bez SQL)
+- **ucet.js** — verejné stránky podľa uloženého prihlásenia (`sb-…-auth-token`, meno z `jobsy_ja`) ukážu „Ahoj, meno“ / názov firmy namiesto „Prihlásiť sa“
+  a tlačidlá na registráciu zmenia na „Otvoriť môj účet“ (firme „Pridať ponuku“, uchádzačovi pri firemnom účte odkaz na `pre-firmy.html`).
+  Beží hneď za hlavičkou a znova pri `pageshow` (návrat cez Späť), `storage` a návrate na kartu. Do stránok ho vkladá `tools/index2/patch8.py`.
+  `<body data-ucet>` = stránka má plnú hlavičku s menom a odhlásením, ostatné len zmenia text tlačidla.
+- **app.html** — každá sekcia a okno je krok v histórii (`HIST`, `histZapis`): Späť zavrie okno, vráti predošlú sekciu a až potom odíde z aplikácie.
+  Prihlásenému sa pri otvorení ukáže „Otváram tvoj účet…“ namiesto formulára.
+- **Odhlásenie** platí len pre dané zariadenie (`signOut({scope:'local'})`), predtým odhlásilo človeka všade.

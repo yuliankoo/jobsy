@@ -444,6 +444,7 @@ img,svg,video,canvas{max-width:100%}
 }
 
 /* prihlásený návštevník — hlavička o ňom vie */
+.prihlaseny .hcta .hnote,.prihlaseny .ak-cta .hnote,.prihlaseny .z-s{display:none}
 .acc{display:inline-flex;align-items:center;gap:.4rem}
 .acc .who{display:inline-flex;align-items:center;gap:.45rem;background:var(--sun);color:var(--onSun);
   padding:.7rem 1.1rem;border-radius:100px;font-size:.85rem;font-weight:600;
@@ -453,7 +454,9 @@ img,svg,video,canvas{max-width:100%}
 .acc .out{border:1px solid var(--edge);color:var(--mute);background:transparent;cursor:pointer;
   border-radius:100px;padding:.62rem .9rem;font-size:.8rem;transition:color .25s,border-color .25s}
 .acc .out:hover{color:var(--ink);border-color:var(--ink)}
-@media (max-width:560px){.acc .out{padding:.55rem .7rem;font-size:.75rem}}
+.nav .acc .who{color:var(--onSun);padding:.7rem 1.1rem}
+.nav .acc .out{white-space:nowrap;font-family:inherit}
+@media (max-width:760px){.nav .acc .out{display:none}.nav .acc .who{padding:.6rem .85rem;font-size:.8rem;max-width:34vw;display:block}}   /* odhlásenie je v účte */
 
 /* ---------- oznam z administrácie ---------- */
 .oznam{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:110;
@@ -493,7 +496,7 @@ img,svg,video,canvas{max-width:100%}
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body data-ucet>
 
 <div id="curtain"><div class="cin">
   <div class="cmark">jobsy<b>.</b>sk</div>
@@ -521,6 +524,7 @@ img,svg,video,canvas{max-width:100%}
     <a class="cta" href="/app.html?lang=sk">Prihlásiť sa</a>
   </nav>
 </header>
+<script src="/ucet.js?v=1"></script>
 
 <main>
   <div class="head">
@@ -742,26 +746,8 @@ setTimeout(function(){
     }else setTimeout(ukaz,900);
   },function(){});
 },0);
-(function(){
-  var sbx=klient(); if(!sbx)return;
-  var cta=document.querySelector('.nav .cta'); if(!cta)return;
-  sbx.auth.getSession().then(function(r){
-    var u=r&&r.data&&r.data.session&&r.data.session.user;
-    if(!u)return;
-    sbx.from('profiles').select('name').eq('id',u.id).single().then(function(p){
-      var meno=(p&&p.data&&p.data.name)?String(p.data.name).split(' ')[0]:'Môj účet';
-      var box=document.createElement('span');box.className='acc';
-      var a=document.createElement('a');a.className='who';a.href='/app.html?lang=sk';
-      a.title='Môj účet';a.textContent='Ahoj, '+meno;
-      var b=document.createElement('button');b.type='button';b.className='out';b.textContent='Odhlásiť sa';
-      b.addEventListener('click',function(){
-        sbx.auth.signOut().then(function(){location.reload();});
-      });
-      box.appendChild(a);box.appendChild(b);
-      cta.replaceWith(box);
-    },function(){});
-  },function(){});
-})();
+/* hlavičku kreslí ucet.js; klient vznikne až po nastavení adresy nižšie, preto setTimeout */
+setTimeout(function(){var k=klient();if(k&&window.JobsyUcet)JobsyUcet.klient(k);},0);
 
 
 window.SB_URL='https://hcxocjediijwpxfnwfbt.supabase.co';

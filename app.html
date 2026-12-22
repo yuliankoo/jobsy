@@ -440,6 +440,9 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 :root[data-theme="light"] .a-alebo::before,:root[data-theme="light"] .a-alebo::after{background:rgba(21,20,31,.14)}
 .a-inapp{margin-top:1rem;font-size:.85rem;color:var(--mute);line-height:1.5}
 .a-top+.a-h{margin-top:.6rem}
+.a-caka{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2.6rem 0 2.2rem;color:var(--mute)}
+.a-caka .spin{width:30px;height:30px;border-width:3px;border-color:rgba(237,235,250,.16);border-top-color:var(--sun)}
+:root[data-theme="light"] .a-caka .spin{border-color:rgba(21,20,31,.14);border-top-color:var(--sun)}
 .a-kto{margin:.45rem 0 .4rem;font-size:.92rem;color:var(--mute);overflow-wrap:anywhere}
 .a-kto b{color:var(--paper);font-weight:600}
 .a-legal{margin-top:1rem;font-size:.8rem;color:var(--mute);line-height:1.5}
@@ -1356,6 +1359,7 @@ let me=null, tab='overview', chatWith=null, modal=null, err='';
 let f={cat:'Všetko',city:'Všetko',q:''};
 let regMode=false, regRole='worker';
 let authMode='login', busy=false, showPw=false, okMsg='';
+let CAKA_DLHO=false;
 let DOK=null;   /* nový účet z Googlu / Apple, ktorý si ešte nevybral typ účtu a mesto */
 (function(){ /* app.html?ucet=novy → registrácia, ?ucet=firma → registrácia firmy; z ponuky ide nový človek rovno na registráciu */
   try{
@@ -1700,9 +1704,9 @@ window.act={
       const nonce=nah(),state='g.'+nah();
       const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce)))].map(b=>b.toString(16).padStart(2,'0')).join('');
       sessionStorage.setItem('jobsy_soc',JSON.stringify({nonce,state,rola:regRole,novy:authMode==='register'}));
-      location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
+      location.replace('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
         client_id:SOC.google,redirect_uri:location.origin+'/app.html',response_type:'id_token',
-        scope:'openid email profile',nonce:h,state,prompt:'select_account',hl:LANG});
+        scope:'openid email profile',nonce:h,state,prompt:'select_account',hl:LANG}));
       setTimeout(()=>{busy=false;if(!me)render();},6000);
     }catch(e){busy=false;err='Prihlásenie cez Google sa nepodarilo spustiť. Použi e-mail a heslo.';render();}
   },
@@ -1789,7 +1793,7 @@ window.act={
     }
     await loadRealProfile(data.user);
   },
-  logout(){pushOdhlas();PUSH.stav='';if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;DOK=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
+  logout(){pushOdhlas();PUSH.stav='';if(sb){sb.auth.signOut({scope:'local'});try{localStorage.removeItem('jobsy_ja');}catch(e){}try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;DOK=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
   tab(t){tab=t;if(typeof ADM!=='undefined')ADM.sel.clear();if(modal&&modal.type==='cmd')modal=null;render();},
   filtCat(c){f.cat=c;render();},
   filt(){f.city=$('#f-city').value;f.q=$('#f-q').value;render();},
@@ -2109,7 +2113,13 @@ function viewAuth(){
       ${SOC.google&&!vAplikacii()||SOC.apple?'<div class="a-alebo"><span>alebo e-mailom</span></div>':''}`:'';
 
   let telo='';
-  if(authMode==='dokonci'&&DOK){
+  if(authMode==='caka'){
+    telo=`
+    <div class="a-caka" role="status"><span class="spin" aria-hidden="true"></span><p>Otváram tvoj účet…</p></div>
+    ${CAKA_DLHO?`<p class="a-sub">Trvá to dlhšie ako zvyčajne. Skontroluj internet.</p>
+    <button type="button" class="a-btn" onclick="location.reload()">Skúsiť znova</button>
+    <button type="button" class="a-link center" onclick="act.toMode('login')">Prihlásiť sa znova</button>`:''}`;
+  }else if(authMode==='dokonci'&&DOK){
     telo=`
     <h1 class="a-h">Ešte dve veci</h1>
     <p class="a-kto">Prihlásenie: <b data-nt>${esc(DOK.user.email||'')}</b></p>
@@ -3820,6 +3830,11 @@ const uaOn=()=>LANG!=='sk'&&(!me||me.role==='worker');   /* preklad je zapnutý 
 const domovUrl=()=>uaOn()?(LANG==='uk'?'index-ua.html':'index-en.html'):'index.html';
 const UK={
  /* Google a Apple */
+ 'Otváram tvoj účet…':'Відкриваємо ваш акаунт…',
+ 'Trvá to dlhšie ako zvyčajne. Skontroluj internet.':'Це триває довше, ніж зазвичай. Перевірте інтернет.',
+ 'Skúsiť znova':'Спробувати ще раз',
+ 'Prihlásiť sa znova':'Увійти ще раз',
+ 'Účet je odhlásený. Ak chceš pokračovať, prihlás sa znova.':'Ви вийшли з акаунта. Щоб продовжити, увійдіть ще раз.',
  'Na túto e-mailovú adresu sa registrovať nedá. Použi svoju bežnú schránku (napr. Gmail, Azet, Outlook).':'З цією адресою зареєструватися не можна. Використайте свою звичайну пошту (напр. Gmail, Outlook).',
  'Pokračovať cez Google':'Продовжити з Google',
  'Pokračovať cez Apple':'Продовжити з Apple',
@@ -3959,6 +3974,11 @@ const UK_JEDN=[[/€ \/ mes\b/g,'€ / міс'],[/€ \/ h\b/g,'€ / год'],[
   [/\+ provízia\b/g,'+ комісія'],[/\+ príplatky\b/g,'+ надбавки'],[/\+ prémie\b/g,'+ премії'],[/\bod (?=\d)/g,'від ']];
 const EN={
  /* Google a Apple */
+ 'Otváram tvoj účet…':'Opening your account…',
+ 'Trvá to dlhšie ako zvyčajne. Skontroluj internet.':'This is taking longer than usual. Check your internet connection.',
+ 'Skúsiť znova':'Try again',
+ 'Prihlásiť sa znova':'Sign in again',
+ 'Účet je odhlásený. Ak chceš pokračovať, prihlás sa znova.':'You’re signed out. Sign in again to continue.',
  'Na túto e-mailovú adresu sa registrovať nedá. Použi svoju bežnú schránku (napr. Gmail, Azet, Outlook).':'You can’t sign up with this address. Use your everyday mailbox (e.g. Gmail, Outlook).',
  'Pokračovať cez Google':'Continue with Google',
  'Pokračovať cez Apple':'Continue with Apple',
@@ -5065,6 +5085,7 @@ async function loadRealProfile(user){
       city:(prof&&prof.city)||'—',blocked:!!(prof&&prof.blocked),
       ico:(prof&&prof.ico)||'',icoOk:!!(prof&&prof.ico_ok),icoName:(prof&&prof.ico_name)||'',
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
+  try{localStorage.setItem('jobsy_ja',JSON.stringify({id:me.id,n:me.name,r:me.role}));}catch(e){}
   OV.edit=false;OV.vysl=null;OV.ico='';
   Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null});
   err='';tab='overview';
@@ -5074,6 +5095,7 @@ async function loadRealProfile(user){
   await loadRealChat();
   if(me.role==='admin'){await loadAdminData();adminLive();}
   subscribeChat();
+  HIST.ticho=Date.now()+900;
   render();
   PROF.loaded=false;PROF.data=null;KAND.list=null;STRAZ.list=null;STRAZ.form=null;
   if(me.role==='worker'){let z=null;try{z=JSON.parse(sessionStorage.getItem('jobsy_straz_novy')||'null');sessionStorage.removeItem('jobsy_straz_novy');}catch(e){}
@@ -5085,17 +5107,49 @@ async function loadRealProfile(user){
     RPO.hladaj(me.ico).then(()=>{if(me&&me.role==='company'&&tab==='overview'&&!modal)render();});
 }
 
+/* ================= TLAČIDLO SPÄŤ =================
+   Každá sekcia a každé otvorené okno je krok v histórii prehliadača. Späť preto najprv zavrie okno,
+   potom sa vráti do predchádzajúcej sekcie a až z prvej sekcie odíde na stránku, odkiaľ človek prišiel. */
+const HIST={n:0,ide:false,ticho:0};
+function histZapis(){
+  if(HIST.ide||!me||!me.real)return;
+  const s=history.state&&history.state.jb?history.state:null,m=modal?String(modal.type||'okno'):'';
+  try{
+    if(!s||Date.now()<HIST.ticho){HIST.n=s?s.n:0;history.replaceState({jb:1,t:tab,m,n:HIST.n},'');return;}
+    if(s.t===tab&&s.m===m)return;
+    if(s.m&&s.t===tab){history.replaceState({jb:1,t:tab,m,n:s.n},'');return;}   /* okno sa zavrelo alebo vymenilo */
+    HIST.n=s.n+1;history.pushState({jb:1,t:tab,m,n:HIST.n},'');
+  }catch(e){}
+}
+{const r0=render;render=function(){r0();histZapis();};}
+addEventListener('popstate',e=>{
+  const s=e.state;if(!me||!me.real||!s||!s.jb)return;
+  const spat=s.n<HIST.n;HIST.n=s.n;
+  if(s.m)try{history.replaceState({jb:1,t:s.t,m:'',n:s.n},'');}catch(x){}
+  /* krok, ktorý vyzerá rovnako ako teraz (po zavretom okne), preskočíme */
+  if(!modal&&tab===s.t){if(spat)history.back();return;}
+  HIST.ide=true;modal=null;
+  try{if(tab!==s.t)act.tab(s.t);else render();}finally{HIST.ide=false;}
+});
+
 const OBNOVA=/type=recovery/.test(location.hash)||/type=recovery/.test(location.search);
 if(OBNOVA)authMode='reset';
+/* prihlásený človek nemá pri otvorení vidieť prihlasovací formulár — kým sa účet načíta, ukážeme čakanie */
+const PO_CAKANI=authMode;
+if(!OBNOVA&&((SOC_NAVRAT&&SOC_NAVRAT.token)||(!SOC_NAVRAT&&(()=>{try{const x=JSON.parse(localStorage.getItem('sb-hcxocjediijwpxfnwfbt-auth-token')||'null');return !!(x&&x.refresh_token);}catch(e){return false;}})()))){
+  authMode='caka';setTimeout(()=>{if(!me&&authMode==='caka'){CAKA_DLHO=true;render();}},9000);
+}
 render();
 if(sb){
   sb.auth.onAuthStateChange(function(ev){
     if(ev==='PASSWORD_RECOVERY'){me=null;authMode='reset';err='';okMsg='';render();}
+    /* odhlásenie v inej karte (napríklad na úvodnej stránke) */
+    if(ev==='SIGNED_OUT'&&me&&me.real){try{localStorage.removeItem('jobsy_ja');}catch(e){}clearInterval(admTimer);me=null;modal=null;chatWith=null;authMode='login';err='';okMsg='Účet je odhlásený. Ak chceš pokračovať, prihlás sa znova.';render();}
   });
   const navratSoc=async()=>{
     /* návrat z Googlu: overiť, že sme si ho vyžiadali my, a potvrdenie dať Supabase */
     let z=null;try{z=JSON.parse(sessionStorage.getItem('jobsy_soc')||'null');}catch(e){}
-    if(z&&z.novy){regMode=true;authMode='register';}
+    authMode=PO_CAKANI;if(z&&z.novy){regMode=true;authMode='register';}
     if(z&&z.rola==='company')regRole='company';
     if(SOC_NAVRAT.chyba){
       if(SOC_NAVRAT.chyba!=='access_denied')
@@ -5103,10 +5157,10 @@ if(sb){
       render();return;
     }
     if(!z||!z.nonce||z.state!==SOC_NAVRAT.state){err='Prihlásenie vypršalo. Klikni na Google ešte raz.';render();return;}
-    busy=true;render();
+    const rezim=authMode;authMode='caka';render();
     const {data,error}=await sb.auth.signInWithIdToken({provider:'google',token:SOC_NAVRAT.token,nonce:z.nonce});
-    busy=false;
     if(error||!data||!data.user){
+      authMode=rezim;
       const m=(error&&error.message)||'';
       err=/[áäčďéíĺľňóôŕšťúýž]/i.test(m)?m:'Prihlásenie cez Google sa nepodarilo. Skús to znova alebo použi e-mail a heslo.';
       console.error('google',m);render();return;
@@ -5118,7 +5172,8 @@ if(sb){
   else sb.auth.getSession().then(({data})=>{
     /* pri obnove hesla najprv nové heslo, až potom dnu */
     if(data.session&&!OBNOVA)loadRealProfile(data.session.user);
-  });
+    else if(authMode==='caka'){authMode=PO_CAKANI;render();}
+  },()=>{if(authMode==='caka'){authMode=PO_CAKANI;render();}});
 }
 })();
 </script>
