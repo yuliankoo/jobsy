@@ -27,7 +27,7 @@ const T = {
     zNad: 'Odhlásiť strážcu ponúk?', zTxt: 'Už ti nebudeme posielať e-maily s novými ponukami pre tento výber.', zTl: 'Odhlásiť',
     zOk: 'Hotovo, odber je zrušený', zOkTxt: 'Tieto e-maily ti už chodiť nebudú.', zUz: 'Tento odber už neexistuje', zUzTxt: 'Nič ďalšie netreba robiť.',
     chyba: 'Nepodarilo sa to', chybaTxt: 'Skús to o chvíľu znova alebo nám napíš na info@jobsy.sk.', spat: 'Nie, späť na ponuky',
-    u: '/ponuky.html', app: '/app.html?lang=sk'
+    u: '/ponuky.html', app: '/app.html?lang=sk&ucet=novy'
   },
   en: {
     vsetky: 'all new jobs', plus: ' + {n} km around',
@@ -41,7 +41,7 @@ const T = {
     zNad: 'Unsubscribe from this job alert?', zTxt: 'We will stop emailing you new jobs for this choice.', zTl: 'Unsubscribe',
     zOk: 'Done, you are unsubscribed', zOkTxt: 'These emails will stop.', zUz: 'This alert no longer exists', zUzTxt: 'There is nothing else to do.',
     chyba: 'Something went wrong', chybaTxt: 'Please try again in a moment or write to info@jobsy.sk.', spat: 'No, back to jobs',
-    u: '/ponuky-en.html', app: '/app.html?lang=en'
+    u: '/ponuky-en.html', app: '/app.html?lang=en&ucet=novy'
   },
   uk: {
     vsetky: 'усі нові вакансії', plus: ' + {n} км навколо',
@@ -55,7 +55,7 @@ const T = {
     zNad: 'Відписатися від сповіщень?', zTxt: 'Ми більше не надсилатимемо листи з новими вакансіями за цим вибором.', zTl: 'Відписатися',
     zOk: 'Готово, ви відписалися', zOkTxt: 'Ці листи більше не надходитимуть.', zUz: 'Цього сповіщення вже немає', zUzTxt: 'Більше нічого робити не потрібно.',
     chyba: 'Не вдалося', chybaTxt: 'Спробуйте трохи пізніше або напишіть на info@jobsy.sk.', spat: 'Ні, назад до вакансій',
-    u: '/ponuky-ua.html', app: '/app.html?lang=uk'
+    u: '/ponuky-ua.html', app: '/app.html?lang=uk&ucet=novy'
   }
 };
 const JAZ = j => (T[j] ? j : 'sk');

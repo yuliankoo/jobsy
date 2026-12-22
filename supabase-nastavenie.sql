@@ -2040,3 +2040,74 @@ begin
 end $$;
 revoke all on function public.jobsy_navrh_oznam(bigint) from public, anon;
 grant execute on function public.jobsy_navrh_oznam(bigint) to authenticated;
+
+-- ============================================================
+-- 22) Registrácia cez Google (a Apple)
+--     Účet z Googlu vznikne automaticky ako uchádzač bez mesta. Pri prvom
+--     prihlásení si človek v aplikácii vyberie, či hľadá prácu alebo je firma,
+--     potvrdí meno a doplní mesto. Potom sa rola už meniť nedá (len admin).
+-- ============================================================
+
+-- je to nový účet z Googlu / Apple, ktorý si ešte nič nevybral a nič nespravil?
+create or replace function public.jobsy_ucet_novy(p_uid uuid) returns boolean
+language sql stable security definer set search_path = public, auth as $$
+  select exists (
+    select 1 from public.profiles p join auth.users u on u.id = p.id
+     where p.id = p_uid and p.role = 'worker' and nullif(btrim(p.city), '') is null
+       and p.ico is null and not coalesce(p.blocked, false)
+       and coalesce(u.raw_app_meta_data->>'provider', 'email') <> 'email'
+       and not exists (select 1 from public.applications a where a.worker_id = p_uid)
+       and not exists (select 1 from public.messages m where m.sender_id = p_uid));
+$$;
+revoke all on function public.jobsy_ucet_novy(uuid) from public, anon, authenticated;
+
+-- ochrana rolí (ako v časti 5) + jediná výnimka: nedokončený účet z Googlu / Apple
+create or replace function public.jobsy_profile_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.role = 'admin' then
+      new.role := 'worker';
+    end if;
+    return new;
+  end if;
+  if (new.role is distinct from old.role or new.blocked is distinct from old.blocked)
+     and coalesce(auth.role(), '') in ('anon', 'authenticated')
+     and not public.jobsy_is_admin()
+     and not (new.role = 'company' and old.role = 'worker'
+              and new.blocked is not distinct from old.blocked
+              and auth.uid() = old.id and public.jobsy_ucet_novy(old.id)) then
+    raise exception 'Rolu a blokovanie môže meniť len admin.';
+  end if;
+  if old.role = 'admin' and auth.uid() = old.id
+     and (new.role is distinct from 'admin' or coalesce(new.blocked, false)) then
+    raise exception 'Sám sebe rolu admina neodoberieš ani sa nezablokuješ.';
+  end if;
+  return new;
+end $$;
+
+-- dokončenie účtu: typ, meno / názov firmy a mesto
+create or replace function public.jobsy_dokonci_ucet(p_role text, p_name text, p_city text) returns jsonb
+language plpgsql security definer set search_path = public, auth as $$
+declare
+  ja uuid := auth.uid();
+  n  text := regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g');
+  c  text := regexp_replace(btrim(coalesce(p_city, '')), '\s+', ' ', 'g');
+  k  jsonb;
+begin
+  if ja is null then raise exception 'Najprv sa prihlás.' using errcode = '42501'; end if;
+  if not public.jobsy_ucet_novy(ja) then raise exception 'Účet už je nastavený.'; end if;
+  if p_role is null or p_role not in ('worker', 'company') then raise exception 'Vyber typ účtu.'; end if;
+  if char_length(n) not between 2 and 80 then raise exception 'Doplň meno alebo názov firmy.'; end if;
+  if p_role = 'worker' and position(' ' in n) = 0 then raise exception 'Napíš meno aj priezvisko.'; end if;
+  if char_length(c) not between 2 and 40 then raise exception 'Vyber mesto.'; end if;
+  -- rovnaká kontrola vymyslených mien ako pri registrácii e-mailom
+  k := public.jobsy_hook_signup(jsonb_build_object('user', jsonb_build_object(
+         'email', (select email from auth.users where id = ja),
+         'user_metadata', jsonb_build_object('role', p_role, 'name', n))));
+  if k ? 'error' then raise exception '%', k->'error'->>'message'; end if;
+  update public.profiles set role = p_role, name = n, city = c where id = ja;
+  return jsonb_build_object('ok', true, 'role', p_role);
+end $$;
+revoke all on function public.jobsy_dokonci_ucet(text, text, text) from public, anon;
+grant execute on function public.jobsy_dokonci_ucet(text, text, text) to authenticated;

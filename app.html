@@ -426,6 +426,22 @@ label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transfo
 .a-msg{margin-top:1.1rem;padding:.85rem 1rem;border-radius:12px;font-size:.92rem;line-height:1.45}
 .a-msg.bad{background:rgba(255,122,133,.12);border:1px solid rgba(255,122,133,.35);color:#FFC2C8}
 .a-msg.good{background:rgba(99,215,166,.12);border:1px solid rgba(99,215,166,.35);color:#BDF2DA}
+.a-soc{display:grid;gap:.6rem;margin-top:1.1rem}
+.a-soc button{display:flex;align-items:center;justify-content:center;gap:.7rem;width:100%;height:54px;border-radius:14px;
+  background:#fff;color:#1F1F1F;border:1.5px solid rgba(21,20,31,.16);font-size:1rem;font-weight:600;
+  transition:transform .2s,box-shadow .3s,opacity .2s}
+.a-soc button:hover{box-shadow:0 14px 30px -16px rgba(255,255,255,.5)}
+.a-soc button:active{transform:scale(.985)}
+.a-soc button[disabled]{opacity:.7;cursor:default}
+.a-soc svg{width:20px;height:20px;flex:none}
+:root[data-theme="light"] .a-soc button:hover{box-shadow:0 14px 30px -18px rgba(31,26,10,.5)}
+.a-alebo{display:flex;align-items:center;gap:.9rem;margin:1.2rem 0 -.2rem;font-size:.85rem;color:var(--mute)}
+.a-alebo::before,.a-alebo::after{content:"";flex:1;height:1px;background:rgba(237,235,250,.14)}
+:root[data-theme="light"] .a-alebo::before,:root[data-theme="light"] .a-alebo::after{background:rgba(21,20,31,.14)}
+.a-inapp{margin-top:1rem;font-size:.85rem;color:var(--mute);line-height:1.5}
+.a-top+.a-h{margin-top:.6rem}
+.a-kto{margin:.45rem 0 .4rem;font-size:.92rem;color:var(--mute);overflow-wrap:anywhere}
+.a-kto b{color:var(--paper);font-weight:600}
 .a-legal{margin-top:1rem;font-size:.8rem;color:var(--mute);line-height:1.5}
 .a-legal a,.a-help a{color:var(--paper)}
 .a-help{margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid rgba(237,235,250,.08);
@@ -1124,6 +1140,24 @@ var KAT_OPRAVA={'Nəqliyyat və logistika':'Doprava a logistika'};
 function kat(c){c=String(c==null?'':c).trim();return KAT_OPRAVA[c]||c;}
 /* motív sa zdieľa s ostatnými stránkami webu */
 try{var ul=localStorage.getItem('jobsy_theme');if(ul)document.documentElement.dataset.theme=ul;}catch(e){}
+/* ================= GOOGLE A APPLE =================
+   google: Client ID z Google Cloud (nie je tajné). Kým je prázdne, tlačidlo sa neukáže.
+   apple:  true až po zapnutí Apple v Supabase (Authentication → Sign In / Providers).
+   Na Google ideme priamo a vrátime sa s podpísaným potvrdením totožnosti (id_token), ktoré overí Supabase.
+   Nenačítava sa žiadny skript Googlu a do Googlu nejde nič, kým človek neklikne. Návod: NASADENIE.md, časť 31. */
+const SOC={google:'',apple:false};
+const SOC_NAVRAT=(function(){
+  try{
+    const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+    const st=h.get('state')||'',r={};
+    if(h.get('id_token')&&/^g\./.test(st)){r.token=h.get('id_token');r.state=st;}
+    else if(h.get('error')&&/^g\./.test(st)){r.chyba=h.get('error');}
+    else if(h.get('error_description')||q.get('error_description')){r.chyba=h.get('error_description')||q.get('error_description');}
+    else return null;
+    history.replaceState(null,'',location.pathname);
+    return r;
+  }catch(e){return null;}
+})();
 const sb=(typeof supabase!=='undefined'&&window.SB_URL)?supabase.createClient(window.SB_URL,window.SB_KEY):null;
 
 /* ---- skutočné dáta zo Supabase ---- */
@@ -1322,6 +1356,15 @@ let me=null, tab='overview', chatWith=null, modal=null, err='';
 let f={cat:'Všetko',city:'Všetko',q:''};
 let regMode=false, regRole='worker';
 let authMode='login', busy=false, showPw=false, okMsg='';
+let DOK=null;   /* nový účet z Googlu / Apple, ktorý si ešte nevybral typ účtu a mesto */
+(function(){ /* app.html?ucet=novy → registrácia, ?ucet=firma → registrácia firmy; z ponuky ide nový človek rovno na registráciu */
+  try{
+    const u=new URLSearchParams(location.search),k=u.get('ucet');
+    if(k==='novy'||k==='firma'){regMode=true;authMode='register';if(k==='firma')regRole='company';
+      u.delete('ucet');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:'')+location.hash);}
+    else if((u.get('job')||u.get('straz')==='1')&&!localStorage.getItem('jobsy_bol')){regMode=true;authMode='register';}
+  }catch(e){}
+})();
 let aq={q:'',role:'',st:''}, jq={q:'',st:''}, pq={q:'',st:''};
 
 /* ================= HELPERS ================= */
@@ -1643,7 +1686,49 @@ window.act={
     okMsg='Heslo je zmenené.';authMode='login';
     if(data&&data.user)await loadRealProfile(data.user);else render();
   },
-  setRole(r){regRole=r;render();},
+  setRole(r){
+    /* meno z Googlu patrí človeku, nie firme */
+    if(DOK){const i=$('#d-name');if(i&&i.value.trim()===DOK.meno)i.value='';}
+    regRole=r;render();
+  },
+  async google(){
+    if(busy||!SOC.google)return;
+    if(!window.crypto||!crypto.subtle){err='Tento prehliadač prihlásenie cez Google nepodporuje. Použi e-mail a heslo.';render();return;}
+    busy=true;err='';okMsg='';errBtn=null;render();
+    try{
+      const nah=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      const nonce=nah(),state='g.'+nah();
+      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      sessionStorage.setItem('jobsy_soc',JSON.stringify({nonce,state,rola:regRole,novy:authMode==='register'}));
+      location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
+        client_id:SOC.google,redirect_uri:location.origin+'/app.html',response_type:'id_token',
+        scope:'openid email profile',nonce:h,state,prompt:'select_account',hl:LANG});
+      setTimeout(()=>{busy=false;if(!me)render();},6000);
+    }catch(e){busy=false;err='Prihlásenie cez Google sa nepodarilo spustiť. Použi e-mail a heslo.';render();}
+  },
+  async apple(){
+    if(busy||!sb||!SOC.apple)return;
+    busy=true;err='';okMsg='';errBtn=null;render();
+    try{sessionStorage.setItem('jobsy_soc',JSON.stringify({rola:regRole,novy:authMode==='register'}));}catch(e){}
+    const {error}=await sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+'/app.html'}});
+    if(error){busy=false;err='Prihlásenie cez Apple sa nepodarilo spustiť. Použi e-mail a heslo.';render();}
+  },
+  async dokonci(e){
+    e.preventDefault();
+    if(busy||!DOK||!sb)return;
+    const n=$('#d-name').value.trim().replace(/\s+/g,' ');
+    if(regRole==='worker'&&!/^[\p{L}][\p{L}'’.\-]*(\s+[\p{L}][\p{L}'’.\-]*)+$/u.test(n)){err='Napíš meno aj priezvisko — napríklad Jana Nováková.';render();return;}
+    if(regRole==='company'&&!/\p{L}.*\p{L}/u.test(n)){err='Doplň názov firmy.';render();return;}
+    const mh=mestoHodnota('d-city');
+    if(mh.err||!mh.city){err=mh.err||'Vyber mesto.';render();return;}
+    busy=true;err='';render();
+    const {error}=await sb.rpc('jobsy_dokonci_ucet',{p_role:regRole,p_name:n,p_city:mh.city});
+    busy=false;
+    if(error&&!/už je nastavený/.test(error.message)){
+      err=/[áäčďéíĺľňóôŕšťúýž]/i.test(error.message)?error.message:'Účet sa nepodarilo dokončiť: '+error.message;render();return;}
+    const u=DOK.user;DOK=null;authMode='login';regMode=false;
+    await loadRealProfile(u);
+  },
   vlozInzerat(){
     const r=rozoberInzerat(($('#j-paste')||{}).value);
     const msg=$('#j-paste-msg');
@@ -1704,7 +1789,7 @@ window.act={
     }
     await loadRealProfile(data.user);
   },
-  logout(){pushOdhlas();PUSH.stav='';if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
+  logout(){pushOdhlas();PUSH.stav='';if(sb){sb.auth.signOut();try{if(admRt)sb.removeChannel(admRt);}catch(e){}}clearInterval(admTimer);me=null;DOK=null;chatWith=null;regMode=false;authMode='login';okMsg='';err='';render();},
   tab(t){tab=t;if(typeof ADM!=='undefined')ADM.sel.clear();if(modal&&modal.type==='cmd')modal=null;render();},
   filtCat(c){f.cat=c;render();},
   filt(){f.city=$('#f-city').value;f.q=$('#f-q').value;render();},
@@ -1996,6 +2081,13 @@ function jobCard(j,forWorker){
   </div>`;
 }
 
+/* prehliadač vo vnútri inej aplikácie (TikTok, Instagram, Facebook…) — Google v ňom prihlásenie zakazuje */
+function vAplikacii(){
+  const u=navigator.userAgent||'';
+  if(/TikTok|musical_ly|Bytedance|\btrill|Instagram|FBAN|FBAV|FB_IAB|Snapchat|Pinterest|LinkedInApp|Line\/|; wv\)/i.test(u))return true;
+  return /iPhone|iPad|iPod/.test(u)&&/AppleWebKit/.test(u)&&!/Safari\//.test(u)&&!navigator.standalone;
+}
+function cakaPonuka(){try{return !!sessionStorage.getItem('jobsy_job');}catch(e){return false;}}
 function viewAuth(){
   const pwField=(id,ph,ac)=>`<div class="pw">
       <input id="${id}" type="${showPw?'text':'password'}" placeholder="${ph}" autocomplete="${ac}"
@@ -2008,11 +2100,39 @@ function viewAuth(){
   const btn=(txt)=>`<button class="a-btn" type="submit" ${busy?'disabled':''}>
       ${busy?'<span class="spin" aria-hidden="true"></span>Chvíľku…':txt}</button>`;
 
+  const soc=(SOC.google||SOC.apple)?`
+      ${SOC.google&&!vAplikacii()||SOC.apple?`<div class="a-soc">
+        ${SOC.google&&!vAplikacii()?`<button type="button" onclick="act.google()" ${busy?'disabled':''}><svg viewBox="0 0 256 262" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span>Pokračovať cez Google</span></button>`:''}
+        ${SOC.apple?`<button type="button" onclick="act.apple()" ${busy?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04c-2.04.027-3.91 1.183-4.961 3.014c-2.117 3.675-.546 9.103 1.519 12.09c1.013 1.454 2.208 3.09 3.792 3.039c1.52-.065 2.09-.987 3.935-.987c1.831 0 2.35.987 3.96.948c1.637-.026 2.676-1.48 3.676-2.948c1.156-1.688 1.636-3.325 1.662-3.415c-.039-.013-3.182-1.221-3.22-4.857c-.026-3.04 2.48-4.494 2.597-4.559c-1.429-2.09-3.623-2.324-4.39-2.376c-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83c-1.207.052-2.662.805-3.532 1.818c-.78.896-1.454 2.338-1.273 3.714c1.338.104 2.715-.688 3.559-1.701"/></svg><span>Pokračovať cez Apple</span></button>`:''}
+      </div>`:''}
+      ${SOC.google&&vAplikacii()?`<p class="a-inapp">Prihlásenie cez Google tu nefunguje, lebo si v prehliadači inej aplikácie. Použi e-mail nižšie, alebo otvor jobsy.sk v Chrome či Safari.</p>`:''}
+      ${SOC.google&&!vAplikacii()||SOC.apple?'<div class="a-alebo"><span>alebo e-mailom</span></div>':''}`:'';
+
   let telo='';
-  if(authMode==='register'){
+  if(authMode==='dokonci'&&DOK){
+    telo=`
+    <h1 class="a-h">Ešte dve veci</h1>
+    <p class="a-kto">Prihlásenie: <b data-nt>${esc(DOK.user.email||'')}</b></p>
+    <form onsubmit="act.dokonci(event)" novalidate>
+      <div class="a-role" role="radiogroup" aria-label="Typ účtu">
+        <button type="button" role="radio" aria-checked="${regRole==='worker'}" class="${regRole==='worker'?'on':''}" onclick="act.setRole('worker')">
+          <b>Hľadám prácu</b><small>úväzok, brigáda, stáž</small></button>
+        <button type="button" role="radio" aria-checked="${regRole==='company'}" class="${regRole==='company'?'on':''}" onclick="act.setRole('company')">
+          <b>Sme firma</b><small>hľadáme ľudí</small></button>
+      </div>
+      <label for="d-name">${regRole==='worker'?'Meno a priezvisko':'Názov firmy'}</label>
+      <input id="d-name" maxlength="80" autocomplete="${regRole==='worker'?'name':'organization'}" placeholder="${regRole==='worker'?'Jana Nováková':'Firma s.r.o.'}" value="${regRole==='worker'?esc(DOK.meno):''}" required>
+      <label for="d-city">Mesto</label>
+      ${mestoVolba('d-city','',true)}
+      ${hlasky}
+      ${btn('Dokončiť registráciu')}
+      <p class="a-legal">Registráciou súhlasíš s <a href="podmienky.html">podmienkami</a> a <a href="sukromie.html">ochranou súkromia</a>.</p>
+      <button type="button" class="a-link center" onclick="act.logout()">Prihlásiť sa iným účtom</button>
+    </form>`;
+  }else if(authMode==='register'){
     telo=`
     <h1 class="a-h">Vytvor si účet</h1>
-    <p class="a-sub">Zadarmo, za minútu.</p>
+    <p class="a-sub">${cakaPonuka()?'Potom sa jedným klikom prihlásiš na ponuku.':'Zadarmo, za minútu.'}</p>
     <form onsubmit="act.register(event)" novalidate>
       <div class="a-role" role="radiogroup" aria-label="Typ účtu">
         <button type="button" role="radio" aria-checked="${regRole==='worker'}" class="${regRole==='worker'?'on':''}" onclick="act.setRole('worker')">
@@ -2020,6 +2140,7 @@ function viewAuth(){
         <button type="button" role="radio" aria-checked="${regRole==='company'}" class="${regRole==='company'?'on':''}" onclick="act.setRole('company')">
           <b>Sme firma</b><small>hľadáme ľudí</small></button>
       </div>
+      ${soc}
       <label for="r-name">${regRole==='worker'?'Meno a priezvisko':'Názov firmy'}</label>
       <input id="r-name" autocomplete="${regRole==='worker'?'name':'organization'}" placeholder="${regRole==='worker'?'Jana Nováková':'Firma s.r.o.'}" required>
       <label for="r-email">E-mail</label>
@@ -2059,6 +2180,7 @@ function viewAuth(){
     telo=`
     <h1 class="a-h">Vitaj späť</h1>
     <p class="a-sub">Prihlás sa a pozri, čo je nové.</p>
+    ${soc}
     <form onsubmit="act.login(event)" novalidate>
       <label for="f-email">E-mail</label>
       <input id="f-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ty@mail.sk" required>
@@ -3697,6 +3819,25 @@ try{
 const uaOn=()=>LANG!=='sk'&&(!me||me.role==='worker');   /* preklad je zapnutý (EN alebo UA) */
 const domovUrl=()=>uaOn()?(LANG==='uk'?'index-ua.html':'index-en.html'):'index.html';
 const UK={
+ /* Google a Apple */
+ 'Na túto e-mailovú adresu sa registrovať nedá. Použi svoju bežnú schránku (napr. Gmail, Azet, Outlook).':'З цією адресою зареєструватися не можна. Використайте свою звичайну пошту (напр. Gmail, Outlook).',
+ 'Pokračovať cez Google':'Продовжити з Google',
+ 'Pokračovať cez Apple':'Продовжити з Apple',
+ 'alebo e-mailom':'або через e-mail',
+ 'Prihlásenie cez Google tu nefunguje, lebo si v prehliadači inej aplikácie. Použi e-mail nižšie, alebo otvor jobsy.sk v Chrome či Safari.':'Вхід через Google тут не працює, бо ви у браузері іншого застосунку. Скористайтеся e-mail нижче або відкрийте jobsy.sk у Chrome чи Safari.',
+ 'Ešte dve veci':'Ще дві речі',
+ 'Prihlásenie:':'Вхід:',
+ 'Dokončiť registráciu':'Завершити реєстрацію',
+ 'Prihlásiť sa iným účtom':'Увійти з іншим акаунтом',
+ 'Potom sa jedným klikom prihlásiš na ponuku.':'Потім ви одним кліком подасте заявку на вакансію.',
+ 'Vyber mesto.':'Виберіть місто.',
+ 'Vyber mesto':'Виберіть місто',
+ 'Prihlásenie sa nepodarilo dokončiť. Skús to znova alebo použi e-mail a heslo.':'Вхід не завершено. Спробуйте ще раз або скористайтеся e-mail і паролем.',
+ 'Prihlásenie vypršalo. Klikni na Google ešte raz.':'Час входу минув. Натисніть Google ще раз.',
+ 'Prihlásenie cez Google sa nepodarilo. Skús to znova alebo použi e-mail a heslo.':'Не вдалося увійти через Google. Спробуйте ще раз або скористайтеся e-mail і паролем.',
+ 'Prihlásenie cez Google sa nepodarilo spustiť. Použi e-mail a heslo.':'Не вдалося розпочати вхід через Google. Скористайтеся e-mail і паролем.',
+ 'Prihlásenie cez Apple sa nepodarilo spustiť. Použi e-mail a heslo.':'Не вдалося розпочати вхід через Apple. Скористайтеся e-mail і паролем.',
+ 'Tento prehliadač prihlásenie cez Google nepodporuje. Použi e-mail a heslo.':'Цей браузер не підтримує вхід через Google. Скористайтеся e-mail і паролем.',
  /* prihlásenie a registrácia */
  'Prihlásenie':'Вхід','Registrácia':'Реєстрація','Vitaj späť':'З поверненням','Prihlás sa a pozri, čo je nové.':'Увійдіть і подивіться, що нового.',
  'E-mail':'E-mail','ty@mail.sk':'name@email.com','Heslo':'Пароль','Zabudnuté heslo?':'Забули пароль?','ukázať':'показати','skryť':'сховати','Prihlásiť sa':'Увійти',
@@ -3817,6 +3958,25 @@ const UK_PAT=[
 const UK_JEDN=[[/€ \/ mes\b/g,'€ / міс'],[/€ \/ h\b/g,'€ / год'],[/€ \/ deň\b/g,'€ / день'],[/€ jednorazovo/g,'€ разово'],
   [/\+ provízia\b/g,'+ комісія'],[/\+ príplatky\b/g,'+ надбавки'],[/\+ prémie\b/g,'+ премії'],[/\bod (?=\d)/g,'від ']];
 const EN={
+ /* Google a Apple */
+ 'Na túto e-mailovú adresu sa registrovať nedá. Použi svoju bežnú schránku (napr. Gmail, Azet, Outlook).':'You can’t sign up with this address. Use your everyday mailbox (e.g. Gmail, Outlook).',
+ 'Pokračovať cez Google':'Continue with Google',
+ 'Pokračovať cez Apple':'Continue with Apple',
+ 'alebo e-mailom':'or with email',
+ 'Prihlásenie cez Google tu nefunguje, lebo si v prehliadači inej aplikácie. Použi e-mail nižšie, alebo otvor jobsy.sk v Chrome či Safari.':'Google sign-in doesn’t work here because you’re in another app’s browser. Use your email below, or open jobsy.sk in Chrome or Safari.',
+ 'Ešte dve veci':'Two more things',
+ 'Prihlásenie:':'Signed in as:',
+ 'Dokončiť registráciu':'Finish signing up',
+ 'Prihlásiť sa iným účtom':'Use a different account',
+ 'Potom sa jedným klikom prihlásiš na ponuku.':'Then you can apply for the job in one click.',
+ 'Vyber mesto.':'Choose your city.',
+ 'Vyber mesto':'Choose a city',
+ 'Prihlásenie sa nepodarilo dokončiť. Skús to znova alebo použi e-mail a heslo.':'Sign-in didn’t finish. Try again, or use your email and password.',
+ 'Prihlásenie vypršalo. Klikni na Google ešte raz.':'The sign-in expired. Click Google once more.',
+ 'Prihlásenie cez Google sa nepodarilo. Skús to znova alebo použi e-mail a heslo.':'Google sign-in failed. Try again, or use your email and password.',
+ 'Prihlásenie cez Google sa nepodarilo spustiť. Použi e-mail a heslo.':'Google sign-in couldn’t start. Use your email and password.',
+ 'Prihlásenie cez Apple sa nepodarilo spustiť. Použi e-mail a heslo.':'Apple sign-in couldn’t start. Use your email and password.',
+ 'Tento prehliadač prihlásenie cez Google nepodporuje. Použi e-mail a heslo.':'This browser doesn’t support Google sign-in. Use your email and password.',
  'Prihlásenie':'Sign in','Registrácia':'Sign up','Vitaj späť':'Welcome back','Prihlás sa a pozri, čo je nové.':'Sign in and see what’s new.',
  'E-mail':'Email','ty@mail.sk':'you@email.com','Heslo':'Password','Zabudnuté heslo?':'Forgot password?','ukázať':'show','skryť':'hide','Prihlásiť sa':'Sign in',
  'Potrebuješ pomoc?':'Need help?','tvoje heslo':'your password','Zobraziť heslo':'Show password',
@@ -4890,6 +5050,15 @@ async function loadRealProfile(user){
     const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
     prof=data;
   }catch(e){}
+  const via=(user.app_metadata&&user.app_metadata.provider)||'email';
+  let soc=null;try{soc=JSON.parse(sessionStorage.getItem('jobsy_soc')||'null');}catch(e){}
+  if(prof&&!prof.blocked&&via!=='email'&&!prof.city&&prof.role==='worker'){
+    const m=String((user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'').trim();
+    DOK={user,meno:m};
+    if(soc&&soc.rola==='company')regRole='company';
+    me=null;busy=false;err='';okMsg='';errBtn=null;authMode='dokonci';render();return;
+  }
+  try{sessionStorage.removeItem('jobsy_soc');localStorage.setItem('jobsy_bol','1');}catch(e){}
   me={id:user.id,real:true,email:user.email,
       role:(prof&&prof.role)||'worker',
       name:(prof&&prof.name)||user.email.split('@')[0],
@@ -4923,7 +5092,30 @@ if(sb){
   sb.auth.onAuthStateChange(function(ev){
     if(ev==='PASSWORD_RECOVERY'){me=null;authMode='reset';err='';okMsg='';render();}
   });
-  sb.auth.getSession().then(({data})=>{
+  const navratSoc=async()=>{
+    /* návrat z Googlu: overiť, že sme si ho vyžiadali my, a potvrdenie dať Supabase */
+    let z=null;try{z=JSON.parse(sessionStorage.getItem('jobsy_soc')||'null');}catch(e){}
+    if(z&&z.novy){regMode=true;authMode='register';}
+    if(z&&z.rola==='company')regRole='company';
+    if(SOC_NAVRAT.chyba){
+      if(SOC_NAVRAT.chyba!=='access_denied')
+        err=/[áäčďéíĺľňóôŕšťúýž]/i.test(SOC_NAVRAT.chyba)?SOC_NAVRAT.chyba:'Prihlásenie sa nepodarilo dokončiť. Skús to znova alebo použi e-mail a heslo.';
+      render();return;
+    }
+    if(!z||!z.nonce||z.state!==SOC_NAVRAT.state){err='Prihlásenie vypršalo. Klikni na Google ešte raz.';render();return;}
+    busy=true;render();
+    const {data,error}=await sb.auth.signInWithIdToken({provider:'google',token:SOC_NAVRAT.token,nonce:z.nonce});
+    busy=false;
+    if(error||!data||!data.user){
+      const m=(error&&error.message)||'';
+      err=/[áäčďéíĺľňóôŕšťúýž]/i.test(m)?m:'Prihlásenie cez Google sa nepodarilo. Skús to znova alebo použi e-mail a heslo.';
+      console.error('google',m);render();return;
+    }
+    await loadRealProfile(data.user);
+    if(me&&me.blocked){await sb.auth.signOut();me=null;err='Tento účet je zablokovaný. Ak ide o omyl, napíš na info@jobsy.sk.';render();}
+  };
+  if(SOC_NAVRAT)navratSoc();
+  else sb.auth.getSession().then(({data})=>{
     /* pri obnove hesla najprv nové heslo, až potom dnu */
     if(data.session&&!OBNOVA)loadRealProfile(data.session.user);
   });

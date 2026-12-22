@@ -76,15 +76,15 @@ const OT = {
   sk: { stit: 'Strážca ponúk', nad: n => `Pribudl${n === 1 ? 'a' : n <= 4 ? 'i' : 'o'} ${n} ${pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk')}`,
         pred: (n, p) => n + ' ' + pl(n, 'nová ponuka', 'nové ponuky', 'nových ponúk') + ' · ' + p, tl: 'Pozrieť ponuky', dalsie: z => `a ${z} ${pl(z, 'ďalšia', 'ďalšie', 'ďalších')} na webe`,
         preco: p => `Tento e-mail ti posielame, lebo si si na Jobsy.sk zapol strážcu ponúk „${p}“. Prichádza najviac raz denne a len keď pribudne niečo nové.`,
-        odhl: 'Odhlásiť sa', reg: 'Vytvoriť profil zadarmo', u: '/ponuky.html', app: '/app.html?lang=sk' },
+        odhl: 'Odhlásiť sa', reg: 'Vytvoriť profil zadarmo', u: '/ponuky.html', app: '/app.html?lang=sk&ucet=novy' },
   en: { stit: 'Job alerts', nad: n => `${n} new ${n === 1 ? 'job' : 'jobs'}`, pred: (n, p) => `${n} new ${n === 1 ? 'job' : 'jobs'} · ${p}`,
         tl: 'Browse jobs', dalsie: z => `and ${z} more on the website`,
         preco: p => `You receive this email because you turned on the Jobsy.sk job alert “${p}”. It comes at most once a day and only when something new is posted.`,
-        odhl: 'Unsubscribe', reg: 'Create a free profile', u: '/ponuky-en.html', app: '/app.html?lang=en' },
+        odhl: 'Unsubscribe', reg: 'Create a free profile', u: '/ponuky-en.html', app: '/app.html?lang=en&ucet=novy' },
   uk: { stit: 'Сповіщення про вакансії', nad: n => `Нових вакансій: ${n}`, pred: (n, p) => `Нових вакансій: ${n} · ${p}`,
         tl: 'Переглянути вакансії', dalsie: z => `і ще ${z} на сайті`,
         preco: p => `Ви отримуєте цей лист, бо ввімкнули на Jobsy.sk сповіщення «${p}». Він приходить не частіше ніж раз на день і лише тоді, коли з’являється щось нове.`,
-        odhl: 'Відписатися', reg: 'Створити профіль безкоштовно', u: '/ponuky-ua.html', app: '/app.html?lang=uk' }
+        odhl: 'Відписатися', reg: 'Створити профіль безкоштовно', u: '/ponuky-ua.html', app: '/app.html?lang=uk&ucet=novy' }
 };
 function emailOdber(a, jobs) {
   const j = OT[a.jazyk] ? a.jazyk : 'sk', t = OT[j], p = OD.popis(a, j);

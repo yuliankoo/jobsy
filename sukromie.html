@@ -53,7 +53,7 @@ th,td{overflow-wrap:anywhere}
 <div class="wrap">
   <a class="back" href="index.html">← Späť na Jobsy.sk</a>
   <h1>Ochrana súkromia</h1>
-  <div class="upd">Zásady spracúvania osobných údajov · verzia 1.2 · platné od 21. 12. 2026</div>
+  <div class="upd">Zásady spracúvania osobných údajov · verzia 1.3 · platné od 22. 12. 2026</div>
 
   <p>Tieto zásady vysvetľujú, ako platforma Jobsy.sk spracúva osobné údaje používateľov — brigádnikov aj firiem — v súlade s Nariadením EÚ 2016/679 (GDPR) a zákonom č. 18/2018 Z. z. o ochrane osobných údajov.</p>
 
@@ -63,6 +63,7 @@ th,td{overflow-wrap:anywhere}
   <h2>2. Aké údaje spracúvame</h2>
   <ul>
     <li><b>Účet:</b> meno a priezvisko / názov firmy, e-mail, heslo (v zašifrovanej podobe), mesto. Pri overení firmy aj IČO a názov z registra právnických osôb.</li>
+    <li><b>Prihlásenie cez Google</b> (len ak si ho zvolíš): od Googlu dostaneme tvoje meno, e-mail, identifikátor účtu a odkaz na profilovú fotku. Heslo do Googlu nevidíme, k tvojej pošte, kontaktom ani súborom prístup nemáme a fotku nikde nezobrazujeme. Údaje použijeme len na vytvorenie účtu a prihlásenie.</li>
     <li><b>Profil uchádzača</b> (ak si ho vyplníš): o mne, zručnosti, jazyky, vodičský preukaz, kedy môžeš pracovať, akú prácu hľadáš a tvoje nastavenia — „Firmy ma môžu osloviť“, „Anonymné prihlášky“ a „Súrne zmeny v okolí“ (vrátane okruhu v km).</li>
     <li><b>Prihlášky:</b> na ktoré ponuky si sa prihlásil/a, stav prihlášky, či je anonymná a kedy firma uvidela tvoje meno, rezervované termíny skúšobných zmien.</li>
     <li><b>Správy:</b> obsah komunikácie medzi uchádzačom a firmou v rámci platformy vrátane automatických správ (napríklad o rezervácii skúšobnej zmeny).</li>
@@ -97,7 +98,7 @@ th,td{overflow-wrap:anywhere}
     <li><b>Súrne výzvy:</b> firma nevidí, komu sme výzvu poslali. Dozvie sa o tebe, len ak sa na ponuku sám/sama prihlásiš.</li>
     <li><b>Peňaženku brigádnika</b> nevidí nikto okrem teba — ani firmy, ani administrátor.</li>
     <li><b>Verejne</b> (každý návštevník webu): hodnotenia firiem — hviezdičky, odpovede, text, pozícia a mesiac — bez mena autora. Autora vidí len administrátor kvôli kontrole.</li>
-    <li><b>Technickí poskytovatelia:</b> Vercel Inc. (hosting webu a serverových funkcií, anonymné štatistiky návštevnosti), Supabase Inc. (databáza a prihlasovanie), Resend Inc. (odosielanie e-mailov), ImprovMX (preposielanie pošty pre info@jobsy.sk), Google Fonts (Google Ireland Ltd.) a služba upozornení tvojho prehliadača (napríklad Google, Apple alebo Mozilla), ktorá doručí text upozornenia do tvojho zariadenia. S poskytovateľmi mimo EÚ prebieha prenos na základe štandardných zmluvných doložiek EÚ.</li>
+    <li><b>Technickí poskytovatelia:</b> Vercel Inc. (hosting webu a serverových funkcií, anonymné štatistiky návštevnosti), Supabase Inc. (databáza a prihlasovanie), Resend Inc. (odosielanie e-mailov), ImprovMX (preposielanie pošty pre info@jobsy.sk), Google Fonts (Google Ireland Ltd.) a služba upozornení tvojho prehliadača (napríklad Google, Apple alebo Mozilla), ktorá doručí text upozornenia do tvojho zariadenia. Ak sa prihlásiš cez Google, Google Ireland Ltd. sa dozvie, že sa prihlasuješ do Jobsy.sk; kým na tlačidlo neklikneš, nič mu neposielame. S poskytovateľmi mimo EÚ prebieha prenos na základe štandardných zmluvných doložiek EÚ.</li>
     <li><b>Mapy Google:</b> ak si otvoríš trasu do práce, Mapám Google odovzdáme miesto, odkiaľ ideš, a mesto ponuky — až keď na trasu klikneš. Poloha z tvojho prehliadača sa používa len na výpočet vzdialenosti priamo v tvojom zariadení a neukladáme ju.</li>
     <li><b>Orgány verejnej moci:</b> len ak nám to ukladá zákon.</li>
   </ul>
@@ -133,6 +134,8 @@ th,td{overflow-wrap:anywhere}
     <tr><td>jobsy_odkial</td><td>miesto, odkiaľ chodíš do práce (výpočet cesty)</td><td>kým ho nevymažeš</td></tr>
     <tr><td>jobsy_rep</td><td>ponuky, ktoré si už nahlásil/a</td><td>kým ho nevymažeš</td></tr>
     <tr><td>jobsy_job, jobsy_straz_novy</td><td>krátkodobo si pamätá ponuku alebo filter, kým sa prihlásiš</td><td>do zatvorenia karty</td></tr>
+    <tr><td>jobsy_soc</td><td>jednorazový bezpečnostný kód pri prihlásení cez Google</td><td>do prihlásenia alebo zatvorenia karty</td></tr>
+    <tr><td>jobsy_bol</td><td>zapamätá si, že si sa tu už prihlásil/a, aby sme ti ukázali prihlásenie namiesto registrácie</td><td>kým ho nevymažeš</td></tr>
   </table>
   <p>Tieto údaje sú nevyhnutné na poskytnutie služby, o ktorú si požiadal/a, a podľa § 109 zákona č. 452/2021 Z. z. o elektronických komunikáciách nevyžadujú súhlas; lišta na stránke má preto informačný charakter. Ak by sme v budúcnosti chceli do tvojho zariadenia niečo ukladať na štatistické alebo reklamné účely, vyžiadame si súhlas vopred.</p>
 

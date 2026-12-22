@@ -216,7 +216,7 @@ footer a{margin-right:1rem}
 </head>
 <body>
 <header class="top"><a class="logo" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
-<nav><a href="${T.zoznam}">${T.vsetky}</a><a href="/app.html?lang=${L}">${T.pridat}</a></nav></header>
+<nav><a href="${T.zoznam}">${T.vsetky}</a><a href="/app.html?lang=${L}&amp;ucet=firma">${T.pridat}</a></nav></header>
 <main>${telo}</main>
 <footer><a href="/podmienky.html">Podmienky</a><a href="/sukromie.html">Súkromie</a><a href="mailto:info@jobsy.sk">info@jobsy.sk</a></footer>
 </body>

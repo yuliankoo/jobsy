@@ -488,3 +488,17 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **zdielat.js** — spoločné tlačidlá „Poslať ďalej“ a „Obrázok na story“ (stránka ponuky, detail v zozname, prekladač).
 - **plagat.html?id=…** + `qr.js` — plagát A4 k zverejnenej ponuke; bez `id` je to ukážka. Odkaz naň je v aplikácii (Moje ponuky), v e-maile „ponuka je zverejnená“ a na stránke pre firmy.
 - Náhľad `og/prekladac-og.png` vytvára `tools/og-prekladac.js`.
+
+## 31. Registrácia cez Google (a Apple) (nové, SQL časť 22)
+- **SQL časť 22**: `jobsy_ucet_novy`, `jobsy_dokonci_ucet` a upravená ochrana rolí. Účet z Googlu vznikne ako uchádzač bez mesta;
+  pri prvom prihlásení si človek na obrazovke „Ešte dve veci“ vyberie typ účtu, potvrdí meno a doplní mesto. Rola sa potom už zmeniť nedá.
+- **Google** — v `app.html` je `const SOC={google:'…',apple:false}`. Client ID nie je tajný, **Client Secret netreba** (nikam ho nevkladaj).
+  1. console.cloud.google.com → Google Auth Platform: Branding (názov Jobsy, úvodná stránka, `sukromie.html`, `podmienky.html`, doména jobsy.sk), Audience = External a „Publish app“.
+  2. Clients → Create client → Web application. Authorized JavaScript origins: `https://www.jobsy.sk`. Authorized redirect URIs: `https://www.jobsy.sk/app.html`.
+  3. Supabase → Authentication → Sign In / Providers → Google: zapnúť, vložiť Client ID do „Client IDs“, „Skip nonce checks“ nechať vypnuté.
+  4. Client ID vložiť do `SOC.google`. Kým je prázdny, tlačidlo sa neukazuje.
+- V prehliadači vo vnútri TikToku, Instagramu a Facebooku Google prihlásenie zakazuje (chyba `disallowed_useragent`), preto sa tam tlačidlo neukáže a ostáva e-mail (`vAplikacii()`).
+- **Apple** — treba platený Apple Developer Program. Services ID, doména `hcxocjediijwpxfnwfbt.supabase.co`, návratová adresa `https://hcxocjediijwpxfnwfbt.supabase.co/auth/v1/callback`,
+  tajný kľúč vložiť v Supabase (Providers → Apple) a potom `SOC.apple=true`. Kľúč platí najviac 6 mesiacov — treba ho obnovovať, inak prihlásenie prestane fungovať.
+- **Odkazy na registráciu**: `app.html?ucet=novy` a `?ucet=firma` otvoria rovno registráciu. Po každom zostavení úvodných stránok spusti `python3 tools/odkazy-ucet.py`.
+  Kto príde z ponuky (`?job=…`) a na tomto zariadení sa ešte neprihlásil, uvidí registráciu, ostatní prihlásenie.

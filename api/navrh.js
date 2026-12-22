@@ -86,9 +86,9 @@ function zverejnena(x) {
       telo: E.odsek('Ponuku už vidia uchádzači na Jobsy.sk a nájde ju aj Google. Prihlášky vám prepošleme e-mailom. ' +
         'Ak chcete uchádzačov spravovať sami — vidieť ich profily, odpovedať a písať si s nimi — vytvorte si bezplatný firemný účet a napíšte nám, ponuku vám naň presunieme.'),
       tlacidlo: 'Pozrieť ponuku', odkaz: url, druhy: ['Vytlačiť plagát s QR kódom →', plagat],
-      preco: 'Tento e-mail prišiel, lebo ste na Jobsy.sk poslali ponuku cez formulár pre firmy.', pata: [['Vytvoriť firemný účet', WEB + '/app.html?lang=sk']]
+      preco: 'Tento e-mail prišiel, lebo ste na Jobsy.sk poslali ponuku cez formulár pre firmy.', pata: [['Vytvoriť firemný účet', WEB + '/app.html?lang=sk&ucet=firma']]
     }),
-    text: `Vaša ponuka je zverejnená\n${x.title} · ${x.firma}\n\n${url}\n\nPlagát na vytlačenie: ${plagat}\n\nPrihlášky vám prepošleme e-mailom. Firemný účet: ${WEB}/app.html?lang=sk\n`
+    text: `Vaša ponuka je zverejnená\n${x.title} · ${x.firma}\n\n${url}\n\nPlagát na vytlačenie: ${plagat}\n\nPrihlášky vám prepošleme e-mailom. Firemný účet: ${WEB}/app.html?lang=sk&ucet=firma\n`
   };
 }
 
