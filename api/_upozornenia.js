@@ -156,6 +156,53 @@ async function ranneAktualne(tajne, nanecisto) {
   return { firiem: zoz.length, ponuk, odoslane: zoz.length };
 }
 
+/* Pripomienka zmeny deň vopred: len tým, ktorí si ju v pláne zapli (upozornenie do telefónu a e-mail, ak ho majú zapnutý) */
+const casSk = d => new Date(d).toLocaleTimeString('sk-SK', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Bratislava' });
+function zmenaZajtra(c) {
+  const z = c.zmeny || [], n = z.length, riad = x => `${casSk(x.od)} – ${casSk(x.do)}, ${x.firma}`;
+  const vyp = WEB + '/api/odhlasit?p=' + c.planTok, subject = n === 1 ? `Zajtra máš zmenu od ${casSk(z[0].od)}` : `Zajtra máš ${n} ${pl(n, 'zmenu', 'zmeny', 'zmien')}`;
+  return {
+    from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject,
+    html: E.obal({ stitok: 'Plán zmien', nadpis: subject, telo: z.map(x => E.odsek(esc(riad(x)))).join(''),
+      tlacidlo: 'Otvoriť plán', odkaz: WEB + '/app.html?tab=penazenka',
+      preco: 'Tento e-mail ti posielame, lebo máš v Peňaženke brigádnika zapnuté „Pripomenúť mi zmenu deň vopred“.', pata: [['Vypnúť pripomienky zmien', vyp]] }),
+    text: `${subject}\n\n${z.map(riad).join('\n')}\n\nPlán: ${WEB}/app.html?tab=penazenka\nVypnúť pripomienky zmien: ${vyp}\n`, headers: E.odhlasenie(vyp)
+  };
+}
+async function rannyPlan(tajne, nanecisto) {
+  const l = await rpc('jobsy_plan_davka', { p_token: tajne }), zoz = Array.isArray(l) ? l : [];
+  if (nanecisto) return { ludi: zoz.length, zmien: zoz.reduce((s, c) => s + c.zmeny.length, 0), emailov: zoz.filter(c => c.email).length };
+  if (!zoz.length) return { ludi: 0 };
+  let push = 0, maily = 0; const mrtve = [], priv = (process.env.VAPID_PRIVATE_KEY || '').trim();
+  if (priv) {
+    const webpush = require('web-push');
+    webpush.setVapidDetails('mailto:info@jobsy.sk', 'BDRQSx-tw9USQD3o5ktRWTFkx89wJ4W718N256pRZz85qlGH338xwlUgzO020n4hCsEiW9AeHD7PoftKsVyzFtw', priv);
+    await Promise.all(zoz.flatMap(c => (c.subs || []).map(async s => {
+      const z = c.zmeny[0];
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({ title: 'Zajtra máš zmenu', body: `${casSk(z.od)} – ${casSk(z.do)}, ${z.firma}`.slice(0, 160), url: '/app.html?tab=penazenka', tag: 'plan-' + z.id }),
+          { TTL: 12 * 3600, timeout: 8000 });
+        push++;
+      } catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) mrtve.push(s.endpoint); }
+    })));
+    if (mrtve.length) { try { await rpc('jobsy_push_mrtve', { p_token: tajne, p_endpoints: mrtve }); } catch (e) {} }
+  }
+  const em = zoz.filter(c => c.email);
+  if (kluc()) for (let i = 0; i < em.length; i += 100) {
+    const kus = em.slice(i, i + 100);
+    const r = await fetch('https://api.resend.com/emails/batch', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + kluc(), 'Content-Type': 'application/json', 'Idempotency-Key': 'plan-' + new Date().toISOString().slice(0, 10) + '-' + i },
+      body: JSON.stringify(kus.map(zmenaZajtra))
+    });
+    if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    maily += kus.length;
+  }
+  await rpc('jobsy_plan_hotovo', { p_token: tajne, p_ids: zoz.flatMap(c => c.zmeny.map(z => z.id)) });
+  return { ludi: zoz.length, push, maily };
+}
+
 /* ukážka pre admina: všetky tri e-maily s vymyslenými údajmi, len na jeho vlastnú adresu */
 async function ukazka(email) {
   const tok = '00000000-0000-4000-8000-000000000000';
@@ -187,4 +234,4 @@ async function ukazka(email) {
   return maily.length;
 }
 
-module.exports = { aktualne, ranneAktualne, poUdalosti, rannePripomienky, ukazka, sprava, prihlaska, pripomienka };
+module.exports = { zmenaZajtra, rannyPlan, aktualne, ranneAktualne, poUdalosti, rannePripomienky, ukazka, sprava, prihlaska, pripomienka };

@@ -5,7 +5,7 @@ const JAZ = { index: ['/', '/index-en.html', '/index-ua.html'], ponuky: ['/ponuk
 const STATICKE = [
   ['/', '1.0', 'index'], ['/index-en.html', '0.8', 'index'], ['/index-ua.html', '0.8', 'index'],
   ['/ponuky.html', '0.9', 'ponuky'], ['/ponuky-en.html', '0.7', 'ponuky'], ['/ponuky-ua.html', '0.7', 'ponuky'],
-  ['/kalkulacka-mzdy.html', '0.8'], ['/pre-firmy.html', '0.7'], ['/prekladac', '0.8'],
+  ['/kalkulacka-mzdy.html', '0.8'], ['/pre-firmy.html', '0.7'], ['/prekladac', '0.8'], ['/dohoda', '0.8'],
   ['/podmienky.html', '0.3'], ['/sukromie.html', '0.3']
 ];
 

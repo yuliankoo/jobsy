@@ -1812,7 +1812,8 @@ select public.jobsy_stats() as kontrola,
          where c.relnamespace = 'public'::regnamespace
            and c.relname in ('jobs', 'applications', 'profiles', 'messages', 'reports', 'signup_blocked_domains', 'worker_profiles', 'job_alerts', 'jobsy_tajne', 'push_subs', 'push_sent',
                              'penazenka', 'penazenka_ulava', 'skusky', 'skusky_rez', 'surne', 'surne_poslane', 'recenzie',
-                             'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk', 'penazenka_dohody', 'praca_teraz', 'ulozene', 'ponuky_overenie')) as ochrana_tabuliek;
+                             'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk', 'penazenka_dohody', 'praca_teraz', 'ulozene', 'ponuky_overenie',
+                             'plan_zmien', 'penazenka_ciel', 'hodiny_potvrdenie')) as ochrana_tabuliek;
 
 -- ------------------------------------------------------------
 -- 21) Strážca ponúk bez registrácie (len e-mail) a návrhy ponúk od firiem bez účtu
@@ -2526,3 +2527,250 @@ begin
 end $$;
 revoke all on function public.jobsy_navrh_novy(text, jsonb) from public;
 grant execute on function public.jobsy_navrh_novy(text, jsonb) to anon, authenticated;
+
+-- ============================================================
+-- 27) Plán zmien, príplatky, cieľ, potvrdenie hodín firmou, vek pri ponuke
+--     a) penazenka.priplatok → zákonné príplatky za víkend, noc a sviatok (v eurách za celú zmenu)
+--     b) plan_zmien → zmeny dopredu; pripomienka deň vopred len keď si ju človek zapne
+--     c) penazenka_ciel → na čo a koľko si šetrí
+--     d) hodiny_potvrdenie → brigádnik pošle hodiny, firma ich potvrdí alebo vráti
+--     e) jobs.od_veku → od koľkých rokov (15 / 16 / 18, null = neuvedené)
+-- ============================================================
+
+-- a) príplatky
+alter table public.penazenka add column if not exists priplatok numeric(8,2);
+alter table public.penazenka drop constraint if exists penazenka_priplatok_check;
+alter table public.penazenka add constraint penazenka_priplatok_check check (priplatok is null or (priplatok >= 0 and priplatok <= 5000));
+drop function if exists public.jobsy_praca_koniec(date, numeric, text);
+create or replace function public.jobsy_praca_koniec(p_datum date, p_hodiny numeric, p_pozn text default null, p_priplatok numeric default null) returns bigint
+language plpgsql security invoker set search_path = public as $$
+declare r public.praca_teraz; i bigint;
+begin
+  delete from public.praca_teraz where user_id = auth.uid() returning * into r;
+  if not found then raise exception 'Žiadna zmena práve nebeží.'; end if;
+  insert into public.penazenka(user_id, druh, datum, firma, hodiny, dohoda, sadzba, pozn, priplatok)
+  values (r.user_id, 'zmena', p_datum, r.firma, p_hodiny, r.dohoda, r.sadzba, nullif(left(btrim(coalesce(p_pozn, '')), 120), ''), p_priplatok)
+  returning id into i;
+  return i;
+end $$;
+revoke all on function public.jobsy_praca_koniec(date, numeric, text, numeric) from public, anon;
+grant execute on function public.jobsy_praca_koniec(date, numeric, text, numeric) to authenticated;
+
+-- b) plán zmien
+create table if not exists public.plan_zmien (
+  id       bigint generated always as identity primary key,
+  user_id  uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  firma    text not null check (char_length(btrim(firma)) between 1 and 80),
+  dohoda   text not null default 'dobps' check (dohoda in ('dobps', 'dopc', 'dovp', 'sezon', 'pp', 'zivnost', 'ine')),
+  sadzba   numeric(6,2) check (sadzba is null or (sadzba > 0 and sadzba <= 500)),
+  zaciatok timestamptz not null,
+  koniec   timestamptz not null,
+  upoz_at  timestamptz,
+  created_at timestamptz not null default now(),
+  constraint plan_zmien_cas check (koniec > zaciatok and koniec <= zaciatok + interval '24 hours')
+);
+create index if not exists plan_zmien_user on public.plan_zmien(user_id, zaciatok);
+create index if not exists plan_zmien_kedy on public.plan_zmien(zaciatok) where upoz_at is null;
+alter table public.plan_zmien enable row level security;
+drop policy if exists plan_zmien_own on public.plan_zmien;
+create policy plan_zmien_own on public.plan_zmien for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke all on public.plan_zmien from anon, authenticated;
+grant select, insert, delete on public.plan_zmien to authenticated;
+create or replace function public.jobsy_plan_limit() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.upoz_at := null;
+  if new.zaciatok > now() + interval '400 days' then raise exception 'Zmenu si naplánuj najviac rok dopredu.'; end if;
+  if (select count(*) from public.plan_zmien where user_id = new.user_id) >= 300 then raise exception 'V pláne je už 300 zmien. Staré najprv zmaž.'; end if;
+  return new;
+end $$;
+drop trigger if exists plan_zmien_limit on public.plan_zmien;
+create trigger plan_zmien_limit before insert on public.plan_zmien for each row execute function public.jobsy_plan_limit();
+
+alter table public.upozornenia_nastavenia add column if not exists plan_on boolean not null default false;
+-- p_on null = len zisti stav; vráti, či je pripomienka zapnutá a či má kam prísť
+create or replace function public.jobsy_plan_pripomienka(p_on boolean default null) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Prihlás sa.'; end if;
+  if p_on is not null then
+    insert into public.upozornenia_nastavenia(user_id, plan_on) values (auth.uid(), p_on)
+    on conflict (user_id) do update set plan_on = excluded.plan_on, updated_at = now();
+  end if;
+  return jsonb_build_object('on', coalesce((select plan_on from public.upozornenia_nastavenia where user_id = auth.uid()), false),
+    'email', coalesce((select email_on from public.upozornenia_nastavenia where user_id = auth.uid()), true),
+    'push', exists (select 1 from public.push_subs where user_id = auth.uid()));
+end $$;
+revoke all on function public.jobsy_plan_pripomienka(boolean) from public, anon;
+grant execute on function public.jobsy_plan_pripomienka(boolean) to authenticated;
+
+-- pre server (/api/straz ráno): zajtrajšie zmeny ľudí, ktorí si pripomienku zapli
+create or replace function public.jobsy_plan_davka(p_token text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare f record; prij jsonb; vysl jsonb := '[]'::jsonb; zajtra date := (now() at time zone 'Europe/Bratislava')::date + 1;
+begin
+  if not public.jobsy_straz_ok(p_token) then
+    raise exception 'Zakázané.' using errcode = '42501';
+  end if;
+  for f in
+    select z.user_id, p.name, jsonb_agg(jsonb_build_object('id', z.id, 'firma', z.firma, 'od', z.zaciatok, 'do', z.koniec) order by z.zaciatok) as zmeny
+      from public.plan_zmien z
+      join public.upozornenia_nastavenia s on s.user_id = z.user_id and s.plan_on
+      join public.profiles p on p.id = z.user_id and not coalesce(p.blocked, false)
+     where z.upoz_at is null and (z.zaciatok at time zone 'Europe/Bratislava')::date = zajtra
+     group by z.user_id, p.name limit 500
+  loop
+    prij := coalesce(public.jobsy_email_prijemca(f.user_id), jsonb_build_object('email', null));
+    vysl := vysl || jsonb_build_array(prij || jsonb_build_object('meno', f.name, 'zmeny', f.zmeny,
+      'planTok', (select tok from public.upozornenia_nastavenia where user_id = f.user_id),
+      'subs', coalesce((select jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth))
+                          from public.push_subs s where s.user_id = f.user_id), '[]'::jsonb)));
+  end loop;
+  return vysl;
+end $$;
+revoke all on function public.jobsy_plan_davka(text) from public;
+grant execute on function public.jobsy_plan_davka(text) to anon, authenticated;
+
+create or replace function public.jobsy_plan_hotovo(p_token text, p_ids bigint[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.jobsy_straz_ok(p_token) then
+    raise exception 'Zakázané.' using errcode = '42501';
+  end if;
+  update public.plan_zmien set upoz_at = now() where id = any (coalesce(p_ids, '{}'));
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.jobsy_plan_hotovo(text, bigint[]) from public;
+grant execute on function public.jobsy_plan_hotovo(text, bigint[]) to anon, authenticated;
+
+-- vypnutie pripomienok odkazom z e-mailu (/api/odhlasit?p=token)
+create or replace function public.jobsy_plan_vypni(p_t uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.upozornenia_nastavenia set plan_on = false, updated_at = now() where tok = p_t;
+  return found;
+end $$;
+revoke all on function public.jobsy_plan_vypni(uuid) from public;
+grant execute on function public.jobsy_plan_vypni(uuid) to anon, authenticated;
+
+-- c) cieľ
+create table if not exists public.penazenka_ciel (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  nazov   text not null check (char_length(btrim(nazov)) between 1 and 40),
+  suma    numeric(9,2) not null check (suma > 0 and suma <= 100000),
+  od      date not null default current_date,
+  do_dna  date check (do_dna is null or do_dna >= od)
+);
+alter table public.penazenka_ciel enable row level security;
+drop policy if exists penazenka_ciel_own on public.penazenka_ciel;
+create policy penazenka_ciel_own on public.penazenka_ciel for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke all on public.penazenka_ciel from anon, authenticated;
+grant select, insert, update, delete on public.penazenka_ciel to authenticated;
+
+-- d) potvrdenie hodín
+create table if not exists public.hodiny_potvrdenie (
+  id         bigint generated always as identity primary key,
+  pen_id     bigint unique references public.penazenka(id) on delete set null,
+  app_id     bigint references public.applications(id) on delete set null,
+  worker_id  uuid not null references public.profiles(id) on delete cascade,
+  company_id uuid not null references public.profiles(id) on delete cascade,
+  datum      date not null,
+  hodiny     numeric(6,2) not null,
+  cas        text,
+  stav       text not null default 'caka' check (stav in ('caka', 'ano', 'nie')),
+  pozn       text check (pozn is null or char_length(pozn) <= 200),
+  poslane_at timestamptz not null default now(),
+  rozhodnute_at timestamptz
+);
+create index if not exists hodiny_potvrdenie_firma on public.hodiny_potvrdenie(company_id, datum);
+create index if not exists hodiny_potvrdenie_worker on public.hodiny_potvrdenie(worker_id);
+alter table public.hodiny_potvrdenie enable row level security;
+drop policy if exists hodiny_potvrdenie_vidim on public.hodiny_potvrdenie;
+create policy hodiny_potvrdenie_vidim on public.hodiny_potvrdenie for select to authenticated
+  using (worker_id = auth.uid() or company_id = auth.uid());
+revoke all on public.hodiny_potvrdenie from anon, authenticated;
+grant select on public.hodiny_potvrdenie to authenticated;
+
+-- potvrdenú zmenu už nemožno prepísať; nepotvrdená sa pri úprave alebo zmazaní stiahne a pošle sa znova
+create or replace function public.jobsy_hodiny_zmena() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'DELETE' then
+    delete from public.hodiny_potvrdenie where pen_id = old.id and stav <> 'ano';
+    return old;
+  end if;
+  if new.datum is distinct from old.datum or new.hodiny is distinct from old.hodiny or new.firma is distinct from old.firma or new.druh is distinct from old.druh then
+    if exists (select 1 from public.hodiny_potvrdenie where pen_id = old.id and stav = 'ano') then
+      raise exception 'Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.';
+    end if;
+    delete from public.hodiny_potvrdenie where pen_id = old.id;
+  end if;
+  return new;
+end $$;
+revoke all on function public.jobsy_hodiny_zmena() from public, anon, authenticated;
+drop trigger if exists penazenka_hodiny_zmena on public.penazenka;
+create trigger penazenka_hodiny_zmena before update or delete on public.penazenka for each row execute function public.jobsy_hodiny_zmena();
+
+-- brigádnik pošle svoje zmeny firme, ktorá ho prijala; vráti počet a id správy (na upozornenie)
+create or replace function public.jobsy_hodiny_posli(p_app bigint, p_ids bigint[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c uuid; n int; h numeric; od date; doo date; m bigint;
+begin
+  if auth.uid() is null then raise exception 'Prihlás sa.'; end if;
+  select j.company_id into c from public.applications a join public.jobs j on j.id = a.job_id join public.profiles p on p.id = j.company_id
+   where a.id = p_app and a.worker_id = auth.uid() and a.status = 'ok' and p.role = 'company';
+  if c is null then raise exception 'Hodiny sa dajú poslať len firme, ktorá ťa prijala cez Jobsy.'; end if;
+  if coalesce(array_length(p_ids, 1), 0) not between 1 and 100 then raise exception 'Vyber zmeny, ktoré chceš poslať.'; end if;
+  with nove as (
+    insert into public.hodiny_potvrdenie(pen_id, app_id, worker_id, company_id, datum, hodiny, cas)
+    select r.id, p_app, auth.uid(), c, r.datum, r.hodiny, r.pozn from public.penazenka r
+     where r.id = any (p_ids) and r.user_id = auth.uid() and r.druh = 'zmena' and r.hodiny > 0
+    on conflict (pen_id) do update set stav = 'caka', pozn = null, poslane_at = now(), rozhodnute_at = null,
+      app_id = excluded.app_id, company_id = excluded.company_id, datum = excluded.datum, hodiny = excluded.hodiny, cas = excluded.cas
+      where hodiny_potvrdenie.stav = 'nie'
+    returning hodiny, datum)
+  select count(*), sum(hodiny), min(datum), max(datum) into n, h, od, doo from nove;
+  if n = 0 then raise exception 'Tieto zmeny už firma má.'; end if;
+  insert into public.messages(sender_id, receiver_id, body) values (auth.uid(), c,
+    'Posielam hodiny na potvrdenie: ' || n || case when n = 1 then ' zmena' when n < 5 then ' zmeny' else ' zmien' end || ', spolu ' ||
+    replace(trim(trailing '.' from trim(trailing '0' from h::text)), '.', ',') || ' h (' ||
+    case when od = doo then to_char(od, 'FMDD. FMMM. YYYY') else to_char(od, 'FMDD. FMMM.') || ' – ' || to_char(doo, 'FMDD. FMMM. YYYY') end ||
+    '). Potvrdíte ich v Prehľade v časti Hodiny brigádnikov.') returning id into m;
+  return jsonb_build_object('pocet', n, 'sprava', m);
+end $$;
+revoke all on function public.jobsy_hodiny_posli(bigint, bigint[]) from public, anon;
+grant execute on function public.jobsy_hodiny_posli(bigint, bigint[]) to authenticated;
+
+-- firma potvrdí alebo vráti zmeny jedného človeka
+create or replace function public.jobsy_hodiny_rozhodni(p_ids bigint[], p_ano boolean, p_pozn text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n int; h numeric; w uuid; l int; od date; doo date; m bigint; t text := nullif(left(btrim(coalesce(p_pozn, '')), 200), '');
+begin
+  if auth.uid() is null then raise exception 'Prihlás sa.'; end if;
+  if not coalesce(p_ano, false) and t is null then raise exception 'Napíš, čo nesedí.'; end if;
+  select count(distinct worker_id) into l from public.hodiny_potvrdenie where id = any (coalesce(p_ids, '{}')) and company_id = auth.uid();
+  if l <> 1 then raise exception 'Vyber zmeny jedného človeka.'; end if;
+  with zm as (
+    update public.hodiny_potvrdenie set stav = case when p_ano then 'ano' else 'nie' end, pozn = case when p_ano then null else t end, rozhodnute_at = now()
+     where id = any (p_ids) and company_id = auth.uid() and stav <> case when p_ano then 'ano' else 'nie' end
+    returning worker_id, hodiny, datum)
+  select count(*), sum(hodiny), min(datum), max(datum), (array_agg(worker_id))[1] into n, h, od, doo, w from zm;
+  if n = 0 then return jsonb_build_object('pocet', 0, 'sprava', null); end if;
+  insert into public.messages(sender_id, receiver_id, body) values (auth.uid(), w,
+    case when p_ano then 'Hodiny sú potvrdené: ' else 'Tieto hodiny nesedia: ' end || n || case when n = 1 then ' zmena' when n < 5 then ' zmeny' else ' zmien' end || ', spolu ' ||
+    replace(trim(trailing '.' from trim(trailing '0' from h::text)), '.', ',') || ' h (' ||
+    case when od = doo then to_char(od, 'FMDD. FMMM. YYYY') else to_char(od, 'FMDD. FMMM.') || ' – ' || to_char(doo, 'FMDD. FMMM. YYYY') end || ').' ||
+    case when p_ano then '' else ' ' || t end) returning id into m;
+  return jsonb_build_object('pocet', n, 'sprava', m);
+end $$;
+revoke all on function public.jobsy_hodiny_rozhodni(bigint[], boolean, text) from public, anon;
+grant execute on function public.jobsy_hodiny_rozhodni(bigint[], boolean, text) to authenticated;
+
+-- e) od koľkých rokov
+alter table public.jobs add column if not exists od_veku int;
+alter table public.jobs drop constraint if exists jobs_od_veku_check;
+alter table public.jobs add constraint jobs_od_veku_check check (od_veku is null or od_veku in (15, 16, 18));

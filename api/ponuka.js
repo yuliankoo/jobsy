@@ -8,7 +8,7 @@ const TRH = require('./_trh');
 /* ---------- jazyky stránky (obsah ponuky píše firma — ten sa neprekladá) ---------- */
 const JAZ = {
   sk: { zoznam: '/ponuky.html', vsetky: 'Všetky ponuky', pridat: 'Pridať ponuku', ponuky: 'Ponuky', typ: 'Typ', kedy: 'Kedy', nastup: 'Nástup',
-    miesta: 'Voľné miesta', pridane: 'Pridané', hruba: 'v hrubom', mzdaFirmy: 'Mzda podľa firmy:', o: 'O pozícii', robit: 'Čo budeš robiť',
+    miesta: 'Voľné miesta', vek: 'Vek', vekO: 'od {n} rokov', pridane: 'Pridané', hruba: 'v hrubom', mzdaFirmy: 'Mzda podľa firmy:', o: 'O pozícii', robit: 'Čo budeš robiť',
     potrebujes: 'Čo potrebuješ', mas: 'Čo z toho máš', box: '<b>Koľko dostaneš na ruku?</b> Prepočet na čistú mzdu, odpoveď firmy do 7 dní a prihláška jedným klikom sú v detaile ponuky.',
     cta: 'Mám záujem — zobraziť a prihlásiť sa →', podobne: 'Podobné ponuky', jobsy: 'spravuje Jobsy', overena: 'Overená firma',
     neaktivna: 'ponuka už nie je aktívna', nenasla: 'Ponuka sa nenašla', neaktivnaB: 'Táto ponuka už nie je aktívna.',
@@ -21,7 +21,7 @@ const JAZ = {
     skN: 'Voľné termíny: {n} · najbližší {d}', skB: 'Vybrať termín →', z5: 'z 5', tz: 'sk-SK',
     zdT: 'Poznáš niekoho, komu sa to hodí?', zdB: 'Poslať ďalej', zdS: 'Obrázok na story', zdK: 'Odkaz je skopírovaný', zdC: 'Pripravujem…', zdH: 'Hotovo, ťukni ešte raz', potv: 'Firma potvrdila', ulU: 'Uložiť na neskôr', ulZ: 'Uložená, zrušiť', ulT: 'Uložené v tomto prehliadači.', ulR: 'S profilom ju nájdeš všade' },
   en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
-    miesta: 'Open spots', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
+    miesta: 'Open spots', vek: 'Age', vekO: 'from {n} years', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
     potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
     cta: 'I’m interested — view and apply →', podobne: 'Similar jobs', jobsy: 'listed by Jobsy', overena: 'Verified company',
     neaktivna: 'this job is no longer active', nenasla: 'Job not found', neaktivnaB: 'This job is no longer active.',
@@ -34,7 +34,7 @@ const JAZ = {
     skN: 'Free time slots: {n} · next {d}', skB: 'Pick a time →', z5: 'of 5', tz: 'en-GB',
     zdT: 'Know someone who would like this job?', zdB: 'Share', zdS: 'Image for stories', zdK: 'Link copied', zdC: 'Preparing…', zdH: 'Ready, tap again', potv: 'Company confirmed', ulU: 'Save for later', ulZ: 'Saved, remove', ulT: 'Saved in this browser.', ulR: 'Create a profile to see it everywhere' },
   uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
-    miesta: 'Вільні місця', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
+    miesta: 'Вільні місця', vek: 'Вік', vekO: 'від {n} років', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
     potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
     cta: 'Мене цікавить — переглянути й відгукнутися →', podobne: 'Схожі вакансії', jobsy: 'розміщує Jobsy', overena: 'Перевірена компанія',
     neaktivna: 'вакансія вже неактивна', nenasla: 'Вакансію не знайдено', neaktivnaB: 'Ця вакансія вже неактивна.',
@@ -341,7 +341,7 @@ module.exports = async (req, res) => {
     { '@type': 'ListItem', position: 3, name: j.title, item: kanon }] };
   const bs = j.pay ? mzdaLd(j.pay) : null; if (bs) ld.baseSalary = bs;
 
-  const fakty = [[T.typ, nazov(L, j.type)], [T.kedy, j.when_txt], [T.nastup, j.start_txt], [T.miesta, j.spots > 0 ? j.spots : ''], [T.pridane, datum(j.created_at)],
+  const fakty = [[T.typ, nazov(L, j.type)], [T.kedy, j.when_txt], [T.nastup, j.start_txt], [T.miesta, j.spots > 0 ? j.spots : ''], [T.vek, j.od_veku ? T.vekO.replace('{n}', j.od_veku) : ''], [T.pridane, datum(j.created_at)],
     [T.potv, j.potvrdene_at && new Date(j.potvrdene_at) - new Date(j.created_at) > 864e5 ? datum(j.potvrdene_at) : '']]
     .filter(f => f[1]).map(f => `<div><div class="k">${f[0]}</div><div class="v">${esc(f[1])}</div></div>`).join('');
 

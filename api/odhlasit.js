@@ -1,4 +1,4 @@
-/* Odhlásenie z e-mailu: strážca ponúk (?t=…) alebo súrne zmeny v okolí (?s=…).
+/* Odhlásenie z e-mailu: strážca ponúk (?t=…) súrne zmeny v okolí (?s=…), e-maily (?e=…) alebo pripomienky zmien (?p=…).
    GET  — stránka s tlačidlom (odkaz v e-maile; skenery odkazov tak nič nevypnú omylom).
    POST — vypne strážcu / súrne zmeny (tlačidlo na stránke aj „one-click“ odhlásenie v Gmaile / Outlooku). */
 const { SB, KEY, WEB, esc } = require('./_spolocne');
@@ -78,7 +78,38 @@ async function emaily(req, res, t) {
     : stranka('Už je vypnuté', `<h1>E-mailové upozornenia už máš vypnuté</h1><p>Nič ďalšie netreba robiť.</p><a class="b" href="${WEB}/app.html">Otvoriť aplikáciu</a>`));
 }
 
+/* pripomienky naplánovaných zmien (?p=…) */
+async function plan(req, res, t) {
+  if (req.method !== 'POST') {
+    res.statusCode = 200;
+    return res.end(stranka('Vypnúť pripomienky zmien', `<h1>Vypnúť pripomienky zmien?</h1>
+      <p>Deň pred zmenou ti už nič nepošleme. Zmeny v pláne ostanú.</p>
+      <form method="post" action="/api/odhlasit?p=${t}"><button type="submit">Vypnúť</button></form>`));
+  }
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/jobsy_plan_vypni', {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_t: t })
+    });
+    if (!r.ok) throw new Error(String(r.status));
+  } catch (e) {
+    res.statusCode = 503;
+    return res.end(stranka('Skús to znova', `<h1>Nepodarilo sa to</h1><p>Skús to o chvíľu znova alebo nám napíš na <a href="mailto:info@jobsy.sk" style="color:inherit">info@jobsy.sk</a>.</p>`));
+  }
+  res.statusCode = 200;
+  return res.end(stranka('Vypnuté', `<h1>Hotovo, pripomienky sú vypnuté</h1><p>Znova ich zapneš v Peňaženke brigádnika pri pláne zmien.</p><a class="b" href="${WEB}/app.html?tab=penazenka">Otvoriť plán</a>`));
+}
+
 module.exports = async (req, res) => {
+  const p = String((req.query && req.query.p) || '');
+  if (p) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (!UUID.test(p)) {
+      res.statusCode = 400;
+      return res.end(stranka('Neplatný odkaz', `<h1>Odkaz nie je platný</h1><p>Pripomienky zmien si vypneš aj v aplikácii v Peňaženke brigádnika.</p><a class="b" href="${WEB}/app.html?tab=penazenka">Otvoriť plán</a>`));
+    }
+    return plan(req, res, p);
+  }
   const e = String((req.query && req.query.e) || '');
   if (e) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

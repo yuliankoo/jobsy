@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Čo skontrolovať v dohode pred podpisom | Jobsy.sk</title>
+<meta name="description" content="Dohoda o brigádnickej práci študentov, o pracovnej činnosti alebo o vykonaní práce: prejdi si, čo v nej musí byť, a zvyšok sa opýtaj firmy hotovou správou. Zadarmo a bez registrácie.">
+<link rel="canonical" href="https://www.jobsy.sk/dohoda">
+<meta property="og:site_name" content="Jobsy.sk">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jobsy.sk/dohoda">
+<meta property="og:title" content="Pozri si dohodu, kým ju podpíšeš">
+<meta property="og:description" content="Prejdi si, čo v nej musí byť. Z toho, čo chýba, máš hneď hotovú správu pre firmu.">
+<meta property="og:image" content="https://www.jobsy.sk/og/jobsy-og.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090813">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('jobsy_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/stranky.css?v=1">
+<style>
+.hero{padding:clamp(2.4rem,8vh,5rem) 0 clamp(1.4rem,4vh,2.4rem)}
+.hero h1{margin-top:1.1rem;max-width:15ch}
+.lede{color:var(--mute);font-size:clamp(1rem,1.5vw,1.12rem);max-width:38rem;margin-top:1.1rem}
+.jz{display:flex;gap:2px}.jz button{background:none;border:0;cursor:pointer;color:var(--mute);font-weight:600;font-size:.82rem;min-width:36px;height:40px;border-radius:10px}
+.jz button:hover{color:var(--ink)}.jz button.on{color:var(--sunTx)}
+.doh{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start}
+.typ p{font-weight:500;margin-bottom:.7rem}
+.typy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.typy button{background:var(--soft);border:1.5px solid var(--edge);border-radius:14px;padding:.85rem 1rem;text-align:left;cursor:pointer;font-weight:500;font-size:.95rem;line-height:1.35;transition:border-color .2s}
+.typy button:hover{border-color:var(--mute)}.typy button.on{border-color:var(--sun);color:var(--sunTx)}
+#zoz h2{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:2.3rem 0 .4rem}
+.bd{list-style:none}
+.bd li+li{border-top:1px solid var(--edge)}
+.bd label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:1rem;padding:1.05rem 0;cursor:pointer;position:relative}
+.bd input{position:absolute;opacity:0;width:28px;height:28px;margin:0;cursor:pointer}
+.bd i{width:28px;height:28px;border:1.5px solid var(--mute);border-radius:9px;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.bd i svg{width:18px;height:18px;fill:none;stroke:var(--onSun);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s var(--ez)}
+.bd input:checked+i{background:var(--sun);border-color:var(--sun)}.bd input:checked+i svg{opacity:1;transform:none}
+.bd input:focus-visible+i{outline:2px solid var(--vio);outline-offset:3px}
+.bd b{display:block;font-weight:600;font-size:1.03rem;line-height:1.4}
+.bd small{display:block;color:var(--mute);font-size:.93rem;line-height:1.5;margin-top:.2rem}
+.bd input:checked~span b{color:var(--mute);font-weight:500}
+.vysl{position:sticky;top:92px;display:grid;gap:1.1rem;padding:clamp(1.3rem,3vw,1.9rem);max-height:calc(100vh - 116px);overflow:auto}
+.poc{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}.poc b{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.03em}
+.pas{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.pas i{display:block;height:100%;width:0;background:var(--sun);border-radius:8px;transition:width .4s var(--ez)}
+.vysl h3{font-size:1.15rem;line-height:1.3}.vysl p{color:var(--mute);font-size:.94rem;margin-top:.35rem}
+.txt{white-space:pre-wrap;background:var(--soft);border-radius:16px;padding:1rem 1.15rem;font-size:.95rem;line-height:1.55;margin-top:.9rem}
+.vysl .btn{width:100%;margin-top:.9rem}
+.lnk{background:none;border:0;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:.9rem;justify-self:start;padding:.4rem 0}
+.zdroje{font-size:.86rem;color:var(--mute);margin-top:2.4rem;max-width:46rem}.zdroje a{color:var(--sunTx);text-decoration:underline;text-underline-offset:3px}.zdroje span{display:block;margin-top:.5rem}
+@media (max-width:900px){.doh{grid-template-columns:1fr}.vysl{position:static;max-height:none}}
+@media (max-width:640px){.nav{gap:.5rem}.nav #nPon{display:none}}
+@media (max-width:360px){.nav .cta{display:none}}
+@media (max-width:420px){.typy button{padding:.8rem .8rem;font-size:.9rem}.jz button{min-width:30px}}
+@media (prefers-reduced-motion:reduce){.pas i,.bd i svg{transition:none}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{var u=new URL(e.url);u.search='';u.hash='';e.url=u.toString();}catch(x){}return e;});</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" id="nLog" href="/" aria-label="Jobsy.sk — domov">jobsy<b>.</b>sk</a>
+  <nav class="nav">
+    <a href="ponuky.html" id="nPon" data-x="ponuky">Ponuky</a>
+    <div class="jz" role="group" aria-label="Jazyk · Language · Мова"><button type="button" data-l="sk">SK</button><button type="button" data-l="en">EN</button><button type="button" data-l="uk">UA</button></div>
+    <button class="tgl" id="tgl" type="button" aria-label="Prepnúť svetlý a tmavý režim">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+    </button>
+    <a class="cta" id="nCta" href="app.html?lang=sk&ucet=novy" data-x="cta">Vytvoriť profil</a>
+  </nav>
+</header>
+<script src="/ucet.js?v=1"></script>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker" data-x="kick">Pred podpisom</span>
+      <h1 data-x="h">Pozri si dohodu, <span class="hl">kým ju podpíšeš.</span></h1>
+      <p class="lede" data-x="p">Prejdi si body podľa typu dohody. Čo v nej nenájdeš, z toho ti pripravíme otázky pre firmu.</p>
+    </div>
+  </section>
+
+  <section style="padding-bottom:clamp(2.6rem,8vh,5rem)">
+    <div class="wrap doh">
+      <div>
+        <div class="typ"><p id="typL" data-x="typL">Akú dohodu ti dali?</p><div class="typy" id="typy" role="radiogroup" aria-labelledby="typL"></div></div>
+        <div id="zoz"></div>
+        <p class="zdroje"><b data-x="zdr">Zdroje: </b><a href="https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2001/311/" target="_blank" rel="noopener">Zákonník práce, § 223 až 228a</a>, <a href="https://www.ip.gov.sk/" target="_blank" rel="noopener">Národný inšpektorát práce</a>, <a href="https://www.podnikajte.sk/pracovne-pravo-bozp/dohoda-o-vykonani-prace-o-pracovnej-cinnosti-2026" target="_blank" rel="noopener">Podnikajte.sk</a>.<span data-x="zdrP">Stránka je pomôcka, nie právna rada. S problémom sa obráť na inšpektorát práce, poradí ti zadarmo.</span></p>
+      </div>
+      <aside class="card vysl">
+        <div><div class="poc"><span data-x="pred">Prejdené</span><b id="poc"></b></div><div class="pas" style="margin-top:.6rem"><i id="pas"></i></div></div>
+        <div id="hot" aria-live="polite" hidden><h3 data-x="hot">Všetko máš prejdené.</h3><p data-x="hotP">Dohodu si odfoť alebo odlož. Zmeny si potom zapisuj v Peňaženke brigádnika.</p><a class="btn sun" id="pen" href="app.html?tab=penazenka" data-x="pen">Otvoriť peňaženku</a></div>
+        <div id="otz"><h3 data-x="ot">Na čo sa spýtať firmy</h3><p id="otP"></p><div class="txt" id="txt" lang="sk" translate="no"></div><p id="jaz" data-x="sprava"></p><button class="btn sun" id="kop" type="button" data-x="kop">Skopírovať správu</button></div>
+        <button class="lnk" id="zno" type="button" data-x="znova" hidden>Začať odznova</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <h3 data-x="fk">Práca so mzdou pri každej ponuke.</h3>
+    <div class="col">
+      <b>Hľadám prácu</b>
+      <a href="ponuky.html">Voľné pracovné miesta</a>
+      <a href="kalkulacka-mzdy.html">Kalkulačka čistej mzdy</a>
+      <a href="/prekladac">Prekladač inzerátov</a>
+      <a href="/dohoda" aria-current="page">Kontrola dohody</a>
+      <a href="app.html?lang=sk&ucet=novy">Vytvoriť profil</a>
+    </div>
+    <div class="col">
+      <b>Pre firmy</b>
+      <a href="pre-firmy.html">Pridať ponuku bez registrácie</a>
+      <a href="app.html?lang=sk&ucet=firma">Firemný účet</a>
+      <a href="podmienky.html">Podmienky</a>
+      <a href="sukromie.html">Ochrana súkromia</a>
+    </div>
+  </div>
+  <div class="fbar">
+    <div>© <span id="yr">2026</span> Jobsy.sk · Slovensko</div>
+    <div><a href="mailto:info@jobsy.sk">info@jobsy.sk</a> · <a href="https://www.tiktok.com/@jobsy.sk" target="_blank" rel="noopener me">TikTok @jobsy.sk</a></div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+document.getElementById('tgl').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;
+  try{localStorage.setItem('jobsy_theme',n);}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#090813':'#F7F4ED';});
+</script>
+<script src="/dohoda.js?v=1"></script>
+</body>
+</html>

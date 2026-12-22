@@ -1042,6 +1042,40 @@ img,svg,video,canvas{max-width:100%}
 .akt>span:first-child{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .akt b{font-weight:600}.akt small{color:var(--mute);font-size:.84rem}
 .akt-a{display:flex;flex-wrap:wrap;gap:.45rem}
+/* podstránky peňaženky */
+.pen-t{display:flex;gap:4px;padding:4px;margin:0 0 1rem;border:1px solid var(--rule);border-radius:14px;background:var(--panel2)}
+.pen-t button{flex:1 1 0;padding:.75rem .6rem;border-radius:10px;font-weight:600;font-size:.95rem;color:var(--mute);transition:background .2s,color .2s}
+.pen-t button:hover{color:var(--paper)}
+.pen-t button.on{background:var(--paper);color:var(--bg)}
+.pri-p{align-items:flex-start;margin-top:.8rem;line-height:1.45;font-size:.93rem}.pri-p[hidden]{display:none}.pri-p input{flex:0 0 auto;margin-top:.15rem}
+/* plán, hodiny */
+.plan,.ciel,.posli,.fh{margin-bottom:1rem}
+.pl{list-style:none;margin:.9rem 0 0;padding:0}
+.pl li{display:grid;grid-template-columns:6.2rem minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--rule)}
+.pl-d{color:var(--mute);font-size:.92rem}
+.pl-c b{font-weight:600}.pl-c small{display:block;color:var(--mute);font-size:.86rem;overflow-wrap:anywhere}
+.pl-a{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
+.pl-b{margin:0 0 1.2rem;padding:0 0 .4rem;border-bottom:1px solid var(--rule)}.pl-b>b{font-family:var(--display);font-weight:600;font-size:1.02rem}
+.pl-f{margin-top:.4rem}
+.pl-w{margin-top:1rem;padding:.85rem 1rem;border:1px solid rgba(255,210,74,.4);border-radius:14px;background:rgba(255,210,74,.07);font-size:.92rem;line-height:1.5}
+.pl-w p{margin:.25rem 0 0;color:var(--mute)}.pl-w p b{color:var(--paper);font-weight:600}
+.pl-t{margin-top:1rem}
+.pl+.btn{margin-top:.4rem}
+.ciel-0,.posli,.fh-p{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem 1.4rem}
+.ciel-0 p,.posli p{flex:1 1 260px;margin:0;color:var(--mute);font-size:.93rem;line-height:1.5}
+.ciel-0 p>b,.posli p>b{display:block;color:var(--paper);font-size:1rem;font-weight:600}.posli p b{color:var(--paper);font-weight:600}
+.ciel .pen-num{margin:.7rem 0 .45rem}.ciel .pen-p{margin-top:.8rem}
+.ciel-a{display:flex;gap:.9rem}.ciel.hotovo{border-color:var(--ok)}
+.fh-p{margin-top:1.4rem}.fh-p>div{flex:1 1 240px}
+.fh-d{border-top:1px solid var(--rule);padding:.8rem 0}.fh-d summary{cursor:pointer;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.fh-d summary span{color:var(--mute)}.fh-d .pl{margin-top:.6rem}
+.potv{display:inline-block;margin-top:.25rem;font-size:.8rem;color:var(--mute)}.potv.ano{color:var(--ok)}.potv.nie{color:var(--sun)}
+:root[data-theme="light"] .potv.nie{color:#8A5A00}
+/* hotové odpovede */
+.odpo{display:flex;gap:.4rem;overflow-x:auto;padding:.7rem .9rem 0;scrollbar-width:none}.odpo::-webkit-scrollbar{display:none}
+.odpo button{flex:0 0 auto;padding:.5rem .85rem;border:1px solid var(--rule);border-radius:100px;font-size:.84rem;color:var(--mute);white-space:nowrap}
+.odpo button:hover{color:var(--paper);border-color:var(--mute)}
+.odpo-h{margin:.4rem .9rem 0;font-size:.8rem;color:var(--mute)}
+@media (max-width:620px){.pl li{grid-template-columns:1fr auto}.pl-c{grid-column:1/-1;grid-row:2}.pl-a{grid-column:1/-1;justify-content:flex-start}.pen-t button{font-size:.88rem;padding:.7rem .3rem}}
 .akt-n{margin-bottom:1.3rem}
 .akt-d{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .9rem;margin:.7rem 0 0 .2rem;font-size:.9rem;color:var(--mute)}
 .akt-d small{flex:1 1 100%;font-size:.84rem}
@@ -1272,7 +1306,7 @@ let R={jobs:[],apps:[],msgs:[],contacts:[],users:[],alljobs:[],stats:null};
 function njob(r){return{id:r.id,companyId:r.company_id,title:r.title,cat:kat(r.cat),city:r.city,
   type:r.type||'',pay:r.pay,desc:r.descr||'',active:r.active,
   companyName:r.company_name||(r.company&&r.company.name)||'—',
-  when:r.when_txt||'',start:r.start_txt||'',spots:r.spots||1,potv:r.potvrdene_at?new Date(r.potvrdene_at).getTime():0,pridana:r.created_at?new Date(r.created_at).getTime():0,
+  when:r.when_txt||'',start:r.start_txt||'',spots:r.spots||1,vek:r.od_veku||null,potv:r.potvrdene_at?new Date(r.potvrdene_at).getTime():0,pridana:r.created_at?new Date(r.created_at).getTime():0,
   tasks:r.tasks||'',reqs:r.req||'',perks:r.perks||''}}
 async function loadRealData(){
   if(!me||!me.real||!sb)return;
@@ -1985,7 +2019,7 @@ window.act={
     if(me.real){
       const rec={title:t,descr:d,pay:p,cat:$('#j-cat').value,city:$('#j-city').value,
         type:extra.type,when_txt:extra.when,start_txt:extra.start,spots:extra.spots,
-        tasks:extra.tasks,req:extra.reqs,perks:extra.perks};
+        tasks:extra.tasks,req:extra.reqs,perks:extra.perks,od_veku:+$('#j-vek').value||null};
       const uprava=!!(modal.job&&modal.job.id&&!modal.kopia);
       /* kópia bez zmeny = dvakrát to isté na webe */
       if(modal.kopia&&modal.zdroj&&me.role!=='admin'){
@@ -2184,7 +2218,7 @@ function jobCard(j,forWorker){
   const appsSrc=(me&&me.real)?R.apps:DB.apps;
   const applied=me&&appsSrc.find(a=>a.jobId===j.id&&a.workerId===me.id);
   return `<div class="panel jcard">
-    <div class="jmeta"><span class="pill vio">${esc(j.cat)}</span><span class="pill">${esc(j.city)}</span>${j.active?'':'<span class="pill" style="color:var(--bad)">pozastavená</span>'}${forWorker&&me&&me.real&&me.role==='worker'?srdce(j.id):''}</div>
+    <div class="jmeta"><span class="pill vio">${esc(j.cat)}</span><span class="pill">${esc(j.city)}</span>${j.active?'':'<span class="pill" style="color:var(--bad)">pozastavená</span>'}${j.vek&&j.vek<18?`<span class="pill"><span>od</span> <span data-nt>${j.vek}</span> <span>rokov</span></span>`:''}${forWorker&&me&&me.real&&me.role==='worker'?srdce(j.id):''}</div>
     <h3>${esc(j.title)}</h3>
     <div class="pay">${esc(MZDA.kratko(j.pay))}</div>
     <p class="jtxt">${esc(j.desc)}</p>
@@ -2360,7 +2394,7 @@ function viewChat(){
             <div class="msg ${m.from===me.id?'me':'them'}">${esc(m.text)}<span class="t">${fmtT(m.ts)}</span></div>`).join('')
           :`<div class="empty">Začni konverzáciu s ${esc(other.name)} 👋</div>`}
         </div>
-        <form class="composer" onsubmit="act.send(event)">
+        ${odpoPanel()}<form class="composer" onsubmit="act.send(event)">
           <input id="c-inp" placeholder="Napíš správu…" autocomplete="off">
           <button class="btn p" type="submit">Poslať</button>
         </form>`
@@ -2462,7 +2496,7 @@ function viewWorker(){
         return `<tr>
           <td><b>${esc(title)}</b>${real?appSkuskaInfo(a):''}</td><td data-l="Firma">${esc(coName)}${real?hodnOdznak(coId):''}</td><td data-l="Podaná">${fmtT(a.ts)}</td>
           <td data-l="Stav">${tagP(a,'w')}${a.anonym&&!a.odhalene?' <span class="tag anon" title="Firma zatiaľ nevidí tvoje meno">anonymná</span>':''}</td>
-          <td class="acts">${real&&a.status==='ok'?`<button class="btn p s" onclick="act.penZPrihlasky(${a.id})">Zapisovať hodiny</button>`:''}${real&&stavP(a)==='wait'?`<button class="btn g s" onclick="act.stiahni(${a.id})">Stiahnuť prihlášku</button>`:''}${real&&a.status==='ok'?`<button class="btn g s" onclick="act.recOtvor(${a.id})">${FN.mojeRec&&FN.mojeRec[a.id]?'Upraviť hodnotenie':'Ohodnotiť firmu'}</button>`:''}${coId?`<button class="btn g s" onclick="act.chat('${coId}')">Chat</button>`:''}<a class="btn g s" href="${nahl}" title="Nahlásiť problém s firmou na info@jobsy.sk">Nahlásiť</a></td>
+          <td class="acts">${real&&a.status==='ok'?`<button class="btn p s" onclick="act.penZPrihlasky(${a.id})">Zapisovať hodiny</button>${HOD_LIM[penZApp(a).typ]?`<a class="btn g s" href="${dohUrl(penZApp(a).typ)}" target="_blank" rel="noopener">Pred podpisom</a>`:''}`:''}${real&&stavP(a)==='wait'?`<button class="btn g s" onclick="act.stiahni(${a.id})">Stiahnuť prihlášku</button>`:''}${real&&a.status==='ok'?`<button class="btn g s" onclick="act.recOtvor(${a.id})">${FN.mojeRec&&FN.mojeRec[a.id]?'Upraviť hodnotenie':'Ohodnotiť firmu'}</button>`:''}${coId?`<button class="btn g s" onclick="act.chat('${coId}')">Chat</button>`:''}<a class="btn g s" href="${nahl}" title="Nahlásiť problém s firmou na info@jobsy.sk">Nahlásiť</a></td>
         </tr>`;}).join('')||'<tr><td colspan="5" class="adm-empty">Zatiaľ žiadne prihlášky.</td></tr>'}
       </tbody></table>
     </div>`;
@@ -2472,6 +2506,7 @@ function viewWorker(){
 
 function viewCompany(){
   if(tab==='kandidati')return viewKandidati();
+  if(tab==='hodiny')return viewHodiny();
   const real=!!me.real;
   const myJobs=real?R.jobs.filter(j=>j.companyId===me.id):DB.jobs.filter(j=>j.companyId===me.id);
   const myApps=real?R.apps:DB.apps.filter(a=>myJobs.some(j=>j.id===a.jobId));
@@ -2492,7 +2527,7 @@ function viewCompany(){
       ${statCard('Odpovedáš na',mo.pct==null?'—':mo.pct+' %',mo.n?'z '+mo.n+(mo.n===1?' uzavretej':' uzavretých'):'')}
       ${statCard('Zvyčajná odpoveď',dobaTxt(mo.hod))}
     </div>
-    ${real?(aktNacitaj(),''):''}${real&&myJobs.some(nepotvrdena)?`<div class="panel akt-p"><b>${myJobs.filter(nepotvrdena).length>1?'Sú tieto ponuky ešte aktuálne?':'Je táto ponuka ešte aktuálna?'}</b><div class="sub" style="margin:.2rem 0 0">Keď ponuku potvrdíš, uchádzači to pri nej uvidia. Obsadenú stiahni, nech ti nepíšu zbytočne.</div>${myJobs.filter(nepotvrdena).map(j=>aktualnaOtazka(j,true)).join('')}</div>`:''}
+    ${real?(aktNacitaj(),firmaHodPanel()):''}${real&&myJobs.some(nepotvrdena)?`<div class="panel akt-p"><b>${myJobs.filter(nepotvrdena).length>1?'Sú tieto ponuky ešte aktuálne?':'Je táto ponuka ešte aktuálna?'}</b><div class="sub" style="margin:.2rem 0 0">Keď ponuku potvrdíš, uchádzači to pri nej uvidia. Obsadenú stiahni, nech ti nepíšu zbytočne.</div>${myJobs.filter(nepotvrdena).map(j=>aktualnaOtazka(j,true)).join('')}</div>`:''}
     ${cakaju.length?`
     <div class="sec-h"><h2>Čakajú na tvoju odpoveď</h2>${cakaju.length>ukaz.length?`<button class="btn g s" onclick="act.tab('jobs')">Všetky (${cakaju.length})</button>`:''}</div>
     <div class="sub" style="margin:.3rem 0 0">Uchádzačom garantujeme odpoveď do 7 dní. Najbližšia lehota: <b class="${najblizsia<=2*DEN?'urg-t':''}">${zostavaTxt(cakaju[0])}</b>. Po nej sa prihláška uzavrie ako „bez odpovede“ a ráta sa do štatistiky, ktorú vidia uchádzači.</div>
@@ -2907,6 +2942,9 @@ function viewModal(){
   if(modal.type==='uch')return viewUchModal();
   if(modal.type==='otazka')return viewOtazka();
   if(modal.type==='pracaKoniec')return viewPracaKoniec();
+  if(modal.type==='kalendar')return viewKalendar();
+  if(modal.type==='zrusena')return viewZrusena();
+  if(modal.type==='fhNie')return viewFhNie();
   if(modal.type==='zmazUcet')return viewZmazUcet();
   const j=modal.job;
   const pz=j?MZDA.rozober(j.pay):null;
@@ -2927,6 +2965,8 @@ function viewModal(){
         <select id="j-city" translate="no">${CITIES.map(c=>`<option value="${c}" ${j&&j.city===c?'selected':''}>${c}</option>`).join('')}</select>
         <label>Typ</label>
         <select id="j-type" translate="no" onchange="act.payPrev()">${(j&&j.type&&TYPY.indexOf(j.type)<0?TYPY.concat([j.type]):TYPY).map(t=>`<option value="${esc(t)}" ${j&&j.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+        <label for="j-vek">Od koľkých rokov (nepovinné)</label>
+        <select id="j-vek"><option value="">Neuvádzať</option>${[[16,'od 16 rokov'],[18,'od 18 rokov']].map(([v,t])=>`<option value="${v}" ${j&&j.vek===v?'selected':''}>${t}</option>`).join('')}</select>
         <label>Mzda / odmena</label>
         <div class="payrow">
           <input id="j-od" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="napr. 1450" value="${pz?MZDA.pekne(pz.od):''}" oninput="act.payPrev()" aria-label="Suma v eurách">
@@ -3960,6 +4000,126 @@ try{
 const uaOn=()=>LANG!=='sk'&&(!me||me.role==='worker');   /* preklad je zapnutý (EN alebo UA) */
 const domovUrl=()=>uaOn()?(LANG==='uk'?'index-ua.html':'index-en.html'):'index.html';
 const UK={
+ /* 27: plán, príplatky, cieľ, potvrdenie hodín, hotové odpovede */
+ 'Zmeny':'Зміни',
+ 'Zárobok':'Заробіток',
+ 'Limity a dane':'Ліміти й податки',
+ 'Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty, firma len hodiny, ktoré jej pošleš.':'Записуйте зміни й виплати. Ми стежимо за годинами, пільгою на внески та межею для податкової декларації. Дані бачите лише ви, а компанія лише ті години, які ви їй надішлете.',
+ 'Zapísať zmenu ručne':'Записати зміну вручну',
+ 'Zapísané zmeny':'Записані зміни',
+ 'Zapísané výplaty':'Записані виплати',
+ 'Potvrdenie':'Підтвердження',
+ 'Za tento rok zatiaľ žiadna zmena.':'За цей рік поки що немає змін.',
+ 'Za tento rok zatiaľ žiadna výplata.':'За цей рік поки що немає виплат.',
+ 'sobota':'субота',
+ 'nedeľa':'неділя',
+ 'noc':'ніч',
+ 'sviatok':'свято',
+ 'Pripočítať zákonný príplatok':'Додати законну доплату',
+ 'príplatok':'доплата',
+ '+ príplatok':'+ доплата',
+ 'Pripočítať príplatok?':'Додати доплату?',
+ 'Pripočítať':'Додати',
+ 'Nie':'Ні',
+ 'Je to zákonné minimum. Pri pravidelnej práci cez víkend môže mať firma dohodnutú o niečo nižšiu sadzbu.':'Це законний мінімум. За регулярної роботи у вихідні компанія може мати погоджену трохи нижчу ставку.',
+ 'Príplatok je pripočítaný':'Доплату додано',
+ 'Pridať do kalendára':'Додати в календар',
+ 'Google kalendár':'Google Календар',
+ 'Apple a ostatné':'Apple та інші',
+ 'Upozornenie si nastavíš priamo v kalendári.':'Нагадування можна налаштувати прямо в календарі.',
+ 'Do kalendára':'У календар',
+ 'Zmazať z plánu':'Видалити з плану',
+ 'Áno, zapísať':'Так, записати',
+ 'Nebola':'Не було',
+ 'Odrobil(a) si tieto zmeny?':'Ви відпрацювали ці зміни?',
+ 'Odrobil(a) si túto zmenu?':'Ви відпрацювали цю зміну?',
+ 'Plán zmien':'План змін',
+ '+ Naplánovať zmenu':'+ Запланувати зміну',
+ 'Naplánované:':'Заплановано:',
+ 'Zapíš si zmeny dopredu. Uvidíš, koľko zarobíš a či neprekročíš povolené hodiny.':'Запишіть зміни наперед. Побачите, скільки заробите й чи не перевищите дозволені години.',
+ 'Opakovať':'Повторювати',
+ 'Len raz':'Лише раз',
+ 'Každý týždeň, 4 týždne':'Щотижня, 4 тижні',
+ 'Každý týždeň, 8 týždňov':'Щотижня, 8 тижнів',
+ 'Každý týždeň, 12 týždňov':'Щотижня, 12 тижнів',
+ 'Pridať do plánu':'Додати до плану',
+ 'Pozor na hodiny':'Зверніть увагу на години',
+ 'zmena má viac ako 12 hodín, na dohodu je to najviac za 24 hodín.':'зміна довша за 12 годин, а за договором (dohoda) це максимум на добу.',
+ 'nad priemerom':'понад середні',
+ 'týždenne. V inom týždni rob menej.':'на тиждень. Іншого тижня працюйте менше.',
+ 'zákonný limit je':'законний ліміт',
+ 'Pripomenúť mi zmenu deň vopred':'Нагадати про зміну за день',
+ 'Ráno pred dňom zmeny ti pošleme správu. Kým je to vypnuté, nepošleme nič.':'Ми надішлемо повідомлення вранці напередодні зміни. Поки це вимкнено, ми нічого не надсилаємо.',
+ 'Ráno pred dňom zmeny ti príde':'Вранці напередодні зміни ви отримаєте',
+ 'upozornenie do telefónu a e-mail':'сповіщення на телефон і лист',
+ 'upozornenie do telefónu':'сповіщення на телефон',
+ 'e-mail':'лист',
+ 'Nemáme ti to kam poslať. V Správach si zapni upozornenia do telefónu alebo e-maily.':'Нам нікуди це надсилати. Увімкніть у повідомленнях сповіщення на телефон або листи.',
+ 'Pripomienky sú zapnuté':'Нагадування ввімкнено',
+ 'Pripomienky sú vypnuté':'Нагадування вимкнено',
+ 'Takúto zmenu už v pláne máš.':'Така зміна вже є в плані.',
+ 'Zmeny sú v pláne':'Зміни додано до плану',
+ 'Zmena je v pláne':'Зміну додано до плану',
+ 'Zmena je z plánu preč':'Зміну прибрано з плану',
+ 'Zapísané. Ak sa čas zmenil, uprav ho v zozname.':'Записано. Якщо час змінився, виправте його у списку.',
+ 'Najbližšia zmena:':'Найближча зміна:',
+ 'Máš zmenu, ktorú si naplánoval(a) a ešte nezapísal(a).':'У вас є запланована зміна, яку ви ще не записали.',
+ 'Na čo si šetríš?':'На що ви відкладаєте?',
+ 'Zadaj sumu a uvidíš, koľko hodín ti ešte chýba.':'Вкажіть суму й побачите, скільки годин ще бракує.',
+ 'Nastaviť cieľ':'Поставити ціль',
+ 'Upraviť cieľ':'Редагувати ціль',
+ 'Na čo':'На що',
+ 'Koľko (€)':'Скільки (€)',
+ 'Dokedy':'До коли',
+ 'Uložiť cieľ':'Зберегти ціль',
+ 'Zarobené v čistom':'Зароблено чистими',
+ 'Máš to. Cieľ je splnený.':'Готово. Ціль досягнуто.',
+ 'Chýba ti':'Вам бракує',
+ ', pri tvojej hodinovke asi':', за вашою ставкою це приблизно',
+ 'Aby si to stihol(a) do':'Щоб встигнути до',
+ ', rob':', працюйте',
+ 'Naplánované zmeny pridajú asi':'Заплановані зміни додадуть приблизно',
+ 'Rátame od':'Рахуємо від',
+ 'Čistá suma je odhad.':'Чиста сума приблизна.',
+ 'Napíš, na čo si šetríš a koľko to stojí.':'Вкажіть, на що відкладаєте й скільки це коштує.',
+ 'Cieľ je uložený':'Ціль збережено',
+ 'Zmazať cieľ?':'Видалити ціль?',
+ 'Zapísané hodiny a výplaty ostanú.':'Записані години й виплати залишаться.',
+ 'Cieľ je zmazaný':'Ціль видалено',
+ 'čaká na firmu':'очікує на компанію',
+ 'firma potvrdila':'компанія підтвердила',
+ 'firma vrátila':'компанія повернула',
+ 'Poslať znova':'Надіслати ще раз',
+ 'Daj si potvrdiť hodiny':'Підтвердіть свої години',
+ 'ešte nemá tvoje zmeny:':'ще не має ваших змін:',
+ 'Keď ich potvrdí, pri výplate nie je o čom sa hádať.':'Коли їх підтвердять, при виплаті не буде про що сперечатися.',
+ 'Poslať firme':'Надіслати компанії',
+ 'Poslať hodiny firme?':'Надіслати години компанії?',
+ 'Firma uvidí deň, čas a počet hodín. Hodinovku ani zárobok neuvidí.':'Компанія побачить день, час і кількість годин. Ставки й заробітку вона не побачить.',
+ 'Hodiny sú u firmy':'Години надіслано компанії',
+ 'Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Компанія вже підтвердила цю зміну, тому день, години й компанію змінити не можна.',
+ 'Neuložené: Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Не збережено: компанія вже підтвердила цю зміну, тому день, години й компанію змінити не можна.',
+ 'Hotové odpovede':'Готові відповіді',
+ 'Text sa vloží po slovensky, aby mu firma rozumela.':'Текст вставиться словацькою, щоб компанія його зрозуміла.',
+ 'Kedy môžem prísť':'Коли прийти',
+ 'Čo priniesť':'Що взяти',
+ 'Meškám':'Запізнююся',
+ 'Nemôžem prísť':'Не можу прийти',
+ 'od':'від',
+ 'rokov':'років',
+ 'Pred podpisom':'Перед підписом',
+ 'Podpisuješ novú dohodu?':'Підписуєте нову угоду?',
+ 'Skontroluj si ju pred podpisom':'Перевірте її перед підписом',
+ 'Kto zmenu zrušil?':'Хто скасував зміну?',
+ 'Firma, menej ako 24 hodín vopred':'Компанія, менш ніж за 24 години',
+ 'Inak, len ju zmazať':'Інакше, просто видалити',
+ 'Patrí ti náhrada':'Вам належить компенсація',
+ 'Najmenej 30 % odmeny, pri tejto zmene':'Щонайменше 30 % оплати, за цю зміну',
+ 'Najmenej 30 % odmeny, ktorú by si za zmenu dostal(a).':'Щонайменше 30 % оплати, яку ви отримали б за зміну.',
+ 'Výnimka: u firmy robíš v priemere najviac 3 hodiny týždenne.':'Виняток: ви працюєте в компанії в середньому не більше 3 годин на тиждень.',
+ 'Skopírovať správu pre firmu':'Скопіювати повідомлення',
+ 'Správa je skopírovaná':'Повідомлення скопійовано',
+ 'Kopírovanie sa nepodarilo':'Не вдалося скопіювати',
  /* 25: zmena, uložené ponuky, stiahnutie prihlášky, zmazanie účtu */
  'Uložiť ponuku':'Зберегти вакансію',
  'Zrušiť uloženie':'Прибрати зі збережених',
@@ -4286,6 +4446,125 @@ const UK_PAT=[
 const UK_JEDN=[[/€ \/ mes\b/g,'€ / міс'],[/€ \/ h\b/g,'€ / год'],[/€ \/ deň\b/g,'€ / день'],[/€ jednorazovo/g,'€ разово'],
   [/\+ provízia\b/g,'+ комісія'],[/\+ príplatky\b/g,'+ надбавки'],[/\+ prémie\b/g,'+ премії'],[/\bod (?=\d)/g,'від ']];
 const EN={
+ /* 27: plán, príplatky, cieľ, potvrdenie hodín, hotové odpovede */
+ 'Zmeny':'Shifts',
+ 'Zárobok':'Earnings',
+ 'Limity a dane':'Limits and tax',
+ 'Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty, firma len hodiny, ktoré jej pošleš.':'Log your shifts and payments. We watch your hours, the contribution relief and the tax return threshold. Only you see the data; a company sees only the hours you send it.',
+ 'Zapísať zmenu ručne':'Add a shift manually',
+ 'Zapísané zmeny':'Logged shifts',
+ 'Zapísané výplaty':'Logged payments',
+ 'Potvrdenie':'Confirmation',
+ 'Za tento rok zatiaľ žiadna zmena.':'No shifts for this year yet.',
+ 'Za tento rok zatiaľ žiadna výplata.':'No payments for this year yet.',
+ 'sobota':'Saturday',
+ 'nedeľa':'Sunday',
+ 'noc':'night',
+ 'sviatok':'public holiday',
+ 'Pripočítať zákonný príplatok':'Add the statutory bonus',
+ 'príplatok':'bonus',
+ '+ príplatok':'+ bonus',
+ 'Pripočítať príplatok?':'Add the bonus?',
+ 'Pripočítať':'Add',
+ 'Je to zákonné minimum. Pri pravidelnej práci cez víkend môže mať firma dohodnutú o niečo nižšiu sadzbu.':'This is the legal minimum. For regular weekend work, a company may have agreed on a slightly lower rate.',
+ 'Príplatok je pripočítaný':'Bonus added',
+ 'Pridať do kalendára':'Add to calendar',
+ 'Google kalendár':'Google Calendar',
+ 'Apple a ostatné':'Apple and others',
+ 'Upozornenie si nastavíš priamo v kalendári.':'You can set a reminder in the calendar itself.',
+ 'Do kalendára':'To calendar',
+ 'Zmazať z plánu':'Remove from plan',
+ 'Áno, zapísať':'Yes, log it',
+ 'Nebola':'It didn’t happen',
+ 'Odrobil(a) si tieto zmeny?':'Did you work these shifts?',
+ 'Odrobil(a) si túto zmenu?':'Did you work this shift?',
+ 'Plán zmien':'Shift plan',
+ '+ Naplánovať zmenu':'+ Plan a shift',
+ 'Naplánované:':'Planned:',
+ 'Zapíš si zmeny dopredu. Uvidíš, koľko zarobíš a či neprekročíš povolené hodiny.':'Plan your shifts ahead. You’ll see how much you’ll earn and whether you stay within the allowed hours.',
+ 'Opakovať':'Repeat',
+ 'Len raz':'Just once',
+ 'Každý týždeň, 4 týždne':'Every week, 4 weeks',
+ 'Každý týždeň, 8 týždňov':'Every week, 8 weeks',
+ 'Každý týždeň, 12 týždňov':'Every week, 12 weeks',
+ 'Pridať do plánu':'Add to plan',
+ 'Pozor na hodiny':'Watch your hours',
+ 'zmena má viac ako 12 hodín, na dohodu je to najviac za 24 hodín.':'the shift is longer than 12 hours, the maximum per 24 hours under a work agreement.',
+ 'nad priemerom':'above the average of',
+ 'týždenne. V inom týždni rob menej.':'per week. Work less in another week.',
+ 'zákonný limit je':'the legal limit is',
+ 'Pripomenúť mi zmenu deň vopred':'Remind me the day before a shift',
+ 'Ráno pred dňom zmeny ti pošleme správu. Kým je to vypnuté, nepošleme nič.':'We’ll send you a message the morning of the day before. While this is off, we send nothing.',
+ 'Ráno pred dňom zmeny ti príde':'The morning of the day before you’ll get',
+ 'upozornenie do telefónu a e-mail':'a phone notification and an e-mail',
+ 'upozornenie do telefónu':'a phone notification',
+ 'e-mail':'an e-mail',
+ 'Nemáme ti to kam poslať. V Správach si zapni upozornenia do telefónu alebo e-maily.':'We have nowhere to send it. Turn on phone notifications or e-mails in Chat.',
+ 'Pripomienky sú zapnuté':'Reminders are on',
+ 'Pripomienky sú vypnuté':'Reminders are off',
+ 'Takúto zmenu už v pláne máš.':'This shift is already in your plan.',
+ 'Zmeny sú v pláne':'Shifts added to your plan',
+ 'Zmena je v pláne':'Shift added to your plan',
+ 'Zmena je z plánu preč':'Shift removed from the plan',
+ 'Zapísané. Ak sa čas zmenil, uprav ho v zozname.':'Logged. If the time changed, edit it in the list.',
+ 'Najbližšia zmena:':'Next shift:',
+ 'Máš zmenu, ktorú si naplánoval(a) a ešte nezapísal(a).':'You have a planned shift you haven’t logged yet.',
+ 'Na čo si šetríš?':'What are you saving for?',
+ 'Zadaj sumu a uvidíš, koľko hodín ti ešte chýba.':'Enter an amount and see how many hours you still need.',
+ 'Nastaviť cieľ':'Set a goal',
+ 'Upraviť cieľ':'Edit goal',
+ 'Na čo':'What for',
+ 'Koľko (€)':'How much (€)',
+ 'Dokedy':'By when',
+ 'Uložiť cieľ':'Save goal',
+ 'Zarobené v čistom':'Earned after tax',
+ 'Máš to. Cieľ je splnený.':'You did it. Goal reached.',
+ 'Chýba ti':'You still need',
+ ', pri tvojej hodinovke asi':', at your hourly rate about',
+ 'Aby si to stihol(a) do':'To make it by',
+ ', rob':', work',
+ 'Naplánované zmeny pridajú asi':'Your planned shifts will add about',
+ 'Rátame od':'Counting from',
+ 'Čistá suma je odhad.':'The after-tax amount is an estimate.',
+ 'Napíš, na čo si šetríš a koľko to stojí.':'Enter what you’re saving for and how much it costs.',
+ 'Cieľ je uložený':'Goal saved',
+ 'Zmazať cieľ?':'Delete the goal?',
+ 'Zapísané hodiny a výplaty ostanú.':'Your logged hours and payments stay.',
+ 'Cieľ je zmazaný':'Goal deleted',
+ 'čaká na firmu':'waiting for company',
+ 'firma potvrdila':'confirmed by company',
+ 'firma vrátila':'returned by company',
+ 'Poslať znova':'Send again',
+ 'Daj si potvrdiť hodiny':'Get your hours confirmed',
+ 'ešte nemá tvoje zmeny:':'doesn’t have your shifts yet:',
+ 'Keď ich potvrdí, pri výplate nie je o čom sa hádať.':'Once confirmed, there’s nothing to argue about on payday.',
+ 'Poslať firme':'Send to company',
+ 'Poslať hodiny firme?':'Send your hours to the company?',
+ 'Firma uvidí deň, čas a počet hodín. Hodinovku ani zárobok neuvidí.':'The company will see the day, time and number of hours, not your rate or earnings.',
+ 'Hodiny sú u firmy':'Hours sent to the company',
+ 'Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'The company has already confirmed this shift, so the day, hours and company can’t be changed.',
+ 'Neuložené: Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Not saved: the company has already confirmed this shift, so the day, hours and company can’t be changed.',
+ 'Hotové odpovede':'Quick replies',
+ 'Text sa vloží po slovensky, aby mu firma rozumela.':'The text is inserted in Slovak so the company understands it.',
+ 'Kedy môžem prísť':'When can I come',
+ 'Čo priniesť':'What to bring',
+ 'Meškám':'Running late',
+ 'Nemôžem prísť':'I can’t come',
+ 'od':'from',
+ 'rokov':'years',
+ 'Pred podpisom':'Before you sign',
+ 'Podpisuješ novú dohodu?':'Signing a new agreement?',
+ 'Skontroluj si ju pred podpisom':'Check it before you sign',
+ 'Kto zmenu zrušil?':'Who cancelled the shift?',
+ 'Firma, menej ako 24 hodín vopred':'The company, less than 24 hours ahead',
+ 'Inak, len ju zmazať':'Other, just delete it',
+ 'Patrí ti náhrada':'You’re owed compensation',
+ 'Najmenej 30 % odmeny, pri tejto zmene':'At least 30% of the pay, for this shift',
+ 'Najmenej 30 % odmeny, ktorú by si za zmenu dostal(a).':'At least 30% of what you would have earned for the shift.',
+ 'Výnimka: u firmy robíš v priemere najviac 3 hodiny týždenne.':'Exception: you work for the company 3 hours a week or less on average.',
+ 'Skopírovať správu pre firmu':'Copy a message for the company',
+ 'Správa je skopírovaná':'Message copied',
+ 'Kopírovanie sa nepodarilo':'Copying failed',
  /* 25: zmena, uložené ponuky, stiahnutie prihlášky, zmazanie účtu */
  'Uložiť ponuku':'Save job',
  'Zrušiť uloženie':'Remove from saved',
@@ -4658,7 +4937,7 @@ window.act.jazyk=jazykPrepni;
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined};
+  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:''};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */
@@ -4735,7 +5014,7 @@ function penSkupiny(z,ulFn,vyFn){
   z.forEach(r=>{const ym=penYm(r),k=ym+'|'+fnNorm(r.firma)+'|'+r.dohoda;let g=M.get(k);
     if(!g)M.set(k,g={ym,firma:r.firma,typ:r.dohoda,zaz:[],zm:0,zmHod:0,bez:0,vy:0,presna:true,pocet:0,prislo:null});
     g.zaz.push(r);
-    if(r.druh==='zmena'){if(r.sadzba){g.zm=p2(g.zm+p2(r.hodiny*r.sadzba));g.zmHod+=r.hodiny;}else g.bez+=r.hodiny;}
+    if(r.druh==='zmena'){if(r.sadzba){g.zm=p2(g.zm+p2(r.hodiny*r.sadzba)+(r.priplatok||0));g.zmHod+=r.hodiny;}else g.bez+=r.hodiny;}
     else{g.pocet++;g.vy=p2(g.vy+(r.suma||0));if(r.hruba_odhad)g.presna=false;if(r.cista!=null)g.prislo=p2((g.prislo||0)+r.cista);}});
   return [...M.values()].map(g=>{
     const rok=+g.ym.slice(0,4),ul=ulFn(g,rok),vy=vyFn(g,rok);
@@ -4746,6 +5025,38 @@ function penSkupiny(z,ulFn,vyFn){
     const zaklad=g.presna?g.vy:g.zm,o=zaklad&&!(g.bez&&!g.presna)?penCista(zaklad,g.typ,rok,ul,vy):null;
     g.rozdiel=o&&g.prislo!=null?p2(g.prislo-o.cista):null;g.sedi=g.rozdiel!=null&&Math.abs(g.rozdiel)<=Math.max(1,o.cista*.01);
     return g;}).sort((a,b)=>a.ym<b.ym?1:a.ym>b.ym?-1:b.hruba-a.hruba);
+}
+/* PRÍPLATKY podľa § 122 – 123 Zákonníka práce: sobota 50 %, nedeľa 100 %, noc (22:00 – 6:00) 40 % a sviatok 100 % minimálnej hodinovej mzdy.
+   Sčítavajú sa. Pri pracovnom pomere je sviatok 100 % priemerného zárobku, preto tam berieme hodinovku.
+   1. 9., 28. 10. a 17. 11. sú bez príplatku; 8. 5. a 15. 9. ho majú aj v roku 2026, keď boli pracovnými dňami. */
+const PRI={so:.5,ne:1,noc:.4,sv:1},PRI_SV=['01-01','01-06','05-01','05-08','07-05','08-29','09-15','11-01','12-24','12-25','12-26'];
+function velkaNoc(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+  return new Date(y,Math.floor(n/31)-1,n%31+1,12);
+}
+function jeSviatok(s){
+  if(PRI_SV.includes(s.slice(5)))return true;
+  const v=velkaNoc(+s.slice(0,4)),k=n=>hodS(new Date(v.getFullYear(),v.getMonth(),v.getDate()+n,12));return s===k(-2)||s===k(1);
+}
+/* „8:00–14:00“ v poznámke alebo v poli Hodiny → minúty od polnoci */
+function hodRozsah(t){
+  const m=/^(\d{1,2})(?::(\d{2}))?\s*(?:-|–|—|do)\s*(\d{1,2})(?::(\d{2}))?(?=$|\s|\()/.exec(String(t||'').trim());
+  if(!m)return null;const a=+m[1]*60+(+m[2]||0),b=+m[3]*60+(+m[4]||0);return a>1440||b>1440||a===b?null:{od:a%1440,do:b%1440};
+}
+const hodCas=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+/* datum „RRRR-MM-DD“, roz = {od,do} alebo null (vtedy nevieme noc), hodiny = zaplatený čas, minH = minimálna hodinová mzda */
+function penPriplatky(datum,roz,hodiny,typ,sadzba,minH){
+  const o={spolu:0,casti:[]};if(!datum||!(hodiny>0)||!minH||!/^(dobps|dopc|dovp|sezon|pp)$/.test(typ))return o;
+  const h={so:0,ne:0,noc:0,sv:0},den=(s,k,x)=>{const w=hodD(s).getDay();if(w===6)h.so+=x;if(w===0)h.ne+=x;if(jeSviatok(s))h.sv+=x;};
+  if(!roz)den(datum,0,hodiny);
+  else{
+    const dl=(roz.do-roz.od+1440)%1440||1440,d0=hodD(datum),d1=hodS(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+1,12)),k=hodiny/dl;
+    const prvy=Math.min(dl,1440-roz.od);den(datum,0,prvy*k);if(dl>prvy)den(d1,0,(dl-prvy)*k);
+    let noc=0;for(let i=0;i<dl;i++){const m=(roz.od+i)%1440;if(m>=1320||m<360)noc++;}h.noc=noc*k;
+  }
+  Object.keys(h).forEach(k=>{if(h[k]<.01)return;const x=Math.round(h[k]*100)/100,s=k==='sv'&&typ==='pp'&&sadzba>minH?sadzba:minH;o.casti.push([k,x,p2(x*s*PRI[k])]);});
+  o.spolu=p2(o.casti.reduce((s,c)=>s+c[2],0));return o;
 }
 /* HODINY-KONIEC */
 const PEN_DOH=[['dobps','Dohoda o brigádnickej práci študentov'],['dopc','Dohoda o pracovnej činnosti'],
@@ -4905,10 +5216,16 @@ async function loadPen(){
     sb.from('penazenka_ulava').select('*')]);
   const c=await sb.from('penazenka_dohody').select('*').then(r=>r.error?[]:r.data||[],()=>[]);
   FN.praca=await sb.from('praca_teraz').select('*').then(r=>r.error?null:(r.data||[])[0]||null,()=>null);
+  const [pz,ci,po]=await Promise.all([sb.from('plan_zmien').select('*').order('zaciatok').limit(400),sb.from('penazenka_ciel').select('*'),sb.from('hodiny_potvrdenie').select('*').eq('worker_id',me.id).limit(3000)]
+    .map(q=>q.then(r=>r.error?null:r.data||[],()=>null)));
+  FN.plan=pz&&pz.map(z=>Object.assign({},z,{sadzba:z.sadzba==null?null:+z.sadzba}));
+  FN.ciel=ci?(ci[0]?{nazov:ci[0].nazov,suma:+ci[0].suma,od:ci[0].od,do:ci[0].do_dna}:null):undefined;
+  FN.potvr=po&&po.reduce((m,x)=>{if(x.pen_id)m[x.pen_id]=x;return m;},{});
+  if(FN.plan&&FN.planPrip===null){const d=await fnRpc('jobsy_plan_pripomienka');FN.planPrip=d&&typeof d==='object'?d:false;}
   FN.penDoh={};c.forEach(r=>{FN.penDoh[fnNorm(r.firma)]={firma:r.firma,od:r.od,do:r.do_dna};});
   const cis=x=>x==null?null:+x;
   if(a.error){FN.penErr=/penazenka|schema cache|does not exist/i.test(a.error.message)?'sql':a.error.message;FN.pen=[];FN.penUl={};return;}
-  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma||0,druh:r.druh||'vyplata',hodiny:cis(r.hodiny),sadzba:cis(r.sadzba),cista:cis(r.cista)}));
+  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma||0,druh:r.druh||'vyplata',hodiny:cis(r.hodiny),sadzba:cis(r.sadzba),cista:cis(r.cista),priplatok:cis(r.priplatok)}));
   FN.penUl={};FN.penVy={};(b.data||[]).forEach(r=>{FN.penUl[r.rok]=r.firma||'';if(r.vyhlasenie!=null)FN.penVy[r.rok]=r.vyhlasenie;});
 }
 /* u koho má úľavu a u koho vyhlásenie; kým si nevyberie, berieme hlavnú firmu roka */
@@ -4933,6 +5250,7 @@ function penKarta(){
   const vyplaty=s.spolu>0,hv=hodVyber(),hp=hv.firma?hodPlan(hv.typ,hv.z,new Date(),hv.doh):null;
   if(FN.praca)return pracaBezi('margin-bottom:1.6rem');
   const nova=penFirmy().find(x=>x.zPonuky&&!(FN.pen||[]).some(r=>fnNorm(r.firma)===fnNorm(x.firma)));
+  const dalsia=planBud()[0],byvale=planByv().length;
   const hodR=hp&&(hp.mes||hp.tyz||hp.rok)?`<span>${hp.tyzMax?`<span>Tento týždeň</span> <b data-nt>${fnCislo(hp.tyz)} / ${hp.tyzMax} h</b>, <span>tento mesiac</span> <b data-nt>${fnCislo(hp.mes)} / ${hp.mesMax} h</b>.`
     :`<span>Tento rok</span> <b data-nt>${fnCislo(hp.rok)} / ${hp.rokMax} h</b>.`}</span>`:'';
   const zarR=th?`<span><span>Tento mesiac máš zarobené</span> <b data-nt>${fnEur(th)}</b> <span>v hrubom</span>${tc!=null?`<span>, asi</span> <b data-nt>${fnEur(tc)}</b> <span>v čistom</span>`:''}.</span>`:'';
@@ -4942,7 +5260,7 @@ function penKarta(){
         :`<span>Do hranice pre daňové priznanie ti zostáva</span> <b data-nt>${fnEur(s.L.dp-s.spolu)}</b>.`}</span>`)
     :`<span>Zapisuj si hodiny a zárobky z brigád. Uvidíš, koľko hodín ešte môžeš robiť, a postrážime ti odvodovú úľavu aj daňové priznanie.</span>`;
   return `<div class="panel ver-p pen-k" style="margin-bottom:1.6rem"><div class="ver-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.6"/><path d="M3 10h18M16.5 14.5h1.5"/></svg></div>
-    <div class="ver-b"><b>Peňaženka brigádnika</b>${nova?`<span><span>Prijali ťa do firmy</span> <b data-nt>${esc(nova.firma)}</b>. <span>Zapisuj si tam hodiny, typ zmluvy aj hodinovku už máme z inzerátu.</span></span>`:''}${nova&&!vyplaty&&!hodR?'':obsah}
+    <div class="ver-b"><b>Peňaženka brigádnika</b>${nova?`<span><span>Prijali ťa do firmy</span> <b data-nt>${esc(nova.firma)}</b>. <span>Zapisuj si tam hodiny, typ zmluvy aj hodinovku už máme z inzerátu.</span></span>`:''}${dalsia?`<span><span>Najbližšia zmena:</span> <b data-nt>${esc(fnTermin(dalsia.zaciatok,dalsia.koniec))}</b>, <span data-nt>${esc(dalsia.firma)}</span>.</span>`:''}${byvale?'<span>Máš zmenu, ktorú si naplánoval(a) a ešte nezapísal(a).</span>':''}${nova&&!vyplaty&&!hodR?'':obsah}
     <div class="ver-a"><button class="btn p s" onclick="act.tab('penazenka')">Otvoriť peňaženku</button>${penFirmy().length?`<button class="btn g s" onclick="act.pracaRychlo()">Začínam zmenu</button>`:''}</div></div></div>`;
 }
 /* ktorú dohodu ukazujeme: vybraný typ a firma, inak posledná zapísaná */
@@ -5036,7 +5354,7 @@ function pracaBezi(st){
 }
 function pracaKarta(){
   if(FN.praca)return pracaBezi();
-  const zn=penFirmy(),v=FN.pr.firma==='__nova'||!zn.length?null:zn.find(x=>fnNorm(x.firma)===fnNorm(FN.pr.firma))||zn[0],pod=!v||!v.sadzba||FN.pr.uprav;
+  const zn=penFirmy(),dn=(FN.plan||[]).find(z=>hodS(new Date(z.zaciatok))===hodS(new Date())&&new Date(z.koniec)>new Date()),v=FN.pr.firma==='__nova'||!zn.length?null:zn.find(x=>fnNorm(x.firma)===fnNorm(FN.pr.firma||(dn?dn.firma:'')))||zn[0],pod=!v||!v.sadzba||FN.pr.uprav;
   return `<section class="panel praca">
     <div class="pen-h"><b>Začínaš zmenu?</b></div>
     <p class="pen-p">Ťukni na začiatku a na konci. Hodiny aj zárobok zapíšeme za teba.</p>
@@ -5060,6 +5378,7 @@ function pracaVysl(){
   const x=FN.praca,h=pracaHod(modal.v);if(!modal.v.do)return '<span>Doplň, dokedy si robil(a).</span>';if(!h)return '<span>Skontroluj časy, vychádza nula hodín.</span>';
   return x.sadzba?`<span data-nt>${fnCislo(h)} h × ${fnEur(x.sadzba)} =</span> <b data-nt>${fnEur(p2(h*x.sadzba))}</b> <span>v hrubom.</span>`:`<b data-nt>${fnCislo(h)} h</b>`;
 }
+const pracaPri=()=>{const v=modal.v,x=FN.praca,c=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:0;};return v.d&&v.od&&v.do?penPriplatky(v.d,{od:c(v.od),do:c(v.do)},pracaHod(v),x.dohoda,x.sadzba,penMin(v.d)):{spolu:0,casti:[]};};
 function viewPracaKoniec(){
   if(!FN.praca){modal=null;return '';}
   const v=modal.v;
@@ -5074,7 +5393,7 @@ function viewPracaKoniec(){
       </div>
       <label for="pk-p">Prestávka, ktorú ti neplatia</label>
       <select id="pk-p" data-nt>${[0,15,20,30,45,60,90].map(n=>`<option value="${n}" ${+v.p===n?'selected':''}>${n} min</option>`).join('')}</select>
-      <p class="pen-r" id="pk-r" role="status">${pracaVysl()}</p>
+      <p class="pen-r" id="pk-r" role="status">${pracaVysl()}</p>${priPole('pk',pracaPri(),true)}
       <div class="ot-a"><button class="btn p" type="submit" ${FN.busy?'disabled':''}>Zapísať zmenu</button>
       <button class="btn g" type="button" onclick="act.closeModal()">Ešte pracujem</button></div>
     </form></div></div>`;
@@ -5090,6 +5409,202 @@ function viewOtazka(){
     ${m.co?`<p class="ot-co" data-nt>${esc(m.co)}</p>`:''}${m.text?`<p class="sub" style="margin:0">${m.text}</p>`:''}
     <div class="ot-a"><button class="btn ${m.zle?'no':'p'}" type="button" onclick="act.otazkaAno()">${m.ano}</button>
     <button class="btn g" type="button" id="ot-nie" onclick="act.closeModal()">${m.nie||'Zrušiť'}</button></div></div></div>`;
+}
+
+/* ---------- príplatky k zmene ---------- */
+const PRI_N={so:'sobota',ne:'nedeľa',noc:'noc',sv:'sviatok'};
+const penMin=d=>/^202[67]/.test(d||'')?TRH.minimum(hodD(d)).h:0;
+const penRiadPri=r=>penPriplatky(r.datum,hodRozsah(r.pozn),r.hodiny,r.dohoda,r.sadzba,penMin(r.datum));
+const penZmenaEur=r=>r.sadzba?p2(p2(r.hodiny*r.sadzba)+(r.priplatok||0)):0;
+function priTxt(o){return o.casti.map(c=>`<span>${PRI_N[c[0]]}</span> <span data-nt>${fnCislo(c[1])} h</span>`).join(', ');}
+/* zaškrtávacie pole pod formulárom; id = pen alebo pk */
+function priPole(id,o,zap){
+  return `<label class="chk pri-p" id="${id}-prl" ${o.spolu?'':'hidden'}><input type="checkbox" id="${id}-prc" ${zap?'checked':''}> <span id="${id}-prt">${priVeta(o)}</span></label>`;
+}
+const priVeta=o=>o.spolu?`<span>Pripočítať zákonný príplatok</span> <b data-nt>${fnEur(o.spolu)}</b> (${priTxt(o)})`:'';
+function priObnov(id,o){const l=document.getElementById(id+'-prl');if(!l)return;l.hidden=!o.spolu;const t=document.getElementById(id+'-prt');t.innerHTML=priVeta(o);prelozUI(t);}
+
+/* ---------- kalendár v mobile ---------- */
+const kalUtc=x=>new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,'');
+function kalGoogle(k){return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.nazov)+'&dates='+kalUtc(k.od)+'/'+kalUtc(k.do)+(k.miesto?'&location='+encodeURIComponent(k.miesto):'')+(k.popis?'&details='+encodeURIComponent(k.popis):'');}
+function kalIcs(k){return '/api/kalendar?n='+encodeURIComponent(k.nazov)+'&od='+kalUtc(k.od)+'&do='+kalUtc(k.do)+(k.miesto?'&m='+encodeURIComponent(k.miesto):'');}
+function viewKalendar(){
+  const k=modal.k;
+  return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="kal-h">
+    <h3 id="kal-h">Pridať do kalendára</h3>
+    <p class="ot-co" data-nt>${esc(k.nazov)}, ${esc(fnTermin(k.od,k.do))}</p>
+    <div class="ot-a"><a class="btn p" href="${esc(kalGoogle(k))}" target="_blank" rel="noopener" onclick="setTimeout(()=>act.closeModal(),300)">Google kalendár</a>
+    <a class="btn g" href="${esc(kalIcs(k))}" onclick="setTimeout(()=>act.closeModal(),300)">Apple a ostatné</a></div>
+    <p class="hint">Upozornenie si nastavíš priamo v kalendári.</p></div></div>`;
+}
+
+/* ---------- zrušená zmena: náhrada aspoň 30 % odmeny (§ 223a ods. 4 Zákonníka práce) ---------- */
+function viewZrusena(){
+  const z=(FN.plan||[]).find(x=>x.id===modal.id);if(!z)return '';
+  const e=p2(planEur(z)*.3),o=(h,t)=>`<div class="modal-bg" onclick="if(event.target===this)act.closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="zr-h"><h3 id="zr-h">${h}</h3>${t}</div></div>`;
+  if(!modal.firma)return o('Kto zmenu zrušil?',`<p class="ot-co" data-nt>${esc(z.firma)}, ${esc(fnTermin(z.zaciatok,z.koniec))}</p>
+    <div class="ot-a"><button class="btn p" type="button" onclick="act.planZrusFirma()">Firma, menej ako 24 hodín vopred</button><button class="btn g" type="button" onclick="act.planZmaz(${z.id})">Inak, len ju zmazať</button></div>`);
+  return o('Patrí ti náhrada',`<p class="ot-co">${e?`<span>Najmenej 30 % odmeny, pri tejto zmene</span> <b data-nt>${fnEur(e)}</b>.`:'Najmenej 30 % odmeny, ktorú by si za zmenu dostal(a).'}</p>
+    <div class="ot-a"><button class="btn p" type="button" onclick="act.planZrusText()">Skopírovať správu pre firmu</button><button class="btn g" type="button" onclick="act.planZmaz(${z.id})">Zmazať z plánu</button></div>
+    <p class="hint">Výnimka: u firmy robíš v priemere najviac 3 hodiny týždenne.</p>`);
+}
+
+/* kontrola dohody pred podpisom: samostatná stránka v jazyku brigádnika */
+const dohUrl=typ=>{const q=[typ&&'typ='+typ,LANG!=='sk'&&'lang='+LANG].filter(Boolean).join('&');return '/dohoda'+(q?'?'+q:'');};
+
+/* ---------- plán zmien ---------- */
+const planH=z=>Math.round((new Date(z.koniec)-new Date(z.zaciatok))/36e5*100)/100;
+const planEur=z=>{if(!z.sadzba)return 0;const a=new Date(z.zaciatok),b=new Date(z.koniec),h=planH(z),d=hodS(a);
+  return p2(h*z.sadzba+penPriplatky(d,{od:a.getHours()*60+a.getMinutes(),do:b.getHours()*60+b.getMinutes()},h,z.dohoda,z.sadzba,penMin(d)).spolu);};
+const planBud=()=>(FN.plan||[]).filter(z=>new Date(z.koniec)>new Date());
+const planByv=()=>(FN.plan||[]).filter(z=>new Date(z.koniec)<=new Date());
+const planPon=d=>hodS(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7),12));
+/* kde by plán prekročil hodiny: { tvrdo, text } */
+function planVarovania(){
+  const o=[],dlhe=[],g=new Map(),den=s=>hodD(s).toLocaleDateString(fnLoc(),{day:'numeric',month:'numeric'});
+  planBud().forEach(z=>{const L=HOD_LIM[z.dohoda],h=planH(z);if(!L)return;
+    if(h>12)dlhe.push(den(hodS(new Date(z.zaciatok))));
+    const k=(L.t?planPon(new Date(z.zaciatok)):String(new Date(z.zaciatok).getFullYear()))+'|'+fnNorm(z.firma)+'|'+z.dohoda,x=g.get(k)||{L,z,h:0,t:k.split('|')[0]};x.h+=h;g.set(k,x);});
+  if(dlhe.length)o.push(`<span data-nt>${dlhe.slice(0,4).join(', ')}${dlhe.length>4?' …':''}</span>: <span>zmena má viac ako 12 hodín, na dohodu je to najviac za 24 hodín.</span>`);
+  g.forEach(x=>{
+    const moje=(FN.pen||[]).filter(r=>r.dohoda===x.z.dohoda&&fnNorm(r.firma)===fnNorm(x.z.firma)&&r.druh==='zmena'),c=n=>fnCislo(Math.round(n*100)/100);
+    if(x.L.t){const p=hodD(x.t),k=hodS(new Date(p.getFullYear(),p.getMonth(),p.getDate()+6,12)),s=x.h+moje.filter(r=>r.datum>=x.t&&r.datum<=k).reduce((a,r)=>a+r.hodiny,0);
+      if(s>x.L.t)o.push(`<span data-nt>${den(x.t)} – ${den(k)}</span>: <b data-nt>${c(s)} h</b>, ${x.L.priem?`<span>nad priemerom</span> <span data-nt>${x.L.t} h</span> <span>týždenne. V inom týždni rob menej.</span>`:`<span>zákonný limit je</span> <span data-nt>${x.L.t} h</span>.`}`);}
+    if(x.L.r){const s=x.h+hodObdobie((FN.pen||[]).filter(r=>r.dohoda===x.z.dohoda&&fnNorm(r.firma)===fnNorm(x.z.firma)),x.t+'-01-01',x.t+'-12-31');
+      if(s>x.L.r)o.push(`<span data-nt>${x.t}</span>: <b data-nt>${c(s)} h</b>, <span>zákonný limit je</span> <span data-nt>${x.L.r} h</span>.`);}
+  });
+  return o;
+}
+function planRiadok(z,byv){
+  const a=new Date(z.zaciatok),b=new Date(z.koniec),e=planEur(z);
+  return `<li><span class="pl-d" data-nt>${esc(a.toLocaleDateString(fnLoc(),{weekday:'short',day:'numeric',month:'numeric'}))}</span>
+    <span class="pl-c"><b data-nt>${hodCas(a.getHours()*60+a.getMinutes())}–${hodCas(b.getHours()*60+b.getMinutes())}</b><small data-nt>${esc(z.firma)}, ${fnCislo(planH(z))} h${e?', '+fnEur(e):''}</small></span>
+    <span class="pl-a">${byv?`<button class="btn p s" type="button" onclick="act.planZapis(${z.id})">Áno, zapísať</button><button class="btn g s" type="button" onclick="act.planZrus(${z.id})">Nebola</button>`
+      :`<button class="btn g s" type="button" onclick="act.planKal(${z.id})">Do kalendára</button><button class="btn g s" type="button" onclick="act.planZrus(${z.id})" aria-label="Zmazať z plánu">Zmazať</button>`}</span></li>`;
+}
+function planKarta(){
+  if(!FN.plan)return '';
+  const bud=planBud(),byv=planByv(),v=planVarovania(),h=bud.reduce((s,z)=>s+planH(z),0),e=p2(bud.reduce((s,z)=>s+planEur(z),0)),pp=FN.planPrip;
+  const F=FN.planF,zn=penFirmy()[0],d=new Date(Date.now()+DEN);
+  return `<section class="panel plan">
+    ${byv.length?`<div class="pl-b"><b>${byv.length>1?'Odrobil(a) si tieto zmeny?':'Odrobil(a) si túto zmenu?'}</b><ul class="pl">${byv.slice(0,5).map(z=>planRiadok(z,true)).join('')}</ul></div>`:''}
+    <div class="pen-h"><b>Plán zmien</b>${F?'':'<button class="btn g s" type="button" onclick="act.planForm(true)">+ Naplánovať zmenu</button>'}</div>
+    ${bud.length?`<p class="pen-p"><span>Naplánované:</span> <b data-nt>${fnCislo(Math.round(h*100)/100)} h</b>${e?`<span>, asi</span> <b data-nt>${fnEur(e)}</b> <span>v hrubom</span>`:''}.</p>`:F?'':'<p class="pen-p">Zapíš si zmeny dopredu. Uvidíš, koľko zarobíš a či neprekročíš povolené hodiny.</p>'}
+    ${F?`<form class="pl-f" onsubmit="act.planUloz(event)">
+      <div class="pen-fr"><div><label for="pl-d">Deň</label><input id="pl-d" type="date" value="${hodS(d)}" min="${hodS(new Date())}" required></div>
+        <div><label for="pl-od">Od</label><input id="pl-od" type="time" value="08:00" required></div>
+        <div><label for="pl-do">Do</label><input id="pl-do" type="time" value="14:00" required></div></div>
+      <div class="pen-fr"><div><label for="pl-fi">Firma</label><input id="pl-fi" list="pl-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" value="${esc(zn?zn.firma:'')}" oninput="act.planFirma()" required><datalist id="pl-firmy">${penFirmy().map(x=>`<option value="${esc(x.firma)}">`).join('')}</datalist></div>
+        <div><label for="pl-t">Typ zmluvy</label><select id="pl-t" translate="no" data-keep>${PEN_DOH.map(([k,t])=>`<option value="${k}" ${k===(zn?zn.typ:'dobps')?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div><label for="pl-sa">Hodinovka v hrubom (€)</label><input id="pl-sa" inputmode="decimal" autocomplete="off" placeholder="napr. 6" value="${zn&&zn.sadzba?fnCislo(zn.sadzba):''}"></div></div>
+      <label for="pl-op">Opakovať</label><select id="pl-op"><option value="1">Len raz</option><option value="4">Každý týždeň, 4 týždne</option><option value="8">Každý týždeň, 8 týždňov</option><option value="12">Každý týždeň, 12 týždňov</option></select>
+      <div class="pen-fb"><button class="btn p" type="submit" ${FN.busy?'disabled':''}>Pridať do plánu</button><button class="btn g" type="button" onclick="act.planForm(false)">Zrušiť</button></div></form>`:''}
+    ${bud.length?`<ul class="pl">${(FN.planV?bud:bud.slice(0,6)).map(z=>planRiadok(z)).join('')}</ul>${!FN.planV&&bud.length>6?`<button class="btn g s" type="button" onclick="act.planV()"><span>Zobraziť všetky</span> <span data-nt>(${bud.length})</span></button>`:''}`:''}
+    ${v.length?`<div class="pl-w"><b>Pozor na hodiny</b>${v.slice(0,4).map(x=>`<p>${x}</p>`).join('')}</div>`:''}
+    ${pp&&(bud.length||pp.on)?`<label class="toggle pl-t"><input type="checkbox" ${pp.on?'checked':''} onchange="act.planPrip(this.checked)"><span><b>Pripomenúť mi zmenu deň vopred</b><small>${!pp.on?'Ráno pred dňom zmeny ti pošleme správu. Kým je to vypnuté, nepošleme nič.':pp.push||pp.email?`<span>Ráno pred dňom zmeny ti príde</span> <span>${pp.push&&pp.email?'upozornenie do telefónu a e-mail':pp.push?'upozornenie do telefónu':'e-mail'}</span>.`:'Nemáme ti to kam poslať. V Správach si zapni upozornenia do telefónu alebo e-maily.'}</small></span></label>`:''}
+  </section>`;
+}
+
+/* ---------- cieľ ---------- */
+/* zarobené v čistom od dátumu: zmeny podľa hodinovky, výplaty bez zapísaných zmien podľa toho, čo prišlo */
+function cielStav(){
+  const c=FN.ciel;if(!c)return null;let s=0,pom=0;
+  const roky=[...new Set((FN.pen||[]).map(r=>+penYm(r).slice(0,4)))].filter(r=>r>=+c.od.slice(0,4)).sort((a,b)=>b-a);
+  roky.forEach(r=>penSuhrn(r).sk.forEach(g=>{
+    const k=g.cista!=null&&g.hruba?g.cista/g.hruba:1,zm=g.zaz.filter(x=>x.druh==='zmena'&&x.sadzba);if(!pom&&zm.length)pom=k;
+    if(zm.length)s+=zm.filter(x=>x.datum>=c.od).reduce((a,x)=>a+penZmenaEur(x),0)*k;
+    else if(g.ym>=c.od.slice(0,7))s+=g.prislo!=null?g.prislo:g.cista!=null?g.cista:g.hruba;}));
+  const z=(FN.pen||[]).find(r=>r.druh==='zmena'&&r.sadzba)||penFirmy().find(x=>x.sadzba),k=pom||1;
+  const o={mam:p2(s),chyba:p2(Math.max(0,c.suma-s)),plan:p2(planBud().reduce((a,x)=>a+planEur(x),0)*k),sadzba:z?z.sadzba:0};
+  o.hod=o.sadzba?Math.ceil(o.chyba/(o.sadzba*k)):0;
+  if(c.do&&o.hod){const t=Math.max(1,Math.ceil((hodD(c.do)-new Date())/6048e5));o.tyz=Math.ceil(o.hod/t*2)/2;o.po=hodD(c.do)<new Date();}
+  return o;
+}
+function cielKarta(){
+  if(FN.ciel===undefined)return '';
+  const c=FN.ciel;
+  if(!c||FN.cielE){
+    if(!c&&!FN.cielE)return `<section class="panel ciel ciel-0"><p><b>Na čo si šetríš?</b><span>Zadaj sumu a uvidíš, koľko hodín ti ešte chýba.</span></p><button class="btn g s" type="button" onclick="act.cielE(true)">Nastaviť cieľ</button></section>`;
+    return `<section class="panel ciel"><div class="pen-h"><b>${c?'Upraviť cieľ':'Na čo si šetríš?'}</b></div>
+      <form onsubmit="act.cielUloz(event)"><div class="pen-fr">
+        <div><label for="ci-n">Na čo</label><input id="ci-n" maxlength="40" autocomplete="off" placeholder="napr. vodičák" value="${c?esc(c.nazov):''}" required></div>
+        <div><label for="ci-s">Koľko (€)</label><input id="ci-s" inputmode="decimal" autocomplete="off" placeholder="napr. 900" value="${c?fnCislo(c.suma):''}" required></div>
+        <div><label for="ci-d">Dokedy <small class="dim">(nepovinné)</small></label><input id="ci-d" type="date" min="${hodS(new Date())}" value="${c&&c.do?c.do:''}"></div></div>
+        <div class="pen-fb"><button class="btn p" type="submit" ${FN.busy?'disabled':''}>Uložiť cieľ</button><button class="btn g" type="button" onclick="act.cielE(false)">Zrušiť</button></div></form></section>`;
+  }
+  const o=cielStav(),den=s=>hodD(s).toLocaleDateString(fnLoc());
+  return `<section class="panel ciel${o.chyba?'':' hotovo'}"><div class="pen-h"><b data-nt>${esc(c.nazov)}</b><span class="ciel-a"><button class="lnk" type="button" onclick="act.cielE(true)">Upraviť</button><button class="lnk" type="button" onclick="act.cielZmaz()">Zmazať</button></span></div>
+    <div class="pen-num"><span>Zarobené v čistom</span><b data-nt>${fnEur(o.mam)} / ${fnEur(c.suma)}</b></div>${penBar(o.mam,c.suma,false)}
+    <p class="pen-p">${!o.chyba?'Máš to. Cieľ je splnený.':`<span>Chýba ti</span> <b data-nt>${fnEur(o.chyba)}</b>${o.hod?`<span>, pri tvojej hodinovke asi</span> <b data-nt>${o.hod} h</b>`:''}.${o.tyz&&!o.po?` <span>Aby si to stihol(a) do</span> <span data-nt>${den(c.do)}</span><span>, rob</span> <b data-nt>${fnCislo(o.tyz)} h</b> <span>týždenne.</span>`:''}${o.plan?` <span>Naplánované zmeny pridajú asi</span> <b data-nt>${fnEur(o.plan)}</b>.`:''}`}</p>
+    <p class="hint"><span>Rátame od</span> <span data-nt>${den(c.od)}</span>. <span>Čistá suma je odhad.</span></p></section>`;
+}
+
+/* ---------- potvrdenie hodín firmou (pohľad brigádnika) ---------- */
+const potvr=r=>(FN.potvr||{})[r.id];
+const POTV_T={caka:'čaká na firmu',ano:'firma potvrdila',nie:'firma vrátila'};
+function hodNeposlane(){
+  return (R.apps||[]).filter(a=>a.status==='ok'&&a.companyId).map(a=>({a,zm:(FN.pen||[]).filter(r=>r.druh==='zmena'&&r.hodiny&&!potvr(r)&&fnNorm(r.firma)===fnNorm(a.companyName)).slice(0,100)}))
+    .filter((x,i,p)=>x.zm.length&&p.findIndex(y=>fnNorm(y.a.companyName)===fnNorm(x.a.companyName))===i);
+}
+function hodPosliKarta(){
+  if(!FN.potvr)return '';
+  return hodNeposlane().map(x=>{const h=Math.round(x.zm.reduce((s,r)=>s+r.hodiny,0)*100)/100;
+    return `<section class="panel posli"><p><b><span>Daj si potvrdiť hodiny</span></b><span><span data-nt>${esc(x.a.companyName)}</span> <span>ešte nemá tvoje zmeny:</span> <b data-nt>${x.zm.length} (${fnCislo(h)} h)</b>. <span>Keď ich potvrdí, pri výplate nie je o čom sa hádať.</span></span></p>
+      <button class="btn p s" type="button" onclick="act.hodPosli(${x.a.id})">Poslať firme</button></section>`;}).join('');
+}
+
+/* ---------- potvrdenie hodín firmou (pohľad firmy) ---------- */
+async function loadFirmaHod(){
+  const {data,error}=await sb.from('hodiny_potvrdenie').select('*').order('datum',{ascending:false}).limit(3000);
+  FN.fh=error?[]:(data||[]).map(r=>Object.assign({},r,{hodiny:+r.hodiny}));
+}
+const fhMeno=id=>{const a=(R.apps||[]).find(a=>a.workerId===id&&a.workerName);return a?a.workerName:'Brigádnik';};
+function fhLudia(z){const m=new Map();z.forEach(r=>{(m.get(r.worker_id)||m.set(r.worker_id,[]).get(r.worker_id)).push(r);});return [...m.entries()].map(([id,r])=>({id,meno:fhMeno(id),r:r.sort((a,b)=>a.datum<b.datum?-1:1),h:Math.round(r.reduce((s,x)=>s+x.hodiny,0)*100)/100}));}
+function firmaHodPanel(){
+  if(!me||!me.real||me.role!=='company')return '';
+  if(FN.fh===undefined){FN.fh=null;loadFirmaHod().then(()=>{if(me&&tab==='overview'&&!modal)render();});return '';}
+  if(!FN.fh||!FN.fh.length)return '';
+  const c=fhLudia(FN.fh.filter(r=>r.stav==='caka'));
+  return `<div class="panel fh-p"><div><b>${c.length?'Hodiny čakajú na potvrdenie':'Hodiny brigádnikov'}</b>
+    <div class="sub" style="margin:.2rem 0 0">${c.length?c.slice(0,3).map(x=>`${esc(x.meno)} (${fnCislo(x.h)} h)`).join(', ')+(c.length>3?' a ďalší':''):'Potvrdené hodiny máš pokope a stiahneš ich pre mzdy.'}</div></div>
+    <button class="btn ${c.length?'p':'g'} s" type="button" onclick="act.tab('hodiny')">${c.length?'Skontrolovať':'Otvoriť'}</button></div>`;
+}
+function viewHodiny(){
+  const spat=`<button class="lnk spat" type="button" onclick="act.tab('overview')">← Prehľad</button><h1 class="h-page">Hodiny brigádnikov</h1>`;
+  if(!FN.fh){if(FN.fh===undefined)FN.fh=null;loadFirmaHod().then(()=>{if(me&&tab==='hodiny'&&!modal)render();});return spat+'<div class="sub">Načítavam…</div>';}
+  const caka=fhLudia(FN.fh.filter(r=>r.stav==='caka')),den=s=>hodD(s).toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric'});
+  const mes=[...new Set(FN.fh.filter(r=>r.stav==='ano').map(r=>r.datum.slice(0,7)))].sort().reverse(),m=mes.includes(FN.fhM)?FN.fhM:mes[0],hot=m?fhLudia(FN.fh.filter(r=>r.stav==='ano'&&r.datum.slice(0,7)===m)):[];
+  const mn=s=>{const t=hodD(s+'-01').toLocaleDateString('sk-SK',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
+  const cas=r=>r.cas?esc(r.cas):'';
+  return `${spat}<div class="sub">Brigádnik ti pošle odrobené zmeny, ty ich potvrdíš alebo vrátiš. Hodinovku ani zárobok, ktoré si zapisuje, nevidíš.</div>
+  ${caka.map(x=>`<section class="panel fh"><div class="pen-h"><b>${esc(x.meno)}</b><button class="btn p s" type="button" onclick="act.fhAno('${x.id}')" ${FN.busy?'disabled':''}>Potvrdiť všetky (${fnCislo(x.h)} h)</button></div>
+    <ul class="pl">${x.r.map(r=>`<li><span class="pl-d">${den(r.datum)}</span><span class="pl-c"><b>${fnCislo(r.hodiny)} h</b>${cas(r)?`<small>${cas(r)}</small>`:''}</span>
+      <span class="pl-a"><button class="btn g s" type="button" onclick="act.fhAno('${x.id}',${r.id})">Sedí</button><button class="btn g s" type="button" onclick="act.fhNie('${x.id}',${r.id})">Nesedí</button></span></li>`).join('')}</ul></section>`).join('')
+    ||`<div class="panel" style="margin-bottom:1rem"><b>Nič nečaká</b><div class="sub" style="margin:.2rem 0 0">Keď ti niekto z prijatých ľudí pošle hodiny, uvidíš ich tu a príde ti správa.</div></div>`}
+  ${m?`<section class="panel fh"><div class="pen-h"><b>Potvrdené hodiny</b><button class="btn g s" type="button" onclick="act.fhCsv('${m}')">Stiahnuť výkaz (CSV)</button></div>
+    ${mes.length>1?`<label for="fh-m">Mesiac</label><select id="fh-m" onchange="act.fhM(this.value)">${mes.map(y=>`<option value="${y}" ${y===m?'selected':''}>${mn(y)}</option>`).join('')}</select>`:`<p class="pen-p">${mn(m)}</p>`}
+    ${hot.map(x=>`<details class="fh-d"><summary><b>${esc(x.meno)}</b> <span>${pl(x.r.length,'zmena','zmeny','zmien')}, ${fnCislo(x.h)} h</span></summary><ul class="pl">${x.r.map(r=>`<li><span class="pl-d">${den(r.datum)}</span><span class="pl-c"><b>${fnCislo(r.hodiny)} h</b>${cas(r)?`<small>${cas(r)}</small>`:''}</span><span class="pl-a"><button class="btn g s" type="button" onclick="act.fhNie('${x.id}',${r.id})">Vrátiť</button></span></li>`).join('')}</ul></details>`).join('')}
+    <p class="hint">Keď si brigádnik zmaže účet, zmiznú aj jeho hodiny. Výkaz si preto na konci mesiaca stiahni.</p></section>`:''}`;
+}
+function viewFhNie(){
+  const r=(FN.fh||[]).find(x=>x.id===modal.id);if(!r){modal=null;return '';}
+  return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="fn-h">
+    <h3 id="fn-h">Čo nesedí?</h3><p class="ot-co">${esc(fhMeno(r.worker_id))}, ${esc(hodD(r.datum).toLocaleDateString('sk-SK'))}, ${fnCislo(r.hodiny)} h${r.cas?' ('+esc(r.cas)+')':''}</p>
+    <form onsubmit="act.fhNieUloz(event)"><label for="fn-t">Správa pre brigádnika</label><input id="fn-t" maxlength="200" required placeholder="napr. zmena končila o 14:00, nie o 15:00">
+    <div class="ot-a"><button class="btn p" type="submit" ${FN.busy?'disabled':''}>Vrátiť na opravu</button><button class="btn g" type="button" onclick="act.closeModal()">Zrušiť</button></div></form></div></div>`;
+}
+
+/* ---------- hotové odpovede v Správach ---------- */
+const ODPO={
+  company:[['Pozvať na pohovor','Ahoj, tvoj profil nás zaujal. Kedy môžeš prísť na krátky pohovor?'],['Kedy nastúpiť','Ahoj, kedy by si vedel(a) nastúpiť a koľko dní v týždni máš čas?'],
+    ['Telefón','Ahoj, pošli nám, prosím, telefónne číslo, zavoláme ti.'],['Čo priniesť','Na podpis dohody si, prosím, prines občiansky preukaz, číslo účtu a potvrdenie o štúdiu, ak študuješ.'],
+    ['Obsadené','Ďakujeme za záujem, toto miesto je už obsadené. Prajeme ti veľa šťastia pri hľadaní.']],
+  worker:[['Kedy môžem prísť','Dobrý deň, kedy môžem prísť na pohovor alebo skúšobnú zmenu?'],['Zmluva','Dobrý deň, akú zmluvu alebo dohodu dostanem a kedy ju podpíšeme?'],
+    ['Čo priniesť','Dobrý deň, čo si mám priniesť v prvý deň?'],['Výplata','Dobrý deň, v ktorý deň v mesiaci chodí výplata?'],['Meškám','Dobrý deň, dnes budem meškať. Ozvem sa, keď budem na ceste.'],
+    ['Nemôžem prísť','Dobrý deň, dnes, žiaľ, nemôžem prísť. Dá sa zmena presunúť?']]};
+function odpoPanel(){
+  const o=me&&ODPO[me.role];if(!o)return '';
+  return `<div class="odpo" role="group" aria-label="Hotové odpovede">${o.map((x,i)=>`<button type="button" title="${esc(x[1])}" onclick="act.odpo(${i})">${x[0]}</button>`).join('')}</div>${uaOn()?'<p class="odpo-h">Text sa vloží po slovensky, aby mu firma rozumela.</p>':''}`;
 }
 
 /* ---------- uložené ponuky na prehľade ---------- */
@@ -5177,10 +5692,12 @@ function penHlaska(){
   const v=i=>{const e=document.getElementById(i);return e?String(e.value).trim():'';},c=t=>{const n=parseFloat(t.replace(/\s/g,'').replace(',','.'));return n>0?n:0;};
   const firma=v('pen-fi'),typ=v('pen-t');
   if(FN.penForm!=='vyplata'){
+    priObnov('pen',{spolu:0,casti:[]});
     const h=hodCitaj(v('pen-hz')),sa=c(v('pen-sa')),d=v('pen-d');if(!sa)return '';
     const mn=typ==='zivnost'||typ==='ine'?null:TRH.minimum(d?hodD(d):new Date());
     const zle=mn&&sa<mn.h?`<span class="pen-zle"><span>Je to menej ako minimálna mzda</span> <span data-nt>${fnEur(Math.ceil(mn.h*100)/100)}</span> <span>na hodinu.</span></span>`:'';
     if(!h)return zle;
+    const er=FN.penEdit?(FN.pen||[]).find(r=>r.id===FN.penEdit):null;priObnov('pen',penPriplatky(d,hodRozsah(v('pen-hz'))||(er&&er.hodiny===h?hodRozsah(er.pozn):null),h,typ,sa,penMin(d)));
     return `<span data-nt>${fnCislo(h)} h × ${fnEur(sa)} =</span> <b data-nt>${fnEur(p2(h*sa))}</b> <span>v hrubom.</span> ${zle}`;
   }
   const m=v('pen-m'),rok=+m.slice(0,4),hr=c(v('pen-s')),ci=c(v('pen-ci')),ul=penUlje(firma,rok)||!penUlF(rok),vy=penVyje(firma,rok)||!penVyF(rok);
@@ -5234,18 +5751,19 @@ function viewPenazenka(){
   /* výplata chodí väčšinou za minulý mesiac */
   const mesOpt=Array.from({length:12},(_,i)=>{const d=new Date(dnes.getFullYear(),dnes.getMonth()-i,1,12);return `<option value="${hodS(d)}" ${(pr.m?hodS(d)===pr.m:i===(dnes.getDate()<=20?1:0))?'selected':''}>${esc(d.toLocaleDateString(fnLoc(),{month:'long',year:'numeric'}))}</option>`;}).join('')
     +(pr.m&&hodD(pr.m)<new Date(dnes.getFullYear(),dnes.getMonth()-11,1)?`<option value="${esc(pr.m)}" selected>${esc(hodD(pr.m).toLocaleDateString(fnLoc(),{month:'long',year:'numeric'}))}</option>`:'');
-  const riadky=FN.penVsetko?s.zaz:s.zaz.slice(0,30);
+  const T=FN.penTab,vyb=s.zaz.filter(r=>(r.druh==='zmena')===(T==='zmeny')),riadky=FN.penVsetko?vyb:vyb.slice(0,30);
   return `${spat}<h1 class="h-page">Peňaženka brigádnika</h1>
-  <div class="sub">Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty.</div>
-  ${pracaKarta()}
-  ${hodKarta()}
+  <div class="sub">Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty, firma len hodiny, ktoré jej pošleš.</div>
+  <div class="pen-t" role="tablist" aria-label="Peňaženka brigádnika">${[['zmeny','Zmeny'],['zarobok','Zárobok'],['limity','Limity a dane']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${T===k}" class="${T===k?'on':''}" onclick="act.penTab('${k}')">${t}</button>`).join('')}</div>
+  ${T==='zmeny'?pracaKarta()+planKarta()+hodPosliKarta():T==='zarobok'?cielKarta():hodKarta()}
   ${roky.length>1?`<div class="pen-roky" role="group" aria-label="Rok">${roky.map(r=>`<button type="button" class="fchip ${r===rok?'on':''}" onclick="act.penRok(${r})" data-nt>${r}</button>`).join('')}</div>`:''}
   
- <form class="panel pen-f${ed?' ed':''}" onsubmit="act.penPridaj(event)">
-    <div class="pen-h"><b>${ed?(zm?'Upraviť zmenu':'Upraviť výplatu'):'Zapísať ručne'}</b><div class="hod-t" ${ed?'hidden':''} role="group" aria-label="Čo chceš zapísať"><button type="button" class="${zm?'on':''}" aria-pressed="${zm}" onclick="act.penForm('zmena')">Odpracované hodiny</button><button type="button" class="${zm?'':'on'}" aria-pressed="${!zm}" onclick="act.penForm('vyplata')">Výplata</button></div></div>
+ ${T==='zarobok'?penMesiace(s):''}
+ ${T==='limity'?`<div class="pen-grid">${ul}${dp}</div><p class="hint doh-o"><span>Podpisuješ novú dohodu?</span> <a class="lnk" href="${dohUrl()}" target="_blank" rel="noopener">Skontroluj si ju pred podpisom</a></p>`:`<form class="panel pen-f${ed?' ed':''}" onsubmit="act.penPridaj(event)">
+    <div class="pen-h"><b>${ed?(zm?'Upraviť zmenu':'Upraviť výplatu'):zm?'Zapísať zmenu ručne':'Zapísať výplatu'}</b></div>
     <div class="pen-fr" oninput="act.penRataj()">
       ${zm?`<div><label for="pen-d">Deň</label><input id="pen-d" type="date" value="${ed?ed.datum:dnesS}" max="${dnesS}" required></div>
-      <div><label for="pen-hz">Hodiny</label><input id="pen-hz" autocomplete="off" placeholder="6 alebo 8–14" value="${ed&&ed.hodiny?fnCislo(ed.hodiny):''}" required></div>
+      <div><label for="pen-hz">Hodiny</label><input id="pen-hz" autocomplete="off" placeholder="6 alebo 8–14" value="${ed&&ed.hodiny?(/^\d{1,2}:\d\d–\d{1,2}:\d\d$/.test(ed.pozn||'')?ed.pozn:fnCislo(ed.hodiny)):''}" required></div>
       <div><label for="pen-sa">Hodinovka v hrubom (€)</label><input id="pen-sa" inputmode="decimal" autocomplete="off" placeholder="napr. 6" value="${sDef?fnCislo(sDef):''}"></div>`
       :`<div><label for="pen-d">Dátum výplaty</label><input id="pen-d" type="date" value="${ed?ed.datum:dnesS}" max="${dnesS}" required></div>
       <div><label for="pen-m">Za mesiac</label><select id="pen-m" data-keep onchange="act.penRataj()">${mesOpt}</select></div>
@@ -5253,26 +5771,24 @@ function viewPenazenka(){
       <div><label for="pen-s">V hrubom (€) <small class="dim">(nepovinné)</small></label><input id="pen-s" inputmode="decimal" autocomplete="off" placeholder="dopočítame" value="${ed&&!zm&&!ed.hruba_odhad&&ed.suma?fnCislo(ed.suma):''}"></div>
       <div><label for="pen-h">Hodiny <small class="dim">(nepovinné)</small></label><input id="pen-h" inputmode="decimal" autocomplete="off" placeholder="napr. 46" value="${ed&&!zm&&ed.hodiny?fnCislo(ed.hodiny):''}"></div>`}
     </div>
-    <p class="pen-r" id="pen-r" role="status" hidden></p>
+    <p class="pen-r" id="pen-r" role="status" hidden></p>${zm?priPole('pen',{spolu:0,casti:[]},!ed||ed.priplatok!=null):''}
     <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" value="${esc(fDef)}" oninput="act.penFirma()" required>
     <datalist id="pen-firmy">${firmy.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
     <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep onchange="act.penRataj()">${PEN_DOH.map(([v,t])=>`<option value="${v}" ${v===tDef?'selected':''}>${t}</option>`).join('')}</select>
     <div class="pen-fb"><button class="btn p" type="submit" ${FN.penBusy?'disabled':''}>${FN.penBusy?'Ukladám…':ed?'Uložiť zmeny':zm?'Zapísať hodiny':'Pridať výplatu'}</button>${ed?'<button class="btn g" type="button" onclick="act.penUprav(null)">Zrušiť</button>':''}</div>
   </form>
-  ${penMesiace(s)}
-  <div class="pen-grid">${ul}${dp}</div>
   <div class="panel rt pen-z" style="padding:.4rem 0">
-    <div class="pen-h" style="padding:.9rem 1.2rem .2rem"><b>Hodiny a výplaty</b>${s.zaz.length?`<button class="btn g s" type="button" onclick="act.penCsv()">Stiahnuť CSV</button>`:''}</div>
-    <table class="tbl"><thead><tr><th>Dátum</th><th>Firma</th><th>Zmluva</th><th>Hodiny</th><th>V hrubom</th><th>V čistom</th><th></th></tr></thead><tbody>
+    <div class="pen-h" style="padding:.9rem 1.2rem .2rem"><b>${zm?'Zapísané zmeny':'Zapísané výplaty'}</b>${s.zaz.length?`<button class="btn g s" type="button" onclick="act.penCsv()">Stiahnuť CSV</button>`:''}</div>
+    <table class="tbl"><thead><tr><th>Dátum</th><th>Firma</th><th>Zmluva</th><th>Hodiny</th><th>V hrubom</th><th>${zm?'Potvrdenie':'V čistom'}</th><th></th></tr></thead><tbody>
     ${riadky.map(r=>`<tr><td data-nt>${esc(new Date(r.datum+'T12:00:00').toLocaleDateString(fnLoc()))}${r.druh!=='zmena'&&r.za_mesiac?`<small class="pen-za">${esc(hodD(r.za_mesiac).toLocaleDateString(fnLoc(),{month:'long'}))}</small>`:''}${r.druh==='zmena'&&r.pozn?`<small class="pen-za">${esc(r.pozn)}</small>`:''}</td><td data-l="Firma"><b data-nt>${esc(r.firma)}</b></td>
       <td data-l="Zmluva"><span title="${esc((PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1])}">${PEN_DOH_KR[r.dohoda]||''}</span></td>
-      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h'+(r.sadzba?` × ${fnEur(r.sadzba)}`:''):'—'}</td><td data-l="V hrubom"><b data-nt>${r.druh==='zmena'?(r.sadzba?fnEur(p2(r.hodiny*r.sadzba)):'—'):(r.hruba_odhad?'asi ':'').replace('asi',uaOn()?'~':'asi')+fnEur(r.suma)}</b></td>
-      <td data-l="V čistom"><b data-nt>${r.cista!=null?fnEur(r.cista):'—'}</b></td>
+      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h'+(r.sadzba?` × ${fnEur(r.sadzba)}`:''):'—'}</td><td data-l="V hrubom"><b data-nt>${r.druh==='zmena'?(r.sadzba?fnEur(penZmenaEur(r)):'—'):(r.hruba_odhad?'asi ':'').replace('asi',uaOn()?'~':'asi')+fnEur(r.suma)}</b>${r.priplatok?`<small class="pen-za"><span>príplatok</span> <span data-nt>${fnEur(r.priplatok)}</span></small>`:zm&&r.sadzba&&penRiadPri(r).spolu?`<button class="lnk pen-za" type="button" onclick="act.penPripl(${r.id})"><span>+ príplatok</span> <span data-nt>${fnEur(penRiadPri(r).spolu)}</span></button>`:''}</td>
+      ${zm?`<td data-l="Potvrdenie">${potvr(r)?`<span class="potv ${potvr(r).stav}">${POTV_T[potvr(r).stav]}</span>${potvr(r).stav==='nie'?`<small class="pen-za" data-nt>${esc(potvr(r).pozn||'')}</small><button class="lnk pen-za" type="button" onclick="act.hodZnova(${r.id})">Poslať znova</button>`:''}`:'—'}</td>`:`<td data-l="V čistom"><b data-nt>${r.cista!=null?fnEur(r.cista):'—'}</b></td>`}
       <td class="acts"><button class="btn g s" type="button" onclick="act.penUprav(${r.id})" aria-label="Upraviť záznam">Upraviť</button><button class="btn g s" type="button" onclick="act.penZmaz(${r.id})" aria-label="Zmazať záznam">Zmazať</button></td></tr>`).join('')
-      ||'<tr><td colspan="7" class="adm-empty">Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.</td></tr>'}
+      ||`<tr><td colspan="7" class="adm-empty">${zm?'Za tento rok zatiaľ žiadna zmena.':'Za tento rok zatiaľ žiadna výplata.'}</td></tr>`}
     </tbody></table>
-    ${riadky.length<s.zaz.length?`<div style="padding:.6rem 1.2rem 1rem"><button class="btn g s" type="button" onclick="act.penVsetko()"><span>Zobraziť všetky</span> <span data-nt>(${s.zaz.length})</span></button></div>`:''}
-  </div>
+    ${riadky.length<vyb.length?`<div style="padding:.6rem 1.2rem 1rem"><button class="btn g s" type="button" onclick="act.penVsetko()"><span>Zobraziť všetky</span> <span data-nt>(${vyb.length})</span></button></div>`:''}
+  </div>`}
   <p class="hint pen-zdroj">Orientačný prehľad z čísel, ktoré zadáš. Čistá suma je odhad, presnú máš na výplatnej páske. Limity a sadzby: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.</p>`;
 }
 
@@ -5434,9 +5950,9 @@ function appSkuskaInfo(a){
   const r=(FN.moje||[]).find(x=>x.app_id===a.id&&!x.zrusena);
   if(!r)return '';
   const pred=new Date(r.zaciatok)<new Date();
-  return `<small class="sk-app"><span aria-hidden="true">🗓</span> <span>${pred?'Skúšobná zmena bola':'Skúšobná zmena'}</span> <span data-nt>${esc(fnTermin(r.zaciatok,r.koniec))}</span></small>`;
+  return `<small class="sk-app"><span aria-hidden="true">🗓</span> <span>${pred?'Skúšobná zmena bola':'Skúšobná zmena'}</span> <span data-nt>${esc(fnTermin(r.zaciatok,r.koniec))}</span>${!pred&&me.role==='worker'?` <button class="lnk" type="button" onclick="act.skuskaKal(${a.id})">Do kalendára</button>`:''}</small>`;
 }
-const tabAkt=k=>(tab==='penazenka'?'overview':tab)===k;
+const tabAkt=k=>(tab==='penazenka'||tab==='hodiny'?'overview':tab)===k;
 function profilExtra(d){
   return `<label class="toggle"><input type="checkbox" id="p-anon" ${d.anonym?'checked':''}>
       <span><b>Anonymné prihlášky</b><small>Pri prihláške firma uvidí tvoj profil bez mena. Meno sa jej ukáže, až keď klikne „Mám záujem“ — alebo keď jej sám(a) napíšeš či si rezervuješ skúšobnú zmenu. Ak máš zapnuté oslovenie firmami, firma ťa môže spoznať podľa profilu.</small></span></label>
@@ -5586,14 +6102,14 @@ Object.assign(window.act,{
     await loadRealData();render();toast('Prihláška je zamietnutá');
   },
   penRok(r){FN.penRok=r;FN.penEdit=null;FN.penPre=null;render();},
-  penForm(f){FN.penForm=f;FN.penPre=null;FN.penEdit=null;const x=document.getElementById('pen-d');if(x)x.value='';render();act.penRataj();},
+  penForm(f){FN.penTab=f==='vyplata'?'zarobok':'zmeny';FN.penForm=f;FN.penPre=null;FN.penEdit=null;const x=document.getElementById('pen-d');if(x)x.value='';render();act.penRataj();},
   penRataj(){const e=document.getElementById('pen-r');if(!e)return;const h=penHlaska();e.innerHTML=h;e.hidden=!h;if(h)prelozUI(e);},
   penFirma(){const a=document.getElementById('pen-sa'),t=document.getElementById('pen-t'),x=penFirmy().find(x=>fnNorm(x.firma)===fnNorm($('#pen-fi').value));
     if(x&&!FN.penEdit){if(a&&x.sadzba)a.value=fnCislo(x.sadzba);if(t&&x.typ)t.value=x.typ;}act.penRataj();},
   penMesV(){FN.penMesV=true;render();},
   penVyplata(ym,id){
     const r=(FN.pen||[]).find(x=>x.id===id);if(!r)return;
-    FN.penEdit=null;FN.penForm='vyplata';FN.penPre={m:ym+'-01',firma:r.firma,typ:r.dohoda};render();
+    FN.penTab='zarobok';FN.penEdit=null;FN.penForm='vyplata';FN.penPre={m:ym+'-01',firma:r.firma,typ:r.dohoda};render();
     const m=document.getElementById('pen-m'),t=document.getElementById('pen-t'),f=document.getElementById('pen-fi'),c=document.getElementById('pen-ci');
     if(m)m.value=ym+'-01';if(t)t.value=r.dohoda;if(f)f.value=r.firma;act.penRataj();
     if(c){c.closest('form').scrollIntoView({block:'start',behavior:'smooth'});c.focus({preventScroll:true});}
@@ -5634,7 +6150,9 @@ Object.assign(window.act,{
       const sa=String($('#pen-sa').value||'').trim(),sadzba=sa?parseFloat(sa.replace(/\s/g,'').replace(',','.')):null;
       if(sa&&!(sadzba>0&&sadzba<=500)){toast('Hodinovku napíš v eurách, napr. 6.',true);return;}
       z={user_id:me.id,druh:'zmena',datum,firma,hodiny,dohoda,sadzba:sadzba?p2(sadzba):null};
-      if(ed&&ed.hodiny!==hodiny)z.pozn=null;   /* zapísané časy už nesedia s hodinami */
+      const roz=hodRozsah($('#pen-hz').value),pk=document.getElementById('pen-prc');
+      if(roz)z.pozn=hodCas(roz.od)+'–'+hodCas(roz.do);else if(ed&&ed.hodiny!==hodiny)z.pozn=null;   /* zapísané časy už nesedia s hodinami */
+      z.priplatok=pk&&pk.checked?penPriplatky(datum,roz||hodRozsah('pozn' in z?z.pozn:ed&&ed.pozn),hodiny,dohoda,sadzba,penMin(datum)).spolu||null:null;
     }else{
       const cislo=i=>{const t=String($(i).value||'').replace(/\s/g,'').replace(',','.');return t?parseFloat(t):null;};
       const hr=cislo('#pen-s'),cista=cislo('#pen-ci'),hs=String($('#pen-h').value||'').trim(),hodiny=hs?hodCitaj(hs):null,m=$('#pen-m').value,rok=+m.slice(0,4);
@@ -5672,8 +6190,8 @@ Object.assign(window.act,{
   penUprav(id){
     const r=id&&(FN.pen||[]).find(x=>x.id===id);
     penVycisti();
-    if(!r){FN.penEdit=null;FN.penPre=null;FN.penForm='zmena';render();act.penRataj();return;}
-    FN.penEdit=r.id;FN.penForm=r.druh==='zmena'?'zmena':'vyplata';FN.penPre={m:r.druh==='zmena'?'':penYm(r)+'-01',firma:r.firma,typ:r.dohoda};
+    if(!r){FN.penEdit=null;FN.penPre=null;render();act.penRataj();return;}
+    FN.penEdit=r.id;FN.penForm=r.druh==='zmena'?'zmena':'vyplata';FN.penTab=r.druh==='zmena'?'zmeny':'zarobok';FN.penPre={m:r.druh==='zmena'?'':penYm(r)+'-01',firma:r.firma,typ:r.dohoda};
     render();
     const m=document.getElementById('pen-m'),t=document.getElementById('pen-t');
     if(m)m.value=penYm(r)+'-01';if(t)t.value=r.dohoda;act.penRataj();
@@ -5697,8 +6215,8 @@ Object.assign(window.act,{
   penCsv(vsetko){
     const rok=vsetko?'vsetko':FN.penRok,z=(FN.pen||[]).filter(r=>vsetko===true||+penYm(r).slice(0,4)===rok).slice().sort((a,b)=>a.datum<b.datum?-1:1);
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-    const csv='﻿'+[['Dátum','Záznam','Firma','Typ zmluvy','Hodiny','Hodinovka (EUR)','Za mesiac','V hrubom (EUR)','V čistom (EUR)','Čas'].map(q).join(';')]
-      .concat(z.map(r=>[r.datum,r.druh==='zmena'?'zmena':'výplata',r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),r.sadzba?r.sadzba.toFixed(2).replace('.',','):'',penYm(r),(r.druh==='zmena'?(r.sadzba?p2(r.hodiny*r.sadzba).toFixed(2):''):r.suma.toFixed(2)).replace('.',','),r.cista!=null?r.cista.toFixed(2).replace('.',','):'',r.pozn||''].map(q).join(';'))).join('\r\n');
+    const csv='﻿'+[['Dátum','Záznam','Firma','Typ zmluvy','Hodiny','Hodinovka (EUR)','Za mesiac','V hrubom (EUR)','V čistom (EUR)','Čas','Príplatok (EUR)','Potvrdené firmou'].map(q).join(';')]
+      .concat(z.map(r=>[r.datum,r.druh==='zmena'?'zmena':'výplata',r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),r.sadzba?r.sadzba.toFixed(2).replace('.',','):'',penYm(r),(r.druh==='zmena'?(r.sadzba?p2(r.hodiny*r.sadzba).toFixed(2):''):r.suma.toFixed(2)).replace('.',','),r.cista!=null?r.cista.toFixed(2).replace('.',','):'',r.pozn||'',r.priplatok?r.priplatok.toFixed(2).replace('.',','):'',potvr(r)&&potvr(r).stav==='ano'?'áno':''].map(q).join(';'))).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='jobsy-penazenka-'+rok+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
   }
@@ -5710,7 +6228,7 @@ Object.assign(window.act,{
   /* potvrdzovacie okno */
   async otazkaAno(){const f=modal&&modal.fn;modal=null;render();if(f)await f();},
   /* Pracujem / Končím */
-  pracaRychlo(){act.tab('penazenka');scrollTo(0,0);},
+  pracaRychlo(){FN.penTab='zmeny';FN.penForm='zmena';act.tab('penazenka');scrollTo(0,0);},
   pracaFirma(f){const x=document.getElementById('pr-sa'),t=document.getElementById('pr-t');if(x)x.value='';if(t)t.id='';
     FN.pr={firma:f,uprav:false};render();const n=document.getElementById('pr-nf');if(n)n.focus({preventScroll:true});},
   pracaUprav(){FN.pr.uprav=true;const s=document.getElementById('pr-fi');if(s)FN.pr.firma=s.value;render();const x=document.getElementById('pr-sa');if(x)x.focus({preventScroll:true});},
@@ -5733,16 +6251,18 @@ Object.assign(window.act,{
     modal={type:'pracaKoniec',v:{d:hodS(od),od:hodMin(od),do:dlho?'':hodMin(new Date()),p:0}};render();
   },
   pracaRataj(){if(!modal||modal.type!=='pracaKoniec')return;const g=i=>document.getElementById(i).value;modal.v={d:g('pk-d'),od:g('pk-od'),do:g('pk-do'),p:+g('pk-p')||0};
-    const r=document.getElementById('pk-r');r.innerHTML=pracaVysl();prelozUI(r);},
+    const r=document.getElementById('pk-r');r.innerHTML=pracaVysl();prelozUI(r);priObnov('pk',pracaPri());},
   async pracaUloz(e){
     e.preventDefault();if(FN.busy||!modal)return;act.pracaRataj();
-    const v=modal.v,h=pracaHod(v),x=FN.praca,cas=t=>t.slice(0,5).replace(/^0/,'');
+    const v=modal.v,h=pracaHod(v),x=FN.praca,cas=t=>t.slice(0,5).replace(/^0/,''),pri=document.getElementById('pk-prc').checked?pracaPri().spolu:0;
     if(!v.d||!v.od||!v.do){toast('Vyplň deň a čas.',true);return;}
     if(!h){toast('Skontroluj časy, vychádza nula hodín.',true);return;}
     FN.busy=true;
-    const {error}=await sb.rpc('jobsy_praca_koniec',{p_datum:v.d,p_hodiny:h,p_pozn:cas(v.od)+'–'+cas(v.do)+(v.p?' (−'+v.p+' min)':'')});
+    const {error}=await sb.rpc('jobsy_praca_koniec',{p_datum:v.d,p_hodiny:h,p_pozn:cas(v.od)+'–'+cas(v.do)+(v.p?' (−'+v.p+' min)':''),p_priplatok:pri||null});
     FN.busy=false;
     if(error){if(/nebeží/.test(error.message)){modal=null;await loadPen();render();}toast(error.message,true);return;}
+    /* odrobená zmena z plánu už čakať nemá */
+    const zp=(FN.plan||[]).find(z=>hodS(new Date(z.zaciatok))===v.d&&fnNorm(z.firma)===fnNorm(x.firma));if(zp)await sb.from('plan_zmien').delete().eq('id',zp.id);
     const rok=+v.d.slice(0,4);
     if(x.dohoda==='dobps'&&!(rok in (FN.penUl||{})))await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma:x.firma});
     if(HOD_LIM[x.dohoda])FN.hod={typ:x.dohoda,firma:x.firma,edit:false};
@@ -5759,7 +6279,7 @@ Object.assign(window.act,{
     const a=(R.apps||[]).find(x=>x.id===id);if(!a)return;
     if(FN.pen===null)await loadPen();
     const z=penZApp(a),x=penFirmy().find(x=>fnNorm(x.firma)===fnNorm(z.firma))||z;
-    FN.pr={firma:x.firma,uprav:false};FN.penEdit=null;FN.penForm='zmena';FN.penPre={firma:x.firma,typ:x.typ,sadzba:x.sadzba};FN.penRok=new Date().getFullYear();
+    FN.pr={firma:x.firma,uprav:false};FN.penTab='zmeny';FN.penEdit=null;FN.penForm='zmena';FN.penPre={firma:x.firma,typ:x.typ,sadzba:x.sadzba};FN.penRok=new Date().getFullYear();
     act.tab('penazenka');scrollTo(0,0);
   },
   /* stiahnutie prihlášky */
@@ -5798,6 +6318,111 @@ Object.assign(window.act,{
     try{['jobsy_ja','jobsy_bol','jobsy_ulozene'].forEach(k=>localStorage.removeItem(k));}catch(e){}
     modal=null;act.logout();okMsg='Účet aj všetky údaje sú zmazané. Ďakujeme, že si bol(a) s nami.';render();
   }
+});
+Object.assign(window.act,{
+  penTab(t){FN.penTab=t;FN.penEdit=null;FN.penPre=null;if(t!=='limity'){FN.penForm=t==='zarobok'?'vyplata':'zmena';penVycisti();}render();scrollTo(0,0);},
+  penPripl(id){
+    const r=(FN.pen||[]).find(x=>x.id===id);if(!r)return;const o=penRiadPri(r);if(!o.spolu)return;
+    pytaj({nadpis:'Pripočítať príplatok?',co:fnEur(o.spolu),text:priTxt(o)+'. <span>Je to zákonné minimum. Pri pravidelnej práci cez víkend môže mať firma dohodnutú o niečo nižšiu sadzbu.</span>',ano:'Pripočítať',nie:'Nie',fn:async()=>{
+      const {error}=await sb.from('penazenka').update({priplatok:o.spolu}).eq('id',id);
+      if(error){toast('Nepodarilo sa: '+error.message,true);return;}
+      await loadPen();render();toast('Príplatok je pripočítaný');}});
+  },
+  /* plán */
+  planForm(z){FN.planF=z;render();if(z){const x=document.getElementById('pl-d');if(x)x.focus({preventScroll:true});}},
+  planV(){FN.planV=true;render();},
+  planFirma(){const x=penFirmy().find(x=>fnNorm(x.firma)===fnNorm($('#pl-fi').value));if(!x)return;$('#pl-t').value=x.typ;if(x.sadzba)$('#pl-sa').value=fnCislo(x.sadzba);},
+  async planUloz(e){
+    e.preventDefault();if(FN.busy)return;
+    const d=$('#pl-d').value,od=$('#pl-od').value,doo=$('#pl-do').value,firma=$('#pl-fi').value.trim().replace(/\s+/g,' ').slice(0,80),dohoda=$('#pl-t').value,sa=String($('#pl-sa').value||'').trim(),n=+$('#pl-op').value||1;
+    if(!d||!od||!doo||od===doo){toast('Vyplň deň a čas.',true);return;}
+    if(!firma){toast('Napíš, v ktorej firme robíš.',true);return;}
+    const sadzba=sa?parseFloat(sa.replace(/\s/g,'').replace(',','.')):null;if(sa&&!(sadzba>0&&sadzba<=500)){toast('Hodinovku napíš v eurách, napr. 6.',true);return;}
+    const [y,m,x]=d.split('-').map(Number),[h1,m1]=od.split(':').map(Number),[h2,m2]=doo.split(':').map(Number),cez=doo<od?1:0;
+    const z=Array.from({length:n},(_,i)=>({user_id:me.id,firma,dohoda,sadzba:sadzba?p2(sadzba):null,zaciatok:new Date(y,m-1,x+7*i,h1,m1).toISOString(),koniec:new Date(y,m-1,x+7*i+cez,h2,m2).toISOString()}));
+    const uz=new Set((FN.plan||[]).map(p=>new Date(p.zaciatok).toISOString()+fnNorm(p.firma))),nove=z.filter(p=>!uz.has(p.zaciatok+fnNorm(firma)));
+    if(!nove.length){toast('Takúto zmenu už v pláne máš.',true);return;}
+    FN.busy=true;const {error}=await sb.from('plan_zmien').insert(nove);FN.busy=false;
+    if(error){toast(error.message,true);return;}
+    FN.planF=false;await loadPen();render();toast(nove.length>1?'Zmeny sú v pláne':'Zmena je v pláne');
+  },
+  /* zmena sa blíži alebo už mala byť: opýtame sa, či ju nezrušila firma na poslednú chvíľu */
+  planZrus(id){const z=(FN.plan||[]).find(x=>x.id===id);if(!z)return;
+    if(new Date(z.zaciatok)-new Date()>24*36e5){act.planZmaz(id);return;}
+    modal={type:'zrusena',id};render();},
+  planZrusFirma(){if(modal){modal.firma=true;render();}},
+  async planZrusText(){
+    const z=(FN.plan||[]).find(x=>x.id===modal.id);if(!z)return;const e=p2(planEur(z)*.3),a=new Date(z.zaciatok),b=new Date(z.koniec),c=d=>hodCas(d.getHours()*60+d.getMinutes());
+    const t=`Dobrý deň, zmenu ${a.getDate()}. ${a.getMonth()+1}. ${a.getFullYear()} od ${c(a)} do ${c(b)} ste zrušili menej ako 24 hodín pred začiatkom. Podľa § 223a ods. 4 Zákonníka práce mi patrí najmenej 30 % odmeny${e?`, teda ${fnEur(e)} v hrubom`:''}. Prosím o jej vyplatenie spolu s najbližšou výplatou. Ďakujem.`;
+    try{await navigator.clipboard.writeText(t);toast('Správa je skopírovaná');}catch(x){toast('Kopírovanie sa nepodarilo',true);}
+  },
+  async planZmaz(id){
+    const {error}=await sb.from('plan_zmien').delete().eq('id',id);if(error){toast('Nepodarilo sa: '+error.message,true);return;}
+    FN.plan=(FN.plan||[]).filter(z=>z.id!==id);if(modal&&modal.type==='zrusena')modal=null;render();toast('Zmena je z plánu preč');
+  },
+  async planZapis(id){
+    const z=(FN.plan||[]).find(x=>x.id===id);if(!z||FN.busy)return;
+    const a=new Date(z.zaciatok),b=new Date(z.koniec),roz={od:a.getHours()*60+a.getMinutes(),do:b.getHours()*60+b.getMinutes()},d=hodS(a),h=planH(z),pr=penPriplatky(d,roz,h,z.dohoda,z.sadzba,penMin(d)).spolu;
+    FN.busy=true;
+    const {error}=await sb.from('penazenka').insert({user_id:me.id,druh:'zmena',datum:d,firma:z.firma,hodiny:h,dohoda:z.dohoda,sadzba:z.sadzba,pozn:hodCas(roz.od)+'–'+hodCas(roz.do),priplatok:pr||null});
+    if(!error)await sb.from('plan_zmien').delete().eq('id',id);
+    FN.busy=false;if(error){toast('Neuložené: '+error.message,true);return;}
+    await loadPen();render();toast('Zapísané. Ak sa čas zmenil, uprav ho v zozname.');
+  },
+  planKal(id){const z=(FN.plan||[]).find(x=>x.id===id);if(!z)return;modal={type:'kalendar',k:{nazov:'Zmena, '+z.firma,od:z.zaciatok,do:z.koniec}};render();},
+  skuskaKal(app){const r=(FN.moje||[]).find(x=>x.app_id===app&&!x.zrusena),a=(R.apps||[]).find(x=>x.id===app);if(!r||!a)return;
+    modal={type:'kalendar',k:{nazov:'Skúšobná zmena, '+a.companyName,od:r.zaciatok,do:r.koniec,miesto:r.miesto||''}};render();},
+  async planPrip(on){
+    const {data,error}=await sb.rpc('jobsy_plan_pripomienka',{p_on:on});if(error){render();toast('Nepodarilo sa: '+error.message,true);return;}
+    FN.planPrip=data;render();toast(on?'Pripomienky sú zapnuté':'Pripomienky sú vypnuté');
+  },
+  /* cieľ */
+  cielE(z){FN.cielE=z;render();if(z){const x=document.getElementById('ci-n');if(x)x.focus({preventScroll:true});}},
+  async cielUloz(e){
+    e.preventDefault();if(FN.busy)return;const nazov=$('#ci-n').value.trim().slice(0,40),suma=parseFloat(String($('#ci-s').value).replace(/\s/g,'').replace(',','.')),d=$('#ci-d').value||null;
+    if(!nazov||!(suma>0&&suma<=100000)){toast('Napíš, na čo si šetríš a koľko to stojí.',true);return;}
+    FN.busy=true;const {error}=await sb.from('penazenka_ciel').upsert({user_id:me.id,nazov,suma:p2(suma),do_dna:d,od:FN.ciel?FN.ciel.od:hodS(new Date())});FN.busy=false;
+    if(error){toast('Neuložené: '+error.message,true);return;}
+    FN.cielE=false;await loadPen();render();toast('Cieľ je uložený');
+  },
+  cielZmaz(){pytaj({nadpis:'Zmazať cieľ?',text:'Zapísané hodiny a výplaty ostanú.',ano:'Zmazať',zle:true,fn:async()=>{
+    const {error}=await sb.from('penazenka_ciel').delete().eq('user_id',me.id);if(error){toast('Nepodarilo sa: '+error.message,true);return;}
+    FN.ciel=null;FN.cielE=false;render();toast('Cieľ je zmazaný');}});},
+  /* potvrdenie hodín */
+  hodPosli(app){
+    const x=hodNeposlane().find(x=>x.a.id===app);if(!x)return;
+    pytaj({nadpis:'Poslať hodiny firme?',co:x.a.companyName+', '+x.zm.length+' × ('+fnCislo(Math.round(x.zm.reduce((s,r)=>s+r.hodiny,0)*100)/100)+' h)',
+      text:'Firma uvidí deň, čas a počet hodín. Hodinovku ani zárobok neuvidí.',ano:'Poslať',fn:async()=>{
+        const {data,error}=await sb.rpc('jobsy_hodiny_posli',{p_app:app,p_ids:x.zm.map(r=>r.id)});
+        if(error){toast(error.message,true);return;}
+        if(data&&data.sprava)pushOznam('msg',data.sprava);
+        await loadPen();await loadRealChat();render();toast('Hodiny sú u firmy');}});
+  },
+  async hodZnova(id){
+    const r=(FN.pen||[]).find(x=>x.id===id),p=r&&potvr(r);if(!p||!p.app_id)return;
+    const {data,error}=await sb.rpc('jobsy_hodiny_posli',{p_app:p.app_id,p_ids:[id]});if(error){toast(error.message,true);return;}
+    if(data&&data.sprava)pushOznam('msg',data.sprava);await loadPen();await loadRealChat();render();toast('Hodiny sú u firmy');
+  },
+  async fhAno(w,id){
+    if(FN.busy)return;const ids=(FN.fh||[]).filter(r=>r.worker_id===w&&r.stav==='caka'&&(!id||r.id===id)).map(r=>r.id);if(!ids.length)return;
+    FN.busy=true;const {data,error}=await sb.rpc('jobsy_hodiny_rozhodni',{p_ids:ids,p_ano:true});FN.busy=false;
+    if(error){toast(error.message,true);return;}
+    if(data&&data.sprava)pushOznam('msg',data.sprava);await loadFirmaHod();await loadRealChat();render();toast(ids.length>1?'Hodiny sú potvrdené':'Zmena je potvrdená');
+  },
+  fhNie(w,id){modal={type:'fhNie',id};render();const x=document.getElementById('fn-t');if(x)x.focus({preventScroll:true});},
+  async fhNieUloz(e){
+    e.preventDefault();if(FN.busy)return;const t=$('#fn-t').value.trim();if(!t){toast('Napíš, čo nesedí.',true);return;}
+    FN.busy=true;const {data,error}=await sb.rpc('jobsy_hodiny_rozhodni',{p_ids:[modal.id],p_ano:false,p_pozn:t});FN.busy=false;
+    if(error){toast(error.message,true);return;}
+    if(data&&data.sprava)pushOznam('msg',data.sprava);modal=null;await loadFirmaHod();await loadRealChat();render();toast('Vrátené, brigádnik dostal správu');
+  },
+  fhM(m){FN.fhM=m;render();},
+  fhCsv(m){
+    const q=x=>'"'+String(x).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"',l=[['Meno','Deň','Od – do','Hodiny'].map(q).join(';')];
+    fhLudia((FN.fh||[]).filter(r=>r.stav==='ano'&&r.datum.slice(0,7)===m)).forEach(x=>{x.r.forEach(r=>l.push([x.meno,hodD(r.datum).toLocaleDateString('sk-SK'),r.cas||'',String(r.hodiny).replace('.',',')].map(q).join(';')));l.push([x.meno+' spolu','','',String(x.h).replace('.',',')].map(q).join(';'));});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='jobsy-hodiny-'+m+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  },
+  odpo(i){const x=(ODPO[me.role]||[])[i],c=$('#c-inp');if(!x||!c)return;c.value=x[1];c.focus();}
 });
 addEventListener('jobsy-ulozene',()=>{if(me&&me.real&&me.role==='worker'&&!modal&&(tab==='jobs'||tab==='overview'))render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.real&&FN.praca&&!modal&&(tab==='overview'||tab==='penazenka'))render();});
@@ -6104,10 +6729,10 @@ async function loadRealProfile(user){
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
   try{localStorage.setItem('jobsy_ja',JSON.stringify({id:me.id,n:me.name,r:me.role}));}catch(e){}
   OV.edit=false;OV.vysl=null;OV.ico='';
-  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined});
+  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:''});
   err='';tab='overview';
   try{const qt=new URLSearchParams(location.search).get('tab');
-    if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
+    if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt)||(qt==='penazenka'&&me.role==='worker')||(qt==='hodiny'&&me.role==='company'))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
   await loadRealData();
   await loadRealChat();
   if(me.role==='admin'){await loadAdminData();adminLive();}

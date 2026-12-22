@@ -544,3 +544,18 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **Kopírovať ponuku** — firma má tlačidlo v Moje ponuky. Úplne rovnakú aktívnu ponuku druhýkrát nepustí.
 - **Zmazať účet** — `jobsy_zmaz_moj_ucet` (uchádzač v Profile, firma dole na Prehľade). Maže hneď a natrvalo; nepustí administrátora ani toho, kto má rezervovanú skúšobnú zmenu.
 - `pytaj({nadpis, co, text, ano, nie, zle, fn})` v `app.html` = potvrdzovacie okno namiesto `confirm()`.
+
+## 36. Plán zmien, príplatky, cieľ, potvrdenie hodín, dohoda pred podpisom (SQL časť 27)
+- **Peňaženka má tri časti** (`FN.penTab`): Zmeny, Zárobok, Limity a dane.
+- **Príplatky** — `penPriplatky()` ráta zákonné minimum z minimálnej hodinovej mzdy: sobota 50 %, nedeľa 100 %, sviatok 100 %, noc 22:00–6:00 40 %; dajú sa sčítať. Ukladá sa suma do `penazenka.priplatok`.
+  Zoznam sviatkov a minimálna mzda podľa roka sú vo výpočtoch pri `HODINY-KONIEC`; pri zmene zákona alebo na nový rok ich uprav tam.
+- **Plán zmien** — tabuľka `plan_zmien`. Zapísaná zmena sa z plánu presunie do `penazenka`. `planVarovania()` upozorní na 12 h za deň, týždenný a ročný limit.
+  Pripomienka deň vopred je vypnutá, kým si ju človek nezapne (`upozornenia_nastavenia.plan_on`). Posiela ju ranný `/api/straz` (`rannyPlan` v `api/_upozornenia.js`): upozornenie do telefónu a e-mail, ak ho má zapnutý.
+  Odhlásenie z e-mailu: `/api/odhlasit?p=…`. Skúška naprázdno: `/api/straz?nanecisto=1` → pole `plan`.
+- **Zrušená zmena** — pri zmene do 24 h alebo po nej sa aplikácia opýta, kto ju zrušil. Pri neskorom zrušení firmou ukáže 30 % odmeny (§ 223a ods. 4 Zákonníka práce) a pripraví správu.
+- **Do kalendára** — `/api/kalendar?n=&od=&do=&m=` vráti súbor .ics, nič neukladá.
+- **Potvrdenie hodín** — brigádnik pošle hodiny len firme, ktorá ho prijala cez Jobsy (`jobsy_hodiny_posli`), firma ich na Prehľade potvrdí alebo vráti (`jobsy_hodiny_rozhodni`). Potvrdenú zmenu už brigádnik nezmení.
+  Firma nevidí hodinovku ani zárobok. Výkaz za mesiac si stiahne ako CSV.
+- **Vek pri ponuke** — `jobs.od_veku` (15 / 16 / 18). Na `ponuky*.html` ho pridáva `python3 tools/index2/patch11.py` (po patch10); filter „Do 18 rokov“ sa ukáže, až keď je aspoň jedna taká ponuka.
+- **Hotové odpovede** v Správach — zoznam `ODPO`, text sa vždy vkladá po slovensky.
+- **Kontrola dohody** — `/dohoda` (`dohoda.html`, `dohoda.js`), `?typ=dobps|dopc|dovp|sezon`, `?lang=en|uk`. Body a otázky pre firmu sú v poli `B`. Minimálna mzda je v `MIN`, na nový rok ju doplň.
