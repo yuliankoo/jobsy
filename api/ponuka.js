@@ -19,7 +19,7 @@ const JAZ = {
     hodnInfo: 'Hodnotiť môžu len ľudia, ktorých firma cez Jobsy naozaj prijala. Mená neukazujeme.', odp: 'Odpoveď firmy',
     skT: 'Skúšobná zmena s rezerváciou', skText: 'Termín si vyberieš a zarezervuješ v aplikácii — tým sa zároveň prihlásiš.',
     skN: 'Voľné termíny: {n} · najbližší {d}', skB: 'Vybrať termín →', z5: 'z 5', tz: 'sk-SK',
-    zdT: 'Poznáš niekoho, komu sa to hodí?', zdB: 'Poslať ďalej', zdS: 'Obrázok na story', zdK: 'Odkaz je skopírovaný', zdC: 'Pripravujem…', zdH: 'Hotovo, ťukni ešte raz' },
+    zdT: 'Poznáš niekoho, komu sa to hodí?', zdB: 'Poslať ďalej', zdS: 'Obrázok na story', zdK: 'Odkaz je skopírovaný', zdC: 'Pripravujem…', zdH: 'Hotovo, ťukni ešte raz', potv: 'Firma potvrdila', ulU: 'Uložiť na neskôr', ulZ: 'Uložená, zrušiť', ulT: 'Uložené v tomto prehliadači.', ulR: 'S profilom ju nájdeš všade' },
   en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
     miesta: 'Open spots', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
     potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
@@ -32,7 +32,7 @@ const JAZ = {
     hodnInfo: 'Only people the company actually hired through Jobsy can rate it. We never show names.', odp: 'Company reply',
     skT: 'Trial shift you can book', skText: 'Pick and book a time in the app — booking also applies you for the job.',
     skN: 'Free time slots: {n} · next {d}', skB: 'Pick a time →', z5: 'of 5', tz: 'en-GB',
-    zdT: 'Know someone who would like this job?', zdB: 'Share', zdS: 'Image for stories', zdK: 'Link copied', zdC: 'Preparing…', zdH: 'Ready, tap again' },
+    zdT: 'Know someone who would like this job?', zdB: 'Share', zdS: 'Image for stories', zdK: 'Link copied', zdC: 'Preparing…', zdH: 'Ready, tap again', potv: 'Company confirmed', ulU: 'Save for later', ulZ: 'Saved, remove', ulT: 'Saved in this browser.', ulR: 'Create a profile to see it everywhere' },
   uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
     miesta: 'Вільні місця', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
     potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
@@ -45,7 +45,7 @@ const JAZ = {
     hodnInfo: 'Оцінювати можуть лише люди, яких компанія справді найняла через Jobsy. Імена ми не показуємо.', odp: 'Відповідь компанії',
     skT: 'Пробна зміна з бронюванням', skText: 'Виберіть і забронюйте час у застосунку — бронюванням ви водночас відгукуєтеся.',
     skN: 'Вільний час: {n} · найближчий {d}', skB: 'Вибрати час →', z5: 'з 5', tz: 'uk-UA',
-    zdT: 'Знаєте когось, кому це підійде?', zdB: 'Поділитися', zdS: 'Зображення для сторіз', zdK: 'Посилання скопійовано', zdC: 'Готую…', zdH: 'Готово, натисніть ще раз' }
+    zdT: 'Знаєте когось, кому це підійде?', zdB: 'Поділитися', zdS: 'Зображення для сторіз', zdK: 'Посилання скопійовано', zdC: 'Готую…', zdH: 'Готово, натисніть ще раз', potv: 'Компанія підтвердила', ulU: 'Зберегти на потім', ulZ: 'Збережено, прибрати', ulT: 'Збережено в цьому браузері.', ulR: 'З профілем вона буде всюди' }
 };
 const NAZVY = {
   en: { 'Administratíva': 'Administration', 'Gastro': 'Hospitality', 'Predaj': 'Sales', 'Sklad': 'Warehouse', 'Eventy': 'Events',
@@ -341,7 +341,8 @@ module.exports = async (req, res) => {
     { '@type': 'ListItem', position: 3, name: j.title, item: kanon }] };
   const bs = j.pay ? mzdaLd(j.pay) : null; if (bs) ld.baseSalary = bs;
 
-  const fakty = [[T.typ, nazov(L, j.type)], [T.kedy, j.when_txt], [T.nastup, j.start_txt], [T.miesta, j.spots > 0 ? j.spots : ''], [T.pridane, datum(j.created_at)]]
+  const fakty = [[T.typ, nazov(L, j.type)], [T.kedy, j.when_txt], [T.nastup, j.start_txt], [T.miesta, j.spots > 0 ? j.spots : ''], [T.pridane, datum(j.created_at)],
+    [T.potv, j.potvrdene_at && new Date(j.potvrdene_at) - new Date(j.created_at) > 864e5 ? datum(j.potvrdene_at) : '']]
     .filter(f => f[1]).map(f => `<div><div class="k">${f[0]}</div><div class="v">${esc(f[1])}</div></div>`).join('');
 
   const kt = kat(j.cat);
@@ -357,11 +358,12 @@ module.exports = async (req, res) => {
   ${zoz(T.robit, ulohy)}${zoz(T.potrebujes, pozad)}${zoz(T.mas, benef)}
   ${skHtml}${hodnHtml}
   <div class="box">${T.box}</div>
-  <section class="zd" id="zd"><p>${T.zdT}</p><button type="button" id="zdB">${T.zdB}</button><button type="button" id="zdS">${T.zdS}</button></section>
+  <section class="zd" id="zd"><button type="button" id="zdU" data-u="${esc(T.ulU)}" data-z="${esc(T.ulZ)}" data-h="${esc(T.ulT)}" data-r="${esc(T.ulR)}" data-o="/app.html?lang=${L}&amp;ucet=novy"><span data-t>${T.ulU}</span></button><p>${T.zdT}</p><button type="button" id="zdB">${T.zdB}</button><button type="button" id="zdS">${T.zdS}</button></section>
   ${podobneHtml(podobne(j), L)}
   <div class="cta"><a href="${T.zoznam}#job-${j.id}">${T.cta}</a></div>
   <script src="/zdielat.js?v=1" defer></script>
-  <script>addEventListener('DOMContentLoaded',function(){var Z=window.JobsyZdielat;if(!Z)return;
+  <script src="/ulozene.js?v=1" defer></script>
+  <script>addEventListener('DOMContentLoaded',function(){if(window.JobsyUloz)JobsyUloz.napoj(document.getElementById('zdU'),${j.id});var Z=window.JobsyZdielat;if(!Z)return;
     var t={kop:${js(T.zdK)},cakaj:${js(T.zdC)},este:${js(T.zdH)}},nazov=${js(j.title)};
     Z.odkaz(document.getElementById('zdB'),{url:${js(kanon + Q)},nazov:nazov},t);
     Z.obrazok(document.getElementById('zdS'),{url:'/api/obrazok?f=story&id=${j.id}&v=${verzia(j)}',subor:'jobsy-ponuka-${j.id}.png',nazov:nazov},t);});</script>`;

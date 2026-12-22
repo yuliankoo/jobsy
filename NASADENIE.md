@@ -529,3 +529,18 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - `penSkupiny()` = riadok za mesiac, firmu a typ zmluvy; porovná odhad s tým, čo prišlo (tolerancia 1 € alebo 1 %).
 - `penazenka_ulava.firma` = odvodová úľava, `penazenka_ulava.vyhlasenie` = u koho je podpísané vyhlásenie (null = neurčené, berie sa hlavná firma; prázdne = nikde).
 - Ročný súčet a hranica pre daňové priznanie sa rátajú podľa mesiaca, za ktorý je výplata, a zahŕňajú aj zapísané, ešte nevyplatené hodiny s hodinovkou.
+
+## 35. Drobnosti, ktoré šetria čas (SQL časť 25)
+- **Hodiny na stotiny** — `penazenka.hodiny` je `numeric(6,2)`, takže 8:30–14:45 je 6,25 h (predtým 6,3).
+- **Pracujem / Končím** — bežiaca zmena je v tabuľke `praca_teraz` (jedna na človeka, beží aj po zatvorení mobilu). Koniec zapíše `jobsy_praca_koniec` naraz do peňaženky, časy sú v `penazenka.pozn`.
+- **Firmy v peňaženke** — `penFirmy()` ich skladá zo záznamov a z prijatých prihlášok. Typ zmluvy a hodinovku z inzerátu určuje `penZApp()` (`PEN_ZTYPU`), nič sa zvlášť neukladá.
+- **Úprava záznamu** — `act.penUprav(id)` otvorí ten istý formulár s hodnotami záznamu (`FN.penEdit`).
+- **Stiahnutie prihlášky** — `jobsy_prihlaska_stiahni`, len kým firma neodpovedala. Prihlášku zmaže (dá sa podať znova) a firme pošle správu; pri anonymnej správu neposiela, lebo by prezradila meno.
+- **Uložené ponuky** — `ulozene.js` na `ponuky*.html`, `/ponuka/…` aj v `app.html`. Bez účtu v `localStorage jobsy_ulozene`, prihlásenému v tabuľke `ulozene` cez `jobsy_ulozene(pridaj, zrus)`.
+  Do stránok s ponukami ho vkladá `python3 tools/index2/patch10.py` (po každom zostavení `ponuky-ua.html` ho spusti znova).
+- **Je ponuka ešte aktuálna?** — `/api/straz` ráno pošle firme jeden e-mail so všetkými ponukami, ktoré 30 dní nepotvrdila ani neupravila; bez odpovede ešte raz po 7 dňoch, potom už nie.
+  Tlačidlá vedú na `/api/aktualna?t=…&o=ano|nie`, zmena nastane až po ťuknutí na stránke. Ponuka sa sama nikdy nestiahne. `jobs.potvrdene_at` nastaví aj každá úprava alebo zapnutie ponuky firmou.
+  Pri ponukách pridaných cez formulár bez účtu ide e-mail na adresu z formulára. Skúška naprázdno: `/api/straz?nanecisto=1` → pole `aktualne`.
+- **Kopírovať ponuku** — firma má tlačidlo v Moje ponuky. Úplne rovnakú aktívnu ponuku druhýkrát nepustí.
+- **Zmazať účet** — `jobsy_zmaz_moj_ucet` (uchádzač v Profile, firma dole na Prehľade). Maže hneď a natrvalo; nepustí administrátora ani toho, kto má rezervovanú skúšobnú zmenu.
+- `pytaj({nadpis, co, text, ano, nie, zle, fn})` v `app.html` = potvrdzovacie okno namiesto `confirm()`.

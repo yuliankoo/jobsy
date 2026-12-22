@@ -1812,7 +1812,7 @@ select public.jobsy_stats() as kontrola,
          where c.relnamespace = 'public'::regnamespace
            and c.relname in ('jobs', 'applications', 'profiles', 'messages', 'reports', 'signup_blocked_domains', 'worker_profiles', 'job_alerts', 'jobsy_tajne', 'push_subs', 'push_sent',
                              'penazenka', 'penazenka_ulava', 'skusky', 'skusky_rez', 'surne', 'surne_poslane', 'recenzie',
-                             'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk')) as ochrana_tabuliek;
+                             'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk', 'penazenka_dohody', 'praca_teraz', 'ulozene', 'ponuky_overenie')) as ochrana_tabuliek;
 
 -- ------------------------------------------------------------
 -- 21) Strážca ponúk bez registrácie (len e-mail) a návrhy ponúk od firiem bez účtu
@@ -2179,3 +2179,238 @@ alter table public.penazenka_ulava alter column firma drop not null;
 alter table public.penazenka_ulava add column if not exists vyhlasenie text;
 alter table public.penazenka_ulava drop constraint if exists penazenka_ulava_vyhl_check;
 alter table public.penazenka_ulava add constraint penazenka_ulava_vyhl_check check (vyhlasenie is null or char_length(vyhlasenie) <= 80);
+
+
+-- ============================================================
+-- 25) Drobnosti, ktoré šetria čas
+--     a) hodiny v peňaženke na stotiny (7 h 15 min = 7,25)
+--     b) praca_teraz → „Pracujem“ / „Končím“ (jedna bežiaca zmena na človeka)
+--     c) stiahnutie prihlášky, kým na ňu firma neodpovedala
+--     d) uložené ponuky (srdiečko)
+--     e) „Je ponuka ešte aktuálna?“ — jobs.potvrdene_at, ponuky_overenie, e-mail raz za 30 dní
+--     f) zmazanie vlastného účtu
+-- ============================================================
+
+-- a) hodiny na stotiny
+do $$ begin
+  if (select numeric_scale from information_schema.columns
+       where table_schema = 'public' and table_name = 'penazenka' and column_name = 'hodiny') < 2 then
+    alter table public.penazenka alter column hodiny type numeric(6,2);
+  end if;
+end $$;
+
+-- b) bežiaca zmena
+create table if not exists public.praca_teraz (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  firma   text not null check (char_length(btrim(firma)) between 1 and 80),
+  dohoda  text not null default 'dobps' check (dohoda in ('dobps', 'dopc', 'dovp', 'sezon', 'pp', 'zivnost', 'ine')),
+  sadzba  numeric(6,2) check (sadzba is null or (sadzba > 0 and sadzba <= 500)),
+  od      timestamptz not null default now()
+);
+alter table public.praca_teraz enable row level security;
+drop policy if exists praca_teraz_own on public.praca_teraz;
+create policy praca_teraz_own on public.praca_teraz for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke all on public.praca_teraz from anon, authenticated;
+grant select, insert, delete on public.praca_teraz to authenticated;
+
+-- koniec zmeny: bežiaca zmena sa zmení na záznam v peňaženke (naraz, aby sa nič nezapísalo dvakrát)
+create or replace function public.jobsy_praca_koniec(p_datum date, p_hodiny numeric, p_pozn text default null) returns bigint
+language plpgsql security invoker set search_path = public as $$
+declare r public.praca_teraz; i bigint;
+begin
+  delete from public.praca_teraz where user_id = auth.uid() returning * into r;
+  if not found then raise exception 'Žiadna zmena práve nebeží.'; end if;
+  insert into public.penazenka(user_id, druh, datum, firma, hodiny, dohoda, sadzba, pozn)
+  values (r.user_id, 'zmena', p_datum, r.firma, p_hodiny, r.dohoda, r.sadzba, nullif(left(btrim(coalesce(p_pozn, '')), 120), ''))
+  returning id into i;
+  return i;
+end $$;
+revoke all on function public.jobsy_praca_koniec(date, numeric, text) from public, anon;
+grant execute on function public.jobsy_praca_koniec(date, numeric, text) to authenticated;
+
+-- c) stiahnutie prihlášky — vráti id správy pre firmu (pri anonymnej prihláške null, aby sa neprezradilo meno)
+create or replace function public.jobsy_prihlaska_stiahni(p_app bigint) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare t record; m bigint; rez boolean;
+begin
+  if auth.uid() is null then raise exception 'Prihlás sa.'; end if;
+  select a.id, a.status, a.anonym, a.odhalene_at, j.title, j.company_id into t
+    from public.applications a join public.jobs j on j.id = a.job_id
+   where a.id = p_app and a.worker_id = auth.uid()
+   for update of a;
+  if not found then raise exception 'Prihláška neexistuje.'; end if;
+  if t.status <> 'wait' then raise exception 'Na túto prihlášku už firma odpovedala. Napíš jej v Správach.'; end if;
+  rez := exists (select 1 from public.skusky_rez z join public.skusky s on s.id = z.skuska_id
+                  where z.app_id = t.id and not s.zrusena and s.zaciatok > now());
+  delete from public.applications where id = t.id;
+  if t.company_id is not null and t.company_id <> auth.uid() and (not coalesce(t.anonym, false) or t.odhalene_at is not null) then
+    insert into public.messages(sender_id, receiver_id, body)
+    values (auth.uid(), t.company_id, 'Sťahujem svoju prihlášku na „' || t.title || '“.' ||
+            case when rez then ' Rezerváciu skúšobnej zmeny tým tiež ruším.' else '' end || ' Ďakujem za váš čas.')
+    returning id into m;
+  end if;
+  return m;
+end $$;
+revoke all on function public.jobsy_prihlaska_stiahni(bigint) from public, anon;
+grant execute on function public.jobsy_prihlaska_stiahni(bigint) to authenticated;
+
+-- d) uložené ponuky — čítanie aj zápis len cez funkciu
+create table if not exists public.ulozene (
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  job_id     bigint not null references public.jobs(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, job_id)
+);
+create index if not exists ulozene_job on public.ulozene(job_id);
+alter table public.ulozene enable row level security;
+revoke all on public.ulozene from anon, authenticated;
+
+create or replace function public.jobsy_ulozene(p_pridaj bigint[] default '{}', p_zrus bigint[] default '{}') returns bigint[]
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid()) then
+    raise exception 'Prihlás sa.';
+  end if;
+  delete from public.ulozene where user_id = auth.uid() and job_id = any (coalesce(p_zrus, '{}'));
+  insert into public.ulozene(user_id, job_id)
+  select auth.uid(), j.id from public.jobs j where j.id = any ((coalesce(p_pridaj, '{}'))[1:200])
+  on conflict do nothing;
+  delete from public.ulozene where user_id = auth.uid() and job_id not in
+    (select job_id from public.ulozene where user_id = auth.uid() order by created_at desc, job_id desc limit 200);
+  return coalesce((select array_agg(job_id order by created_at desc, job_id desc) from public.ulozene where user_id = auth.uid()), '{}');
+end $$;
+revoke all on function public.jobsy_ulozene(bigint[], bigint[]) from public, anon;
+grant execute on function public.jobsy_ulozene(bigint[], bigint[]) to authenticated;
+
+-- e) kedy firma naposledy potvrdila, že ponuka platí (úprava alebo zapnutie ponuky je tiež potvrdenie)
+alter table public.jobs add column if not exists potvrdene_at timestamptz;
+create or replace function public.jobsy_ponuka_potvrdena() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.potvrdene_at := null;
+  elsif auth.uid() is not null and auth.uid() = new.company_id then
+    new.potvrdene_at := case when new.active then now() else old.potvrdene_at end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists jobs_potvrdena on public.jobs;
+create trigger jobs_potvrdena before insert or update on public.jobs
+  for each row execute function public.jobsy_ponuka_potvrdena();
+
+create table if not exists public.ponuky_overenie (
+  job_id     bigint primary key references public.jobs(id) on delete cascade,
+  tok        uuid not null default gen_random_uuid() unique,
+  poslane_at timestamptz,
+  pocet      int not null default 0
+);
+alter table public.ponuky_overenie enable row level security;
+revoke all on public.ponuky_overenie from anon, authenticated;
+
+-- pre server (/api/straz, ráno): aktívne ponuky, ktoré firma 30 dní nepotvrdila.
+-- Jeden e-mail na firmu so všetkými ponukami; bez odpovede ešte raz po 7 dňoch, potom už nie.
+create or replace function public.jobsy_aktualne_davka(p_token text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare f record; prij jsonb; vysl jsonb := '[]'::jsonb;
+begin
+  if not public.jobsy_straz_ok(p_token) then
+    raise exception 'Zakázané.' using errcode = '42501';
+  end if;
+  insert into public.ponuky_overenie(job_id) select id from public.jobs where active on conflict do nothing;
+  for f in
+    select x.company_id, x.role, x.nemail, max(x.nfirma) as nfirma,
+           jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'city', x.city, 'pay', x.pay,
+                                        'od', x.od, 'tok', x.tok) order by x.od) as ponuky
+      from (select j.id, j.title, j.city, j.pay, j.company_id, p.role, o.tok, coalesce(j.potvrdene_at, j.created_at) as od,
+                   case when p.role = 'admin' then n.email end as nemail, n.firma as nfirma
+              from public.jobs j
+              join public.profiles p on p.id = j.company_id
+              join public.ponuky_overenie o on o.job_id = j.id
+              left join lateral (select email, firma from public.navrhy_ponuk
+                                  where job_id = j.id and stav = 'zverejneny' order by id desc limit 1) n on p.role = 'admin'
+             where j.active
+               and coalesce(j.potvrdene_at, j.created_at) < now() - interval '30 days'
+               and (o.poslane_at is null or o.poslane_at < coalesce(j.potvrdene_at, j.created_at)
+                    or (o.pocet < 2 and o.poslane_at < now() - interval '7 days'))
+               and (p.role = 'company' or n.email is not null)) x
+     group by x.company_id, x.role, x.nemail
+  loop
+    if f.role = 'admin' then
+      prij := jsonb_build_object('email', f.nemail, 'meno', f.nfirma, 'tok', null);
+    else
+      prij := public.jobsy_email_prijemca(f.company_id);
+      if prij is null then continue; end if;
+    end if;
+    vysl := vysl || jsonb_build_array(prij || jsonb_build_object('ponuky', f.ponuky));
+  end loop;
+  return vysl;
+end $$;
+revoke all on function public.jobsy_aktualne_davka(text) from public;
+grant execute on function public.jobsy_aktualne_davka(text) to anon, authenticated;
+
+create or replace function public.jobsy_aktualne_hotovo(p_token text, p_ids bigint[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.jobsy_straz_ok(p_token) then
+    raise exception 'Zakázané.' using errcode = '42501';
+  end if;
+  update public.ponuky_overenie o
+     set pocet = case when o.poslane_at is null or o.poslane_at < coalesce(j.potvrdene_at, j.created_at) then 1 else o.pocet + 1 end,
+         poslane_at = now()
+    from public.jobs j
+   where j.id = o.job_id and o.job_id = any (coalesce(p_ids, '{}'));
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.jobsy_aktualne_hotovo(text, bigint[]) from public;
+grant execute on function public.jobsy_aktualne_hotovo(text, bigint[]) to anon, authenticated;
+
+-- odpoveď z e-mailu (/api/aktualna): p_ano null = len ukáž stav, true = platí, false = stiahnuť z webu
+create or replace function public.jobsy_aktualna(p_t uuid, p_ano boolean default null) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare j record;
+begin
+  select x.id, x.title, x.city, x.company_name, x.active into j
+    from public.ponuky_overenie o join public.jobs x on x.id = o.job_id where o.tok = p_t for update of x;
+  if not found then return null; end if;
+  if p_ano and j.active then
+    update public.jobs set potvrdene_at = now() where id = j.id;
+  elsif p_ano = false and j.active then
+    update public.jobs set active = false where id = j.id;
+  end if;
+  return jsonb_build_object('id', j.id, 'title', j.title, 'city', j.city, 'firma', j.company_name, 'bola', j.active,
+    'active', case when p_ano = false then false else j.active end,
+    'cakaju', (select count(*) from public.applications a where a.job_id = j.id and a.status = 'wait'));
+end $$;
+revoke all on function public.jobsy_aktualna(uuid, boolean) from public;
+grant execute on function public.jobsy_aktualna(uuid, boolean) to anon, authenticated;
+
+-- f) zmazanie vlastného účtu: to isté, čo pri zmazaní administrátorom, ale len pre seba
+create or replace function public.jobsy_zmaz_moj_ucet() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid(); r text; e text;
+begin
+  if uid is null then raise exception 'Prihlás sa.'; end if;
+  select role into r from public.profiles where id = uid;
+  if r = 'admin' then raise exception 'Účet administrátora sa takto zmazať nedá.'; end if;
+  if exists (select 1 from public.skusky_rez z join public.skusky s on s.id = z.skuska_id
+              where s.company_id = uid and not s.zrusena and s.koniec > now()) then
+    raise exception 'Máte rezervované skúšobné zmeny. Najprv ich v Moje ponuky zrušte, aby ľudia neprišli zbytočne.';
+  end if;
+  if exists (select 1 from public.skusky_rez z join public.skusky s on s.id = z.skuska_id
+              where z.worker_id = uid and not s.zrusena and s.koniec > now()) then
+    raise exception 'Máš rezervovanú skúšobnú zmenu. Najprv ju zruš, aby na teba firma nečakala.';
+  end if;
+  select lower(email) into e from auth.users where id = uid;
+  if e is not null then delete from public.odbery where lower(email) = e; end if;
+  delete from public.messages where sender_id = uid or receiver_id = uid;
+  delete from public.applications
+   where worker_id = uid or job_id in (select id from public.jobs where company_id = uid);
+  delete from public.jobs where company_id = uid;
+  delete from public.profiles where id = uid;
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.jobsy_zmaz_moj_ucet() from public, anon;
+grant execute on function public.jobsy_zmaz_moj_ucet() to authenticated;

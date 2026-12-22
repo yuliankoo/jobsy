@@ -77,6 +77,31 @@ function pripomienka(c) {
   };
 }
 
+/* „Je ponuka ešte aktuálna?“ — jeden e-mail firme so všetkými ponukami, ktoré 30 dní nepotvrdila.
+   Tlačidlá vedú na /api/aktualna, tam sa odpoveď ešte potvrdí (skenery odkazov v pošte tak nič nezmenia). */
+function aktualne(c) {
+  const p = c.ponuky || [], n = p.length, u = (x, o) => `${WEB}/api/aktualna?t=${x.tok}&o=${o}`;
+  const rokom = d => new Date(d).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Bratislava' });
+  const subject = n === 1 ? `Je ponuka „${p[0].title}“ ešte aktuálna?`
+    : n <= 4 ? `Sú vaše ${n} ponuky na Jobsy ešte aktuálne?` : `Je vašich ${n} ponúk na Jobsy ešte aktuálnych?`;
+  const odhl = c.tok ? WEB + '/api/odhlasit?e=' + c.tok : '';
+  const html = E.obal({
+    stitok: 'Vaše ponuky', nadpis: subject,
+    telo: E.odsek('Keď ponuku potvrdíte, uchádzači to pri nej uvidia. Ak je miesto už obsadené, stiahnite ju a nebudú vám písať zbytočne.') +
+      p.map(x => `<div style="margin-top:18px;padding-top:16px;border-top:1px solid ${E.FARBA.okraj}">
+    <a href="${WEB}/ponuka/${x.id}" style="color:${E.FARBA.biela};font-size:17px;font-weight:700;text-decoration:none;line-height:1.35">${esc(x.title)}</a>
+    <div style="color:${E.FARBA.tlmena};font-size:14px;margin-top:4px">${esc([x.city, 'na webe od ' + rokom(x.od)].filter(Boolean).join(', '))}</div>
+    ${E.dvojica(['Áno, platí', u(x, 'ano')], ['Stiahnuť z webu', u(x, 'nie')])}</div>`).join(''),
+    preco: 'Pýtame sa, keď ponuka 30 dní nebola potvrdená ani upravená, a ak neodpoviete, ešte raz po týždni. Sami ju z webu nestiahneme.',
+    pata: odhl ? [['Vypnúť e-mailové upozornenia', odhl]] : []
+  });
+  const text = `${subject}\n\n` + p.map(x => `${x.title}${x.city ? ', ' + x.city : ''} (na webe od ${rokom(x.od)})\nÁno, platí: ${u(x, 'ano')}\nStiahnuť z webu: ${u(x, 'nie')}`).join('\n\n') +
+    `\n\nAk neodpoviete, ponuku sami z webu nestiahneme.\n` + (odhl ? `Vypnúť e-mailové upozornenia: ${odhl}\n` : '');
+  const m = { from: 'Jobsy.sk <info@jobsy.sk>', to: [c.email], reply_to: 'info@jobsy.sk', subject, html, text };
+  if (odhl) m.headers = E.odhlasenie(odhl);
+  return m;
+}
+
 const kluc = () => (process.env.RESEND_API_KEY || '').replace(/\s+/g, '');
 
 async function posli(mail, idem) {
@@ -115,6 +140,23 @@ async function rannePripomienky(tajne, nanecisto) {
   return { firiem: zoz.length, odoslane: Math.min(100, zoz.length) };
 }
 
+async function ranneAktualne(tajne, nanecisto) {
+  const l = await rpc('jobsy_aktualne_davka', { p_token: tajne });
+  const zoz = (Array.isArray(l) ? l : []).slice(0, 100);
+  const ponuk = zoz.reduce((s, c) => s + c.ponuky.length, 0);
+  if (nanecisto) return { firiem: zoz.length, ponuk, ukazka: zoz.slice(0, 10).map(c => ({ komu: c.email.replace(/^(.).*@/, '$1…@'), ponuky: c.ponuky.map(p => p.id) })) };
+  if (!zoz.length || !kluc()) return { firiem: zoz.length, odoslane: 0 };
+  const ids = zoz.flatMap(c => c.ponuky.map(p => p.id));
+  const r = await fetch('https://api.resend.com/emails/batch', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + kluc(), 'Content-Type': 'application/json', 'Idempotency-Key': 'aktualne-' + new Date().toISOString().slice(0, 10) },
+    body: JSON.stringify(zoz.map(aktualne))
+  });
+  if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  await rpc('jobsy_aktualne_hotovo', { p_token: tajne, p_ids: ids });
+  return { firiem: zoz.length, ponuk, odoslane: zoz.length };
+}
+
 /* ukážka pre admina: všetky tri e-maily s vymyslenými údajmi, len na jeho vlastnú adresu */
 async function ukazka(email) {
   const tok = '00000000-0000-4000-8000-000000000000';
@@ -125,6 +167,7 @@ async function ukazka(email) {
     pripomienka({ email, tok, pocet: 2, lehota: zajtra, zoznam: [{ kto: 'Anonymný uchádzač', pozicia: 'Barista — víkendy', lehota: zajtra },
       { kto: 'Eva Malá', pozicia: 'Skladník', lehota: pozajtra }] })
   ];
+  maily.push(aktualne({ email, tok, ponuky: [{ id: 12, title: 'Barista — víkendy (ukážka)', city: 'Bratislava', od: new Date(Date.now() - 45 * 864e5).toISOString(), tok }] }));
   const STRAZ = require('./straz'), SURNE = require('./surne');
   const ted = new Date().toISOString();
   maily.push(STRAZ.email({ id: 0, token: tok, email, meno: 'Admin', cat: 'Gastro', city: 'Bratislava', km: 30, typ: '', q: '' }, [
@@ -145,4 +188,4 @@ async function ukazka(email) {
   return maily.length;
 }
 
-module.exports = { poUdalosti, rannePripomienky, ukazka, sprava, prihlaska, pripomienka };
+module.exports = { aktualne, ranneAktualne, poUdalosti, rannePripomienky, ukazka, sprava, prihlaska, pripomienka };

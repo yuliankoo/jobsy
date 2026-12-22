@@ -37,9 +37,9 @@ function obal({ stitok, stitokZlty, nadpis, pod, telo, tlacidlo, odkaz, druhy, p
   <h1 style="margin:8px 0 ${pod ? '6px' : '10px'};color:${FARBA.biela};font-size:21px;line-height:1.35">${esc(nadpis)}</h1>
   ${pod ? `<div style="color:${FARBA.tlmena};font-size:14px;margin-bottom:6px">${esc(pod)}</div>` : ''}
   ${telo}
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="${FARBA.zlta}" style="border-radius:100px">
+  ${tlacidlo ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="${FARBA.zlta}" style="border-radius:100px">
     <a href="${odkaz}" style="display:inline-block;padding:13px 24px;color:#0A0A14;font-size:15px;font-weight:700;text-decoration:none">${esc(tlacidlo)}</a>
-  </td></tr></table>
+  </td></tr></table>` : ''}
   ${druhy ? `<div style="margin-top:12px"><a href="${druhy[1]}" style="color:${FARBA.tlmena};font-size:13px">${esc(druhy[0])}</a></div>` : ''}
 </td></tr>
 <tr><td style="padding:18px 6px;color:${FARBA.pata};font-size:12px;line-height:1.6">
@@ -48,7 +48,13 @@ function obal({ stitok, stitokZlty, nadpis, pod, telo, tlacidlo, odkaz, druhy, p
 </table></td></tr></table></body></html>`;
 }
 
+/* dve tlačidlá vedľa seba (áno / nie), na úzkom displeji pod sebou */
+const dvojica = (a, b) => `<div style="margin-top:12px">
+    <a href="${a[1]}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 22px;border-radius:100px;background:${FARBA.zlta};color:#0A0A14;font-size:15px;font-weight:700;text-decoration:none">${esc(a[0])}</a>
+    <a href="${b[1]}" style="display:inline-block;margin:0 0 8px;padding:11px 21px;border-radius:100px;border:1px solid ${FARBA.tlmena};color:${FARBA.biela};font-size:15px;font-weight:700;text-decoration:none">${esc(b[0])}</a>
+  </div>`;
+
 /* hlavičky pre „odhlásiť jedným klikom“ (Gmail, Outlook) */
 const odhlasenie = url => ({ 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
 
-module.exports = { obal, ponuka, odsek, citat, zlte, odhlasenie, FARBA };
+module.exports = { obal, ponuka, odsek, citat, zlte, dvojica, odhlasenie, FARBA };

@@ -194,13 +194,18 @@ module.exports = async (req, res) => {
   try { pripomienky = await UPOZ.rannePripomienky(tajne, nanecisto); }
   catch (e) { pripomienky = { chyba: e.message.slice(0, 200) }; }
 
+  /* firmám raz za 30 dní: je ponuka ešte aktuálna? (samostatne) */
+  let aktualne;
+  try { aktualne = await UPOZ.ranneAktualne(tajne, nanecisto); }
+  catch (e) { aktualne = { chyba: e.message.slice(0, 200) }; }
+
   /* odbery bez registrácie (samostatne — chyba tu neovplyvní strážcov ani pripomienky) */
   let bezUctu;
   try { bezUctu = await odbery(tajne, kluc, nanecisto); }
   catch (e) { bezUctu = { chyba: e.message.slice(0, 200) }; }
 
   if (nanecisto) {
-    return json(res, 200, { nanecisto: true, pripomienky, bezUctu, strazcov: alerts.length, novychPonuk: jobs.length,
+    return json(res, 200, { nanecisto: true, pripomienky, aktualne, bezUctu, strazcov: alerts.length, novychPonuk: jobs.length,
       emailov: posli.length, ukazka: posli.slice(0, 5).map(p => ({ komu: p.a.email.replace(/^(.).*@/, '$1…@'), predmet: p.mail.subject, ponuk: p.n })) });
   }
 
@@ -222,7 +227,7 @@ module.exports = async (req, res) => {
   }
   try { if (hotove.length) await rpc('jobsy_straz_hotovo', { p_token: tajne, p_ids: hotove }); }
   catch (e) { chyby.push(e.message); }
-  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby, pripomienky, bezUctu });
+  return json(res, chyby.length ? 207 : 200, { strazcov: alerts.length, novychPonuk: jobs.length, odoslane, bezNovych: bezNovych.length, chyby, pripomienky, aktualne, bezUctu });
 };
 module.exports.sedi = sedi;
 module.exports.email = email;
