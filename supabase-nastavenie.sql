@@ -2111,3 +2111,50 @@ begin
 end $$;
 revoke all on function public.jobsy_dokonci_ucet(text, text, text) from public, anon;
 grant execute on function public.jobsy_dokonci_ucet(text, text, text) to authenticated;
+
+-- ============================================================
+-- 23) Peňaženka brigádnika: hodiny podľa zákonných limitov
+--     druh = 'zmena'   → odpracované hodiny v konkrétny deň (bez sumy)
+--     druh = 'vyplata' → zárobok; za_mesiac hovorí, za ktorý mesiac sú hodiny
+--     penazenka_dohody → odkedy dokedy platí dohoda (priemer 20 h týždenne sa ráta za celú dohodu)
+-- ============================================================
+alter table public.penazenka alter column suma drop not null;
+alter table public.penazenka add column if not exists druh text not null default 'vyplata';
+alter table public.penazenka add column if not exists za_mesiac date;
+alter table public.penazenka drop constraint if exists penazenka_dohoda_check;
+alter table public.penazenka add constraint penazenka_dohoda_check
+  check (dohoda in ('dobps', 'dopc', 'dovp', 'sezon', 'pp', 'zivnost', 'ine'));
+alter table public.penazenka drop constraint if exists penazenka_druh_check;
+alter table public.penazenka add constraint penazenka_druh_check check (
+  (druh = 'vyplata' and suma is not null) or
+  (druh = 'zmena' and suma is null and hodiny is not null and hodiny <= 24));
+alter table public.penazenka drop constraint if exists penazenka_za_mesiac_check;
+alter table public.penazenka add constraint penazenka_za_mesiac_check
+  check (za_mesiac is null or extract(day from za_mesiac) = 1);
+
+create table if not exists public.penazenka_dohody (
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  firma   text not null check (char_length(btrim(firma)) between 1 and 80),
+  od      date not null check (od >= date '2020-01-01'),
+  do_dna  date not null,
+  primary key (user_id, firma),
+  constraint penazenka_dohody_trvanie check (do_dna >= od and do_dna <= (od + interval '12 months')::date)
+);
+alter table public.penazenka_dohody enable row level security;
+drop policy if exists penazenka_dohody_own on public.penazenka_dohody;
+create policy penazenka_dohody_own on public.penazenka_dohody for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke all on public.penazenka_dohody from anon, authenticated;
+grant select, insert, update, delete on public.penazenka_dohody to authenticated;
+
+create or replace function public.jobsy_dohody_limit() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if (select count(*) from public.penazenka_dohody where user_id = new.user_id) >= 100 then
+    raise exception 'Dohôd je priveľa (najviac 100).';
+  end if;
+  return new;
+end $$;
+drop trigger if exists penazenka_dohody_limit on public.penazenka_dohody;
+create trigger penazenka_dohody_limit before insert on public.penazenka_dohody
+  for each row execute function public.jobsy_dohody_limit();

@@ -543,7 +543,8 @@ img,svg,video,canvas{max-width:100%}
   .tgl{width:34px;height:34px}
   .uchip{gap:.45rem;font-size:10px;min-width:0}
   .uchip .nm{max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .uchip .role{font-size:9.5px}
+  .uchip .role{font-size:9.5px;white-space:nowrap;letter-spacing:.04em}
+  .uchip .nm{max-width:24vw}
   .uchip .out{width:34px;height:34px;justify-content:center;border:1px solid var(--rule);border-radius:50%;
     text-decoration:none;color:var(--paper)}
   .uchip .out svg{display:block}
@@ -967,9 +968,39 @@ img,svg,video,canvas{max-width:100%}
 .pen-fr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;align-items:end}
 .pen-z .tbl td,.pen-z .tbl th{white-space:nowrap}
 .pen-zdroj{margin:.8rem 0 0}
+.pen-za{display:block;color:var(--mute);font-size:.78rem}
+.hod{margin-bottom:1rem}
+.hod-t{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:12px;background:var(--panel2)}
+.hod-t button{padding:.5rem .8rem;border-radius:9px;font-size:.84rem;font-weight:500;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
+.hod-t button:hover{color:var(--paper)}
+.hod-t button.on{background:var(--paper);color:var(--bg)}
+.hod-f{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .8rem;margin:.55rem 0 1rem;font-size:.9rem;color:var(--mute)}
+.hod-f b{color:var(--paper);font-weight:600}
+.hod-f select{width:auto;max-width:100%;padding:.4rem .7rem;font-size:.88rem}
+.hod-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem}
+.hod-d{display:flex;flex-direction:column;gap:.55rem;padding:1rem 1.1rem;border-radius:16px;border:1px solid var(--rule);background:var(--panel2)}
+.hod-n{font-size:.88rem;color:var(--mute)}
+.hod-c{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.hod-c small{font-size:.5em;font-weight:600;letter-spacing:-.02em;color:var(--mute)}
+.hod-p{font-size:.86rem;line-height:1.45;color:var(--mute)}
+.hod-p b{color:var(--sun);font-weight:600}
+.hod-d.zle .hod-c,.hod-d.zle .hod-p{color:var(--bad)}
+.hod-d.nad .hod-p{color:var(--sun)}
+.hod-cta .btn{align-self:flex-start;margin-top:auto}
+.hod-v{margin:1rem 0 0;font-size:1rem;line-height:1.55}
+.hod-v b{color:var(--sun);font-weight:600;white-space:nowrap}
+.hod>.hint{margin:.8rem 0 0}
+:root[data-theme="light"] .hod-p b,:root[data-theme="light"] .hod-v b,:root[data-theme="light"] .pen-p b,:root[data-theme="light"] .hod-d.nad .hod-p{color:#8A5A00}
+.pen-fr.dva{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hod-e{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:.7rem;align-items:end;margin:0 0 1rem;padding:1rem;border:1px solid var(--rule);border-radius:16px}
+.hod-e label{margin-top:0}
+.hod-b{display:flex;gap:.4rem}
+@media(max-width:900px){.hod-e{grid-template-columns:1fr 1fr}.hod-e>div:first-child,.hod-e .hod-b{grid-column:1/-1}}
+@media(max-width:620px){.hod-g{grid-template-columns:1fr}.hod-t{width:100%}.hod-t button{flex:1 1 auto;padding:.6rem .5rem}.hod-d{gap:.45rem;padding:.85rem 1rem}}
 @media(max-width:760px){
   .pen-fr{grid-template-columns:1fr 1fr}
   .pen-fr>div:first-child{grid-column:1/-1}
+  .pen-fr.dva>div:first-child{grid-column:auto}
   .pen-z .tbl td,.pen-z .tbl th{white-space:normal}
 }
 /* firma: skúšobné zmeny a súrne pri ponuke */
@@ -3829,6 +3860,72 @@ try{
 const uaOn=()=>LANG!=='sk'&&(!me||me.role==='worker');   /* preklad je zapnutý (EN alebo UA) */
 const domovUrl=()=>uaOn()?(LANG==='uk'?'index-ua.html':'index-en.html'):'index.html';
 const UK={
+ /* hodiny v peňaženke */
+ 'Tento týždeň':'Цього тижня',
+ 'tento mesiac':'цього місяця',
+ 'Tento mesiac':'Цього місяця',
+ 'Tento rok':'Цього року',
+ 'Zapisuj si hodiny a zárobky z brigád. Uvidíš, koľko hodín ešte môžeš robiť, a postrážime ti odvodovú úľavu aj daňové priznanie.':'Записуйте години та заробіток з підробітків. Ви побачите, скільки годин ще можете працювати, а ми простежимо за пільгою на внески та податковою декларацією.',
+ 'Koľko hodín môžeš robiť':'Скільки годин ви можете працювати',
+ 'študentská':'студентська',
+ 'sezónna':'сезонна',
+ 'Ešte môžeš':'Ще можна',
+ 'Nad priemerom. V inom týždni rob menej.':'Вище середнього. В інший тиждень працюйте менше.',
+ 'Nad zákonným limitom.':'Понад законний ліміт.',
+ 'Nad priemerom na mesiac.':'Вище середнього на місяць.',
+ 'Týždenný limit táto dohoda nemá.':'Тижневого ліміту ця угода не має.',
+ 'Do konca roka to vychádza na':'До кінця року виходить приблизно',
+ 'mesačne':'на місяць',
+ 'mesačne.':'на місяць.',
+ 'Ročný limit je vyčerpaný.':'Річний ліміт вичерпано.',
+ 'Celá dohoda':'Уся угода',
+ 'Zostáva':'Залишилося',
+ 'Zadaj, odkedy dokedy platí, a povieme ti presne, koľko hodín ešte môžeš odrobiť.':'Вкажіть, з якої по яку дату діє угода, і ми точно скажемо, скільки годин ще можна відпрацювати.',
+ 'Zadať dátumy':'Вказати дати',
+ 'Do konca dohody môžeš robiť aj':'До кінця угоди можна працювати навіть',
+ 'týždenne a limit neprekročíš.':'на тиждень і не перевищити ліміт.',
+ 'Do konca dohody môžeš robiť priemerne':'До кінця угоди можна працювати в середньому',
+ 'týždenne, teda asi':'на тиждень, тобто близько',
+ 'Doteraz máš priemer':'Поки що ваш середній показник',
+ 'týždenne.':'на тиждень.',
+ 'Dohoda sa začína':'Угода починається',
+ 'Dohoda sa skončila':'Угода закінчилася',
+ 'Priemer bol':'Середній показник був',
+ 'Študent môže robiť najviac 20 hodín týždenne v priemere za celú dobu dohody. Cez prázdniny teda aj viac, napríklad 40, ak to inokedy vyrovná.':'Студент може працювати щонайбільше 20 годин на тиждень у середньому за весь час угоди. Тож на канікулах можна й більше, наприклад 40, якщо вирівняти це в інший час.',
+ 'Najviac 10 hodín každý týždeň. Tu sa priemer neráta, viac nesmieš ani v jednom týždni.':'Щонайбільше 10 годин кожного тижня. Тут середнє не рахується, перевищувати не можна в жодному тижні.',
+ 'Najviac 350 hodín za kalendárny rok u jedného zamestnávateľa. U iného sa ráta zvlášť.':'Щонайбільше 350 годин за календарний рік в одного роботодавця. В іншого рахується окремо.',
+ 'Najviac 520 hodín za kalendárny rok a v priemere najviac 40 hodín týždenne.':'Щонайбільше 520 годин за календарний рік і в середньому не більше 40 годин на тиждень.',
+ 'Za 24 hodín najviac 12 hodín, do 18 rokov najviac 8.':'За 24 години щонайбільше 12 годин, до 18 років щонайбільше 8.',
+ 'Platí od':'Діє з',
+ 'Platí do':'Діє до',
+ 'Zmeniť':'Змінити',
+ 'Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty.':'Записуйте зміни та виплати. Ми стежимо за годинами, пільгою на внески та межею для податкової декларації. Дані бачите лише ви.',
+ 'Zapísať':'Записати',
+ 'Čo chceš zapísať':'Що хочете записати',
+ 'Odpracované hodiny':'Відпрацьовані години',
+ 'Výplata':'Виплата',
+ 'Deň':'День',
+ '6 alebo 8–14':'6 або 8–14',
+ 'napr. 46':'напр. 46',
+ 'Za mesiac':'За місяць',
+ 'Zapísať hodiny':'Записати години',
+ 'Pridať výplatu':'Додати виплату',
+ 'Hodiny a výplaty':'Години та виплати',
+ 'Zobraziť všetky':'Показати всі',
+ 'Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.':'За цей рік ще нічого. Запишіть першу зміну або виплату вище.',
+ 'Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.':'Орієнтовний огляд за вашими даними. Суми вказуйте брутто (до внесків). Ліміти: Трудовий кодекс Словаччини (години), Соціальна страхова компанія та Фінансове управління СР.',
+ 'Najprv zapíš výplatu s typom „Dohoda o brigádnickej práci študentov“.':'Спочатку запишіть виплату з типом «Угода про студентський підробіток».',
+ 'Dohoda o pracovnej činnosti na sezónnu prácu':'Угода про сезонну роботу',
+ 'Napíš, s ktorou firmou máš dohodu.':'Напишіть, з якою компанією у вас угода.',
+ 'Vyplň, odkedy dokedy dohoda platí.':'Вкажіть, з якої по яку дату діє угода.',
+ 'Koniec dohody je pred jej začiatkom.':'Кінець угоди раніше за її початок.',
+ 'Študentská dohoda môže trvať najviac 12 mesiacov.':'Студентська угода може тривати щонайбільше 12 місяців.',
+ 'Dátumy dohody sú uložené':'Дати угоди збережено',
+ 'Hodiny napíš číslom, napr. 6 alebo 5,5, alebo ako čas 8–14.':'Години напишіть числом, напр. 6 або 5,5, або як час 8–14.',
+ 'Napíš, v ktorej firme si robil(a).':'Напишіть, у якій компанії ви працювали.',
+ 'Zapísané. Pozor, na dohodu sa smie robiť najviac 12 hodín za 24 hodín, do 18 rokov najviac 8.':'Записано. Увага: за угодою можна працювати щонайбільше 12 годин за 24 години, до 18 років щонайбільше 8.',
+ 'Hodiny sú zapísané':'Години записано',
+ 'Výplata je zapísaná':'Виплату записано',
  /* Google a Apple */
  'Otváram tvoj účet…':'Відкриваємо ваш акаунт…',
  'Trvá to dlhšie ako zvyčajne. Skontroluj internet.':'Це триває довше, ніж зазвичай. Перевірте інтернет.',
@@ -3973,6 +4070,72 @@ const UK_PAT=[
 const UK_JEDN=[[/€ \/ mes\b/g,'€ / міс'],[/€ \/ h\b/g,'€ / год'],[/€ \/ deň\b/g,'€ / день'],[/€ jednorazovo/g,'€ разово'],
   [/\+ provízia\b/g,'+ комісія'],[/\+ príplatky\b/g,'+ надбавки'],[/\+ prémie\b/g,'+ премії'],[/\bod (?=\d)/g,'від ']];
 const EN={
+ /* hodiny v peňaženke */
+ 'Tento týždeň':'This week',
+ 'tento mesiac':'this month',
+ 'Tento mesiac':'This month',
+ 'Tento rok':'This year',
+ 'Zapisuj si hodiny a zárobky z brigád. Uvidíš, koľko hodín ešte môžeš robiť, a postrážime ti odvodovú úľavu aj daňové priznanie.':'Log your hours and pay from temporary jobs. You’ll see how many hours you can still work, and we’ll watch your contribution allowance and tax return limit.',
+ 'Koľko hodín môžeš robiť':'How many hours you can work',
+ 'študentská':'student',
+ 'sezónna':'seasonal',
+ 'Ešte môžeš':'You can still work',
+ 'Nad priemerom. V inom týždni rob menej.':'Above the average. Work less in another week.',
+ 'Nad zákonným limitom.':'Above the legal limit.',
+ 'Nad priemerom na mesiac.':'Above the monthly average.',
+ 'Týždenný limit táto dohoda nemá.':'This agreement has no weekly limit.',
+ 'Do konca roka to vychádza na':'Until the end of the year that’s about',
+ 'mesačne':'a month',
+ 'mesačne.':'a month.',
+ 'Ročný limit je vyčerpaný.':'The yearly limit is used up.',
+ 'Celá dohoda':'Whole agreement',
+ 'Zostáva':'Remaining',
+ 'Zadaj, odkedy dokedy platí, a povieme ti presne, koľko hodín ešte môžeš odrobiť.':'Enter when it starts and ends and we’ll tell you exactly how many hours you can still work.',
+ 'Zadať dátumy':'Enter dates',
+ 'Do konca dohody môžeš robiť aj':'Until the agreement ends you can work up to',
+ 'týždenne a limit neprekročíš.':'a week and stay within the limit.',
+ 'Do konca dohody môžeš robiť priemerne':'Until the agreement ends you can work on average',
+ 'týždenne, teda asi':'a week, so about',
+ 'Doteraz máš priemer':'Your average so far is',
+ 'týždenne.':'a week.',
+ 'Dohoda sa začína':'The agreement starts on',
+ 'Dohoda sa skončila':'The agreement ended on',
+ 'Priemer bol':'The average was',
+ 'Študent môže robiť najviac 20 hodín týždenne v priemere za celú dobu dohody. Cez prázdniny teda aj viac, napríklad 40, ak to inokedy vyrovná.':'A student can work at most 20 hours a week on average over the whole agreement. So in the holidays it can be more, for example 40, if you balance it out at other times.',
+ 'Najviac 10 hodín každý týždeň. Tu sa priemer neráta, viac nesmieš ani v jednom týždni.':'At most 10 hours every week. There is no averaging here, you can’t go over in any single week.',
+ 'Najviac 350 hodín za kalendárny rok u jedného zamestnávateľa. U iného sa ráta zvlášť.':'At most 350 hours per calendar year with one employer. Another employer is counted separately.',
+ 'Najviac 520 hodín za kalendárny rok a v priemere najviac 40 hodín týždenne.':'At most 520 hours per calendar year and at most 40 hours a week on average.',
+ 'Za 24 hodín najviac 12 hodín, do 18 rokov najviac 8.':'At most 12 hours in any 24 hours, or 8 if you’re under 18.',
+ 'Platí od':'Starts on',
+ 'Platí do':'Ends on',
+ 'Zmeniť':'Change',
+ 'Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty.':'Log your shifts and pay. We watch your hours, contribution allowance and the tax return limit. Only you can see this.',
+ 'Zapísať':'Add an entry',
+ 'Čo chceš zapísať':'What do you want to add',
+ 'Odpracované hodiny':'Hours worked',
+ 'Výplata':'Pay',
+ 'Deň':'Day',
+ '6 alebo 8–14':'6 or 8–14',
+ 'napr. 46':'e.g. 46',
+ 'Za mesiac':'For month',
+ 'Zapísať hodiny':'Save hours',
+ 'Pridať výplatu':'Add pay',
+ 'Hodiny a výplaty':'Hours and pay',
+ 'Zobraziť všetky':'Show all',
+ 'Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.':'Nothing for this year yet. Add your first shift or pay above.',
+ 'Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.':'An approximate overview from the numbers you enter. Enter gross amounts (before contributions). Limits: Slovak Labour Code (hours), Social Insurance Agency and Financial Administration of the SR.',
+ 'Najprv zapíš výplatu s typom „Dohoda o brigádnickej práci študentov“.':'First add pay with the type “Student work agreement”.',
+ 'Dohoda o pracovnej činnosti na sezónnu prácu':'Seasonal work agreement',
+ 'Napíš, s ktorou firmou máš dohodu.':'Enter the company you have the agreement with.',
+ 'Vyplň, odkedy dokedy dohoda platí.':'Fill in when the agreement starts and ends.',
+ 'Koniec dohody je pred jej začiatkom.':'The agreement ends before it starts.',
+ 'Študentská dohoda môže trvať najviac 12 mesiacov.':'A student agreement can last at most 12 months.',
+ 'Dátumy dohody sú uložené':'Agreement dates saved',
+ 'Hodiny napíš číslom, napr. 6 alebo 5,5, alebo ako čas 8–14.':'Enter hours as a number, e.g. 6 or 5.5, or as a time range 8–14.',
+ 'Napíš, v ktorej firme si robil(a).':'Enter the company you worked for.',
+ 'Zapísané. Pozor, na dohodu sa smie robiť najviac 12 hodín za 24 hodín, do 18 rokov najviac 8.':'Saved. Note: under an agreement you may work at most 12 hours in 24 hours, or 8 if under 18.',
+ 'Hodiny sú zapísané':'Hours saved',
+ 'Výplata je zapísaná':'Pay saved',
  /* Google a Apple */
  'Otváram tvoj účet…':'Opening your account…',
  'Trvá to dlhšie ako zvyčajne. Skontroluj internet.':'This is taking longer than usual. Check your internet connection.',
@@ -4164,14 +4327,64 @@ window.act.jazyk=jazykPrepni;
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penErr:'',penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
+  pen:null,penUl:null,penDoh:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{}};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */
 const PEN_LIM={2025:{ul:200,dp:2876.90},2026:{ul:200,dp:2983.37},2027:{ul:300,dp:3099.81}};
+/* HODINY-ZAČIATOK — limity hodín na dohodu podľa Zákonníka práce (znenie účinné v roku 2026):
+   § 227 ods. 2 študenti 20 h týždenne v priemere za celú dobu dohody (najviac 12 mesiacov),
+   § 228a dohoda o pracovnej činnosti 10 h týždenne, na sezónnu prácu 520 h za rok a v priemere 40 h týždenne,
+   § 226 dohoda o vykonaní práce 350 h za rok u jedného zamestnávateľa,
+   § 223 najviac 12 h za 24 hodín, do 18 rokov 8 h. */
+const HOD_LIM={dobps:{t:20,priem:true},dopc:{t:10},dovp:{r:350},sezon:{t:40,priem:true,r:520}};
+const hodS=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hodD=x=>new Date(x+'T12:00:00');
+const hodDni=(a,b)=>Math.round((hodD(b)-hodD(a))/864e5)+1;
+/* zapísané zmeny a hodiny z výplaty za ten istý mesiac sú tie isté hodiny → nesčítavame ich, platí väčšie číslo */
+function hodMesiac(z,ym,od,doo){
+  let zm=0,vy=0;
+  z.forEach(r=>{if(!r.hodiny)return;const d=String(r.datum);
+    if(r.druh==='zmena'){if(d.slice(0,7)===ym&&(!od||d>=od)&&(!doo||d<=doo))zm+=r.hodiny;}
+    else if(String(r.za_mesiac||d).slice(0,7)===ym)vy+=r.hodiny;});
+  return Math.round(Math.max(zm,vy)*10)/10;
+}
+function hodObdobie(z,od,doo){
+  let s=0,[y,m]=od.slice(0,7).split('-').map(Number);const k=doo.slice(0,7);
+  for(let i=0;i<40;i++){const ym=y+'-'+String(m).padStart(2,'0');if(ym>k)break;s+=hodMesiac(z,ym,od,doo);if(++m>12){m=1;y++;}}
+  return Math.round(s*10)/10;
+}
+/* typ dohody, záznamy tejto firmy a typu, dnešok, {od,do} dohody alebo null */
+function hodPlan(typ,z,dnes,doh){
+  const L=HOD_LIM[typ],d=hodS(dnes),y=dnes.getFullYear(),po=new Date(y,dnes.getMonth(),dnes.getDate()-((dnes.getDay()+6)%7),12),
+    ne=new Date(po.getFullYear(),po.getMonth(),po.getDate()+6,12),a=hodS(po),b=hodS(ne);
+  const o={tyz:Math.round(z.filter(r=>r.druh==='zmena'&&r.hodiny&&r.datum>=a&&r.datum<=b).reduce((s,r)=>s+r.hodiny,0)*10)/10,tyzMax:L.t||0,
+    mes:hodMesiac(z,d.slice(0,7)),mesMax:L.t?Math.floor(L.t*new Date(y,dnes.getMonth()+1,0).getDate()/7):0,
+    rok:hodObdobie(z,y+'-01-01',y+'-12-31'),rokMax:L.r||0};
+  if(o.rokMax){o.rokZost=Math.max(0,Math.round((o.rokMax-o.rok)*10)/10);o.rokMes=Math.floor(Math.min(o.rokZost,o.rokZost/(12-dnes.getMonth())));}
+  if(L.priem&&!L.r&&doh&&doh.od&&doh.do){
+    const dni=hodDni(doh.od,doh.do),x={max:Math.floor(L.t*dni/7),odrob:hodObdobie(z,doh.od,doh.do)};
+    x.zost=Math.round((x.max-x.odrob)*10)/10;x.stav=d<doh.od?'pred':d>doh.do?'po':'plati';
+    const t=Math.max(1,hodDni(d<doh.od?doh.od:d,doh.do)/7),tz=Math.max(0,x.zost)/t;
+    x.nestihne=tz>40;x.tyz=Math.floor(Math.min(40,tz)*2+.1)/2;x.mes=Math.floor(Math.min(Math.max(0,x.zost),Math.min(40,tz)*30.4/7));
+    if(x.stav==='plati')x.priemer=Math.round(x.odrob/Math.max(1,hodDni(doh.od,d)/7)*10)/10;
+    if(x.stav==='po')x.priemer=Math.round(x.odrob/(dni/7)*10)/10;
+    o.doh=x;
+  }
+  return o;
+}
+/* „6“, „5,5“, „5:30“ aj „8–14“ alebo „7:30-15:00“ */
+function hodCitaj(t){
+  t=String(t||'').trim().replace(',','.').replace(/\s*h(od\S*)?\.?$/i,'');
+  let m=/^(\d{1,2})(?::(\d{2}))?\s*(?:-|–|—|do)\s*(\d{1,2})(?::(\d{2}))?$/.exec(t);
+  if(m){const a=+m[1]*60+(+m[2]||0),b=+m[3]*60+(+m[4]||0);if(a>1440||b>1440||(+m[2]||0)>59||(+m[4]||0)>59)return null;return Math.round(((b-a+1440)%1440)/6)/10||null;}
+  if(m=/^(\d{1,3}):(\d{2})$/.exec(t))return +m[2]<60?Math.round((+m[1]+m[2]/60)*10)/10:null;
+  return /^\d{1,3}(\.\d+)?$/.test(t)?Math.round(parseFloat(t)*10)/10||null:null;
+}
+/* HODINY-KONIEC */
 const PEN_DOH=[['dobps','Dohoda o brigádnickej práci študentov'],['dopc','Dohoda o pracovnej činnosti'],
-  ['dovp','Dohoda o vykonaní práce'],['pp','Pracovný pomer'],['zivnost','Živnosť'],['ine','Iné']];
-const PEN_DOH_KR={dobps:'DoBPŠ',dopc:'DoPČ',dovp:'DoVP',pp:'PP',zivnost:'živnosť',ine:'iné'};
+  ['dovp','Dohoda o vykonaní práce'],['sezon','Dohoda o pracovnej činnosti na sezónnu prácu'],['pp','Pracovný pomer'],['zivnost','Živnosť'],['ine','Iné']];
+const PEN_DOH_KR={dobps:'DoBPŠ',dopc:'DoPČ',dovp:'DoVP',sezon:'sezónna',pp:'PP',zivnost:'živnosť',ine:'iné'};
 const fnLoc=()=>uaOn()?(LANG==='uk'?'uk-UA':'en-GB'):'sk-SK';
 const fnEur=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('sk-SK',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';};
 const fnNorm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -4182,7 +4395,7 @@ function fnTermin(z,k){
   return d+' · '+h(a)+'–'+h(b);
 }
 const fnHviezdy=n=>{n=Math.round(+n||0);return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);};
-const fnCislo=n=>String(n).replace('.',',');
+const fnCislo=n=>uaOn()&&LANG==='en'?String(n):String(n).replace('.',',');
 
 /* ---------- načítanie ---------- */
 async function fnRpc(n,a){try{const r=await sb.rpc(n,a||{});return r.error?null:r.data;}catch(e){return null;}}
@@ -4324,8 +4537,10 @@ async function loadPen(){
   if(!sb||!me||!me.real)return;
   const [a,b]=await Promise.all([sb.from('penazenka').select('*').order('datum',{ascending:false}).limit(3000),
     sb.from('penazenka_ulava').select('*')]);
+  const c=await sb.from('penazenka_dohody').select('*').then(r=>r.error?[]:r.data||[],()=>[]);
+  FN.penDoh={};c.forEach(r=>{FN.penDoh[fnNorm(r.firma)]={firma:r.firma,od:r.od,do:r.do_dna};});
   if(a.error){FN.penErr=/penazenka|schema cache|does not exist/i.test(a.error.message)?'sql':a.error.message;FN.pen=[];FN.penUl={};return;}
-  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma,hodiny:r.hodiny==null?null:+r.hodiny}));
+  FN.penErr='';FN.pen=(a.data||[]).map(r=>Object.assign({},r,{suma:+r.suma||0,druh:r.druh||'vyplata',hodiny:r.hodiny==null?null:+r.hodiny}));
   FN.penUl={};(b.data||[]).forEach(r=>{FN.penUl[r.rok]=r.firma;});
 }
 function penSuhrn(rok){
@@ -4341,14 +4556,67 @@ function penKarta(){
   if(FN.pen===null){loadPen().then(()=>{if(me&&tab==='overview'&&!modal)render();});return '';}
   if(FN.penErr==='sql')return '';
   const rok=new Date().getFullYear(),s=penSuhrn(rok);
-  const obsah=s.zaz.length&&s.L
-    ?`<span><span>Tento rok si zarobil(a)</span> <b data-nt>${fnEur(s.spolu)}</b>.
+  const vyplaty=s.zaz.filter(r=>r.druh!=='zmena').length,hv=hodVyber(),hp=hv.firma?hodPlan(hv.typ,hv.z,new Date(),hv.doh):null;
+  const hodR=hp&&(hp.mes||hp.tyz||hp.rok)?`<span>${hp.tyzMax?`<span>Tento týždeň</span> <b data-nt>${fnCislo(hp.tyz)} / ${hp.tyzMax} h</b>, <span>tento mesiac</span> <b data-nt>${fnCislo(hp.mes)} / ${hp.mesMax} h</b>.`
+    :`<span>Tento rok</span> <b data-nt>${fnCislo(hp.rok)} / ${hp.rokMax} h</b>.`}</span>`:'';
+  const obsah=(vyplaty&&s.L)||hodR
+    ?hodR+(!vyplaty||!s.L?'':`<span><span>Tento rok si zarobil(a)</span> <b data-nt>${fnEur(s.spolu)}</b>.
       ${s.spolu>s.L.dp?'<span>Prekročil(a) si hranicu pre daňové priznanie.</span>'
-        :`<span>Do hranice pre daňové priznanie ti zostáva</span> <b data-nt>${fnEur(s.L.dp-s.spolu)}</b>.`}</span>`
-    :`<span>Zapisuj si zárobky z brigád. Postrážime ti odvodovú úľavu aj hranicu, od ktorej treba podať daňové priznanie.</span>`;
+        :`<span>Do hranice pre daňové priznanie ti zostáva</span> <b data-nt>${fnEur(s.L.dp-s.spolu)}</b>.`}</span>`)
+    :`<span>Zapisuj si hodiny a zárobky z brigád. Uvidíš, koľko hodín ešte môžeš robiť, a postrážime ti odvodovú úľavu aj daňové priznanie.</span>`;
   return `<div class="panel ver-p pen-k" style="margin-bottom:1.6rem"><div class="ver-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.6"/><path d="M3 10h18M16.5 14.5h1.5"/></svg></div>
     <div class="ver-b"><b>Peňaženka brigádnika</b>${obsah}
     <div class="ver-a"><button class="btn p s" onclick="act.tab('penazenka')">Otvoriť peňaženku</button></div></div></div>`;
+}
+/* ktorú dohodu ukazujeme: vybraný typ a firma, inak posledná zapísaná */
+function hodVyber(){
+  const vs=(FN.pen||[]).filter(r=>HOD_LIM[r.dohoda]),typ=HOD_LIM[FN.hod.typ]?FN.hod.typ:(vs[0]?vs[0].dohoda:'dobps');
+  const firmy=[...new Map(vs.filter(r=>r.dohoda===typ).map(r=>[fnNorm(r.firma),r.firma])).values()];
+  if(typ==='dobps')Object.values(FN.penDoh||{}).forEach(x=>{if(!firmy.some(f=>fnNorm(f)===fnNorm(x.firma)))firmy.push(x.firma);});
+  const firma=firmy.find(f=>fnNorm(f)===fnNorm(FN.hod.firma))||firmy[0]||'';
+  return {typ,firmy,firma,z:vs.filter(r=>r.dohoda===typ&&fnNorm(r.firma)===fnNorm(firma)),doh:typ==='dobps'&&firma?FN.penDoh[fnNorm(firma)]||null:null};
+}
+function hodKarta(){
+  const v=hodVyber(),L=HOD_LIM[v.typ],o=hodPlan(v.typ,v.z,new Date(),v.doh),x=o.doh,c=fnCislo;
+  const mesiac=new Date().toLocaleDateString(fnLoc(),{month:'long'}),den=d=>hodD(d).toLocaleDateString(fnLoc());
+  const dl=(nazov,mam,max,pod,stav)=>`<div class="hod-d ${stav||''}"><span class="hod-n">${nazov}</span>
+    <b class="hod-c" data-nt>${c(mam)}<small>${max?' / '+c(max):''} h</small></b>${max?penBar(mam,max,stav==='zle'):''}<span class="hod-p">${pod}</span></div>`;
+  const este=(mam,max)=>`<span>Ešte môžeš</span> <b data-nt>${c(Math.round((max-mam)*10)/10)} h</b>`;
+  let d='',t='';
+  if(L.t){
+    d+=dl('Tento týždeň',o.tyz,o.tyzMax,o.tyz<=o.tyzMax?este(o.tyz,o.tyzMax):L.priem?'Nad priemerom. V inom týždni rob menej.':'Nad zákonným limitom.',o.tyz>o.tyzMax?(L.priem?'nad':'zle'):'');
+    d+=dl(`<span>Tento mesiac</span> <span data-nt>(${esc(mesiac)})</span>`,o.mes,o.mesMax,o.mes<=o.mesMax?este(o.mes,o.mesMax):'Nad priemerom na mesiac.',o.mes>o.mesMax?'nad':'');
+  }else{
+    d+=dl('Tento týždeň',o.tyz,0,'Týždenný limit táto dohoda nemá.');
+    d+=dl(`<span>Tento mesiac</span> <span data-nt>(${esc(mesiac)})</span>`,o.mes,0,o.rokZost?new Date().getMonth()===11?este(o.rok,o.rokMax):`<span>Do konca roka to vychádza na</span> <b data-nt>${o.rokMes} h</b> <span>mesačne</span>`:'Ročný limit je vyčerpaný.');
+  }
+  if(L.r)d+=dl(`<span>Rok</span> <span data-nt>${new Date().getFullYear()}</span>`,o.rok,o.rokMax,o.rok<=o.rokMax?este(o.rok,o.rokMax):'Nad zákonným limitom.',o.rok>o.rokMax?'zle':'');
+  else if(x)d+=dl('Celá dohoda',x.odrob,x.max,x.zost>=0?`<span>Zostáva</span> <b data-nt>${c(x.zost)} h</b>`:'Nad zákonným limitom.',x.zost<0?'zle':'');
+  else if(v.typ==='dobps')d+=`<div class="hod-d hod-cta"><span class="hod-n">Celá dohoda</span><span class="hod-p">Zadaj, odkedy dokedy platí, a povieme ti presne, koľko hodín ešte môžeš odrobiť.</span><button class="btn g s" type="button" onclick="act.hodEdit(true)">Zadať dátumy</button></div>`;
+  if(x&&x.stav==='plati'&&x.zost>0)t=`<p class="hod-v">${x.nestihne
+      ?'<span>Do konca dohody môžeš robiť aj</span> <b data-nt>40 h</b> <span>týždenne a limit neprekročíš.</span>'
+      :`<span>Do konca dohody môžeš robiť priemerne</span> <b data-nt>${c(x.tyz)} h</b> <span>týždenne, teda asi</span> <b data-nt>${x.mes} h</b> <span>mesačne.</span>`}
+      <span>Doteraz máš priemer</span> <b data-nt>${c(x.priemer)} h</b> <span>týždenne.</span></p>`;
+  else if(x&&x.stav==='pred')t=`<p class="hod-v"><span>Dohoda sa začína</span> <b data-nt>${den(v.doh.od)}</b>.</p>`;
+  else if(x&&x.stav==='po')t=`<p class="hod-v"><span>Dohoda sa skončila</span> <b data-nt>${den(v.doh.do)}</b>. <span>Priemer bol</span> <b data-nt>${c(x.priemer)} h</b> <span>týždenne.</span></p>`;
+  const PR={dobps:'Študent môže robiť najviac 20 hodín týždenne v priemere za celú dobu dohody. Cez prázdniny teda aj viac, napríklad 40, ak to inokedy vyrovná.',
+    dopc:'Najviac 10 hodín každý týždeň. Tu sa priemer neráta, viac nesmieš ani v jednom týždni.',
+    dovp:'Najviac 350 hodín za kalendárny rok u jedného zamestnávateľa. U iného sa ráta zvlášť.',
+    sezon:'Najviac 520 hodín za kalendárny rok a v priemere najviac 40 hodín týždenne.'};
+  const form=FN.hod.edit?`<form class="hod-e" onsubmit="act.hodUloz(event)">
+      <div><label for="hod-fi">Firma</label><input id="hod-fi" list="pen-firmy" maxlength="80" autocomplete="off" value="${esc(v.firma)}" placeholder="napr. Kaviareň Pod Hradom" required></div>
+      <div><label for="hod-od">Platí od</label><input id="hod-od" type="date" value="${v.doh?v.doh.od:''}" required></div>
+      <div><label for="hod-do">Platí do</label><input id="hod-do" type="date" value="${v.doh?v.doh.do:''}" required></div>
+      <div class="hod-b"><button class="btn p s" type="submit">Uložiť</button><button class="btn g s" type="button" onclick="act.hodEdit(false)">Zrušiť</button></div></form>`:'';
+  return `<section class="panel hod">
+    <div class="pen-h"><b>Koľko hodín môžeš robiť</b>
+      <div class="hod-t" role="group" aria-label="Typ zmluvy">${Object.keys(HOD_LIM).map(k=>`<button type="button" class="${k===v.typ?'on':''}" aria-pressed="${k===v.typ}" title="${esc(PEN_DOH.find(y=>y[0]===k)[1])}" onclick="act.hodTyp('${k}')">${k==='dobps'?'študentská':PEN_DOH_KR[k]}</button>`).join('')}</div></div>
+    <div class="hod-f"><span>${esc(PEN_DOH.find(y=>y[0]===v.typ)[1])}</span>${v.firmy.length>1?`<select aria-label="Firma" translate="no" onchange="act.hodFirma(this.value)">${v.firmy.map(f=>`<option value="${esc(f)}" ${f===v.firma?'selected':''}>${esc(f)}</option>`).join('')}</select>`:v.firma?`<b data-nt>${esc(v.firma)}</b>`:''}
+      ${v.doh?`<span class="hod-od"><span data-nt>${den(v.doh.od)} – ${den(v.doh.do)}</span> <button class="lnk" type="button" onclick="act.hodEdit(true)">Zmeniť</button></span>`:''}</div>
+    ${form}
+    <div class="hod-g">${d}</div>${t}
+    <p class="hint">${PR[v.typ]} <span>Za 24 hodín najviac 12 hodín, do 18 rokov najviac 8.</span></p>
+  </section>`;
 }
 function penBar(hodnota,limit,zle){
   const p=Math.max(0,Math.min(100,limit?hodnota/limit*100:0));
@@ -4377,7 +4645,7 @@ function viewPenazenka(){
       <p class="pen-p">Z odmeny do tejto sumy mesačne neplatíš dôchodkové odvody. Platí pri dohode o brigádnickej práci študentov a uplatniť si ju môžeš len u jedného zamestnávateľa.</p>
       <label for="pen-ul">Úľavu uplatňujem u</label>
       <select id="pen-ul" onchange="act.penUlava(this.value)"><option value="">— nikde —</option>${[...new Set([s.ulF,...firmyRok].filter(Boolean))].map(f=>`<option value="${esc(f)}" ${fnNorm(f)===fnNorm(s.ulF)?'selected':''}>${esc(f)}</option>`).join('')}</select>
-      ${!firmyRok.length&&!s.ulF?'<p class="hint">Najprv pridaj zárobok s typom „Dohoda o brigádnickej práci študentov“.</p>':''}
+      ${!firmyRok.length&&!s.ulF?'<p class="hint">Najprv zapíš výplatu s typom „Dohoda o brigádnickej práci študentov“.</p>':''}
       ${s.ulF&&tento!=null?`<div class="pen-num"><span data-nt>${esc(mesNazov(mesTeraz))}</span><b data-nt>${fnEur(tento)} / ${fnEur(L.ul)}</b></div>${penBar(tento,L.ul,tento>L.ul)}
         <p class="pen-p">${tento<=L.ul?`<span>Tento mesiac môžeš u tejto firmy zarobiť ešte</span> <b data-nt>${fnEur(L.ul-tento)}</b> <span>bez dôchodkových odvodov.</span>`
           :`<span>Nad úľavou je</span> <b data-nt>${fnEur(tento-L.ul)}</b> <span>— z tejto časti ti zamestnávateľ strhne dôchodkové odvody.</span>`}</p>`:''}
@@ -4394,40 +4662,43 @@ function viewPenazenka(){
       <p class="hint">Rátajú sa všetky zdaniteľné príjmy za rok v hrubom — zo všetkých brigád aj zamestnaní.</p>
     </div>`
     :`<div class="panel pen-c"><div class="pen-h"><b>Daňové priznanie</b></div><div class="pen-num"><span>Zarobené za rok</span><b data-nt>${fnEur(s.spolu)}</b></div><p class="hint">Limity pre tento rok zatiaľ nemáme overené.</p></div>`;
-  /* hodiny tento týždeň (DoBPŠ) */
-  const po=new Date(dnes);po.setHours(0,0,0,0);po.setDate(po.getDate()-((po.getDay()+6)%7));
-  const tyzden=(FN.pen||[]).filter(r=>r.dohoda==='dobps'&&r.hodiny&&new Date(r.datum+'T12:00:00')>=po&&new Date(r.datum+'T12:00:00')<new Date(po.getTime()+7*DEN));
-  const hod=tyzden.reduce((x,r)=>x+r.hodiny,0);
-  const hodK=tyzden.length?`<div class="panel pen-c"><div class="pen-h"><b>Hodiny tento týždeň</b><span class="pill" data-nt>${fnCislo(hod)} h / 20 h</span></div>${penBar(hod,20,hod>20)}
-    <p class="hint">Na dohodu o brigádnickej práci študentov môžeš pracovať priemerne najviac 20 hodín týždenne (priemer sa ráta za celú dobu dohody).</p></div>`:'';
   const dnesS=`${dnes.getFullYear()}-${String(dnes.getMonth()+1).padStart(2,'0')}-${String(dnes.getDate()).padStart(2,'0')}`;
+  const zm=FN.penForm!=='vyplata';
+  /* výplata chodí väčšinou za minulý mesiac */
+  const mesOpt=Array.from({length:12},(_,i)=>{const d=new Date(dnes.getFullYear(),dnes.getMonth()-i,1,12);return `<option value="${hodS(d)}" ${i===(dnes.getDate()<=20?1:0)?'selected':''}>${esc(d.toLocaleDateString(fnLoc(),{month:'long',year:'numeric'}))}</option>`;}).join('');
+  const riadky=FN.penVsetko?s.zaz:s.zaz.slice(0,30);
   return `${spat}<h1 class="h-page">Peňaženka brigádnika</h1>
-  <div class="sub">Zapisuj si, koľko si zarobil(a). Ustrážime odvodovú úľavu, hodiny aj hranicu pre daňové priznanie. Údaje vidíš len ty.</div>
+  <div class="sub">Zapisuj si zmeny a výplaty. Ustrážime hodiny, odvodovú úľavu aj hranicu pre daňové priznanie. Údaje vidíš len ty.</div>
+  ${hodKarta()}
   ${roky.length>1?`<div class="pen-roky" role="group" aria-label="Rok">${roky.map(r=>`<button type="button" class="fchip ${r===rok?'on':''}" onclick="act.penRok(${r})" data-nt>${r}</button>`).join('')}</div>`:''}
-  <div class="pen-grid">${ul}${dp}${hodK}</div>
+  
   <form class="panel pen-f" onsubmit="act.penPridaj(event)">
-    <div class="pen-h"><b>Pridať zárobok</b></div>
-    <div class="pen-fr">
-      <div><label for="pen-d">Dátum výplaty</label><input id="pen-d" type="date" value="${dnesS}" max="${dnesS}" required></div>
-      <div><label for="pen-s">Suma v hrubom (€)</label><input id="pen-s" inputmode="decimal" autocomplete="off" placeholder="napr. 180" required></div>
-      <div><label for="pen-h">Hodiny <small class="dim">(nepovinné)</small></label><input id="pen-h" inputmode="decimal" autocomplete="off" placeholder="napr. 16"></div>
+    <div class="pen-h"><b>Zapísať</b><div class="hod-t" role="group" aria-label="Čo chceš zapísať"><button type="button" class="${zm?'on':''}" aria-pressed="${zm}" onclick="act.penForm('zmena')">Odpracované hodiny</button><button type="button" class="${zm?'':'on'}" aria-pressed="${!zm}" onclick="act.penForm('vyplata')">Výplata</button></div></div>
+    <div class="pen-fr${zm?' dva':''}">
+      <div><label for="pen-d">${zm?'Deň':'Dátum výplaty'}</label><input id="pen-d" type="date" value="${dnesS}" max="${dnesS}" required></div>
+      ${zm?`<div><label for="pen-hz">Hodiny</label><input id="pen-hz" autocomplete="off" placeholder="6 alebo 8–14" required></div>`
+      :`<div><label for="pen-s">Suma v hrubom (€)</label><input id="pen-s" inputmode="decimal" autocomplete="off" placeholder="napr. 180" required></div>
+      <div><label for="pen-h">Hodiny <small class="dim">(nepovinné)</small></label><input id="pen-h" inputmode="decimal" autocomplete="off" placeholder="napr. 46"></div>
+      <div><label for="pen-m">Za mesiac</label><select id="pen-m" data-keep>${mesOpt}</select></div>`}
     </div>
-    <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" required>
+    <label for="pen-fi">Firma</label><input id="pen-fi" list="pen-firmy" maxlength="80" autocomplete="off" placeholder="napr. Kaviareň Pod Hradom" value="${esc(zm?hodVyber().firma:'')}" required>
     <datalist id="pen-firmy">${firmy.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
-    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep>${PEN_DOH.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
-    <div style="margin-top:1.1rem"><button class="btn p" type="submit" ${FN.penBusy?'disabled':''}>${FN.penBusy?'Ukladám…':'Pridať zárobok'}</button></div>
+    <label for="pen-t">Typ zmluvy</label><select id="pen-t" translate="no" data-keep>${PEN_DOH.map(([v,t])=>`<option value="${v}" ${zm&&v===hodVyber().typ?'selected':''}>${t}</option>`).join('')}</select>
+    <div style="margin-top:1.1rem"><button class="btn p" type="submit" ${FN.penBusy?'disabled':''}>${FN.penBusy?'Ukladám…':zm?'Zapísať hodiny':'Pridať výplatu'}</button></div>
   </form>
+  <div class="pen-grid">${ul}${dp}</div>
   <div class="panel rt pen-z" style="padding:.4rem 0">
-    <div class="pen-h" style="padding:.9rem 1.2rem .2rem"><b>Zárobky</b>${s.zaz.length?`<button class="btn g s" type="button" onclick="act.penCsv()">Stiahnuť CSV</button>`:''}</div>
+    <div class="pen-h" style="padding:.9rem 1.2rem .2rem"><b>Hodiny a výplaty</b>${s.zaz.length?`<button class="btn g s" type="button" onclick="act.penCsv()">Stiahnuť CSV</button>`:''}</div>
     <table class="tbl"><thead><tr><th>Dátum</th><th>Firma</th><th>Zmluva</th><th>Hodiny</th><th>Suma</th><th></th></tr></thead><tbody>
-    ${s.zaz.map(r=>`<tr><td data-nt>${esc(new Date(r.datum+'T12:00:00').toLocaleDateString(fnLoc()))}</td><td data-l="Firma"><b data-nt>${esc(r.firma)}</b></td>
+    ${riadky.map(r=>`<tr><td data-nt>${esc(new Date(r.datum+'T12:00:00').toLocaleDateString(fnLoc()))}${r.druh!=='zmena'&&r.za_mesiac?`<small class="pen-za">${esc(hodD(r.za_mesiac).toLocaleDateString(fnLoc(),{month:'long'}))}</small>`:''}</td><td data-l="Firma"><b data-nt>${esc(r.firma)}</b></td>
       <td data-l="Zmluva"><span title="${esc((PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1])}">${PEN_DOH_KR[r.dohoda]||''}</span></td>
-      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h':'—'}</td><td data-l="Suma"><b data-nt>${fnEur(r.suma)}</b></td>
+      <td data-l="Hodiny" data-nt>${r.hodiny?fnCislo(r.hodiny)+' h':'—'}</td><td data-l="Suma"><b data-nt>${r.druh==='zmena'?'—':fnEur(r.suma)}</b></td>
       <td class="acts"><button class="btn g s" type="button" onclick="act.penZmaz(${r.id})" aria-label="Zmazať záznam">Zmazať</button></td></tr>`).join('')
-      ||'<tr><td colspan="6" class="adm-empty">Za tento rok zatiaľ nič. Pridaj prvý zárobok vyššie.</td></tr>'}
+      ||'<tr><td colspan="6" class="adm-empty">Za tento rok zatiaľ nič. Zapíš prvú zmenu alebo výplatu vyššie.</td></tr>'}
     </tbody></table>
+    ${riadky.length<s.zaz.length?`<div style="padding:.6rem 1.2rem 1rem"><button class="btn g s" type="button" onclick="act.penVsetko()"><span>Zobraziť všetky</span> <span data-nt>(${s.zaz.length})</span></button></div>`:''}
   </div>
-  <p class="hint pen-zdroj">Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Sociálna poisťovňa a Finančná správa SR.</p>`;
+  <p class="hint pen-zdroj">Orientačný prehľad z čísel, ktoré zadáš. Sumy zapisuj v hrubom (pred odvodmi). Limity: Zákonník práce (hodiny), Sociálna poisťovňa a Finančná správa SR.</p>`;
 }
 
 /* ---------- 3) + 2) firma: skúšobné zmeny a súrne pri ponuke ---------- */
@@ -4740,27 +5011,55 @@ Object.assign(window.act,{
     await loadRealData();render();toast('Prihláška je zamietnutá');
   },
   penRok(r){FN.penRok=r;render();},
+penForm(f){FN.penForm=f;render();},
+  penVsetko(){FN.penVsetko=true;render();},
+  hodTyp(t){FN.hod={typ:t,firma:'',edit:false};render();},
+  hodFirma(f){FN.hod.typ=hodVyber().typ;FN.hod.firma=f;FN.hod.edit=false;render();},
+  hodEdit(z){FN.hod.typ=hodVyber().typ;FN.hod.edit=z;render();const x=document.getElementById('hod-fi');if(z&&x){(x.value?document.getElementById('hod-od'):x).focus({preventScroll:true});}},
+  async hodUloz(e){
+    e.preventDefault();
+    let firma=$('#hod-fi').value.trim().replace(/\s+/g,' ').slice(0,80);const od=$('#hod-od').value,doo=$('#hod-do').value;
+    if(!firma){toast('Napíš, s ktorou firmou máš dohodu.',true);return;}
+    if(!od||!doo){toast('Vyplň, odkedy dokedy dohoda platí.',true);return;}
+    if(doo<od){toast('Koniec dohody je pred jej začiatkom.',true);return;}
+    const rok=hodD(od);rok.setFullYear(rok.getFullYear()+1);
+    if(doo>hodS(rok)){toast('Študentská dohoda môže trvať najviac 12 mesiacov.',true);return;}
+    const stara=FN.penDoh[fnNorm(firma)];if(stara)firma=stara.firma;
+    const {error}=await sb.from('penazenka_dohody').upsert({user_id:me.id,firma,od,do_dna:doo});
+    if(error){toast('Neuložené: '+error.message,true);return;}
+    FN.hod={typ:'dobps',firma,edit:false};await loadPen();render();toast('Dátumy dohody sú uložené');
+  },
   async penPridaj(e){
     e.preventDefault();if(FN.penBusy)return;
-    const datum=$('#pen-d').value,firma=($('#pen-fi').value||'').trim().replace(/\s+/g,' ').slice(0,80);
-    const suma=parseFloat(String($('#pen-s').value).replace(/\s/g,'').replace(',','.'));
-    const hs=String($('#pen-h').value||'').trim(),hodiny=hs?parseFloat(hs.replace(',','.')):null;
+    const zm=FN.penForm!=='vyplata',datum=$('#pen-d').value,firma=($('#pen-fi').value||'').trim().replace(/\s+/g,' ').slice(0,80),dohoda=$('#pen-t').value;
     if(!datum){toast('Vyber dátum.',true);return;}
-    if(!firma){toast('Napíš, od ktorej firmy sú peniaze.',true);return;}
-    if(!(suma>0&&suma<=50000)){toast('Zadaj sumu v eurách, napr. 180.',true);return;}
-    if(hodiny!=null&&!(hodiny>0&&hodiny<=400)){toast('Hodiny: číslo od 0 do 400.',true);return;}
+    let z;
+    if(zm){
+      const hodiny=hodCitaj($('#pen-hz').value);
+      if(!(hodiny>0&&hodiny<=24)){toast('Hodiny napíš číslom, napr. 6 alebo 5,5, alebo ako čas 8–14.',true);return;}
+      if(!firma){toast('Napíš, v ktorej firme si robil(a).',true);return;}
+      z={user_id:me.id,druh:'zmena',datum,firma,hodiny,dohoda};
+    }else{
+      const suma=parseFloat(String($('#pen-s').value).replace(/\s/g,'').replace(',','.'));
+      const hs=String($('#pen-h').value||'').trim(),hodiny=hs?hodCitaj(hs):null;
+      if(!firma){toast('Napíš, od ktorej firmy sú peniaze.',true);return;}
+      if(!(suma>0&&suma<=50000)){toast('Zadaj sumu v eurách, napr. 180.',true);return;}
+      if(hs&&!(hodiny>0&&hodiny<=400)){toast('Hodiny: číslo od 0 do 400.',true);return;}
+      z={user_id:me.id,druh:'vyplata',datum,firma,suma:Math.round(suma*100)/100,hodiny,dohoda,za_mesiac:$('#pen-m').value||null};
+    }
     /* hodnoty čítame PRED render() — render formulár prekreslí a výber by sa vrátil na prvú možnosť */
-    const z={user_id:me.id,datum,firma,suma:Math.round(suma*100)/100,hodiny:hodiny==null?null:Math.round(hodiny*10)/10,dohoda:$('#pen-t').value};
     FN.penBusy=true;render();
     const {error}=await sb.from('penazenka').insert(z);
     FN.penBusy=false;
-    if(error){toast(/penazenka|schema cache/.test(error.message)?'Peňaženka sa zapne po spustení SQL (časť 13).':'Neuložené: '+error.message,true);render();return;}
+    if(error){toast(/penazenka|schema cache/.test(error.message)?'Peňaženka sa zapne po spustení SQL (časť 13 a 23).':'Neuložené: '+error.message,true);render();return;}
     FN.penRok=+datum.slice(0,4);
     const rok=FN.penRok;
-    if(z.dohoda==='dobps'&&!(FN.penUl||{})[rok]){await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma});}
+    if(!zm&&dohoda==='dobps'&&!(FN.penUl||{})[rok]){await sb.from('penazenka_ulava').upsert({user_id:me.id,rok,firma});}
+    if(HOD_LIM[dohoda])FN.hod={typ:dohoda,firma,edit:false};
+    ['pen-s','pen-h','pen-hz','pen-fi'].forEach(i=>{const x=document.getElementById(i);if(x)x.value='';});
     await loadPen();render();
-    ['pen-s','pen-h','pen-fi'].forEach(i=>{const x=document.getElementById(i);if(x)x.value='';});
-    toast('Zárobok je zapísaný');
+    if(zm&&HOD_LIM[dohoda]&&z.hodiny>12)toast('Zapísané. Pozor, na dohodu sa smie robiť najviac 12 hodín za 24 hodín, do 18 rokov najviac 8.',true);
+    else toast(zm?'Hodiny sú zapísané':'Výplata je zapísaná');
   },
   async penZmaz(id){
     if(!confirm('Zmazať tento záznam?'))return;
@@ -4778,8 +5077,8 @@ Object.assign(window.act,{
   penCsv(){
     const rok=FN.penRok,z=(FN.pen||[]).filter(r=>String(r.datum).slice(0,4)===String(rok)).slice().sort((a,b)=>a.datum<b.datum?-1:1);
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-    const csv='﻿'+[['Dátum','Firma','Typ zmluvy','Hodiny','Suma v hrubom (EUR)'].map(q).join(';')]
-      .concat(z.map(r=>[r.datum,r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),String(r.suma.toFixed(2)).replace('.',',')].map(q).join(';'))).join('\r\n');
+    const csv='﻿'+[['Dátum','Záznam','Firma','Typ zmluvy','Hodiny','Za mesiac','Suma v hrubom (EUR)'].map(q).join(';')]
+      .concat(z.map(r=>[r.datum,r.druh==='zmena'?'zmena':'výplata',r.firma,(PEN_DOH.find(d=>d[0]===r.dohoda)||['',''])[1],r.hodiny==null?'':String(r.hodiny).replace('.',','),r.za_mesiac?r.za_mesiac.slice(0,7):'',r.druh==='zmena'?'':String(r.suma.toFixed(2)).replace('.',',')].map(q).join(';'))).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='jobsy-penazenka-'+rok+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
   }
