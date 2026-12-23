@@ -1813,7 +1813,7 @@ select public.jobsy_stats() as kontrola,
            and c.relname in ('jobs', 'applications', 'profiles', 'messages', 'reports', 'signup_blocked_domains', 'worker_profiles', 'job_alerts', 'jobsy_tajne', 'push_subs', 'push_sent',
                              'penazenka', 'penazenka_ulava', 'skusky', 'skusky_rez', 'surne', 'surne_poslane', 'recenzie',
                              'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk', 'penazenka_dohody', 'praca_teraz', 'ulozene', 'ponuky_overenie',
-                             'plan_zmien', 'penazenka_ciel', 'hodiny_potvrdenie')) as ochrana_tabuliek;
+                             'plan_zmien', 'penazenka_ciel', 'hodiny_potvrdenie', 'vlastne_odpovede')) as ochrana_tabuliek;
 
 -- ------------------------------------------------------------
 -- 21) Strážca ponúk bez registrácie (len e-mail) a návrhy ponúk od firiem bez účtu
@@ -2774,3 +2774,34 @@ grant execute on function public.jobsy_hodiny_rozhodni(bigint[], boolean, text) 
 alter table public.jobs add column if not exists od_veku int;
 alter table public.jobs drop constraint if exists jobs_od_veku_check;
 alter table public.jobs add constraint jobs_od_veku_check check (od_veku is null or od_veku in (15, 16, 18));
+
+-- ------------------------------------------------------------
+-- 28) Vlastné odpovede v Správach
+-- ------------------------------------------------------------
+-- Každý si uloží svoje často písané správy. Vidí a mení ich len on, s účtom sa zmažú.
+create table if not exists public.vlastne_odpovede (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  nazov      text not null check (char_length(btrim(nazov)) between 1 and 30),
+  text       text not null check (char_length(btrim(text)) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists vlastne_odpovede_user on public.vlastne_odpovede(user_id);
+alter table public.vlastne_odpovede enable row level security;
+drop policy if exists vlastne_odpovede_own on public.vlastne_odpovede;
+create policy vlastne_odpovede_own on public.vlastne_odpovede for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke all on public.vlastne_odpovede from anon, authenticated;
+grant select, insert, delete on public.vlastne_odpovede to authenticated;
+grant update (nazov, text) on public.vlastne_odpovede to authenticated;
+
+create or replace function public.jobsy_odpovede_limit() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if (select count(*) from public.vlastne_odpovede where user_id = new.user_id) >= 20 then
+    raise exception 'Vlastných odpovedí môžeš mať najviac 20. Niektorú najprv zmaž.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists vlastne_odpovede_limit on public.vlastne_odpovede;
+create trigger vlastne_odpovede_limit before insert on public.vlastne_odpovede for each row execute function public.jobsy_odpovede_limit();

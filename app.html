@@ -1074,6 +1074,10 @@ img,svg,video,canvas{max-width:100%}
 .odpo{display:flex;gap:.4rem;overflow-x:auto;padding:.7rem .9rem;scrollbar-width:none}.odpo::-webkit-scrollbar{display:none}
 .odpo button{flex:0 0 auto;padding:.5rem .85rem;border:1px solid var(--rule);border-radius:100px;font-size:.84rem;color:var(--mute);white-space:nowrap}
 .odpo button:hover{color:var(--paper);border-color:var(--mute)}
+.odpo .odpo-p{color:var(--sun);border-style:dashed;border-color:var(--mute)}.odpo .odpo-v{color:var(--paper);border-color:var(--mute)}:root[data-theme="light"] .odpo .odpo-p{color:#8A5A00}
+.odpo-l{list-style:none;margin:1.5rem 0 0;padding:0}.odpo-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem 1rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--rule)}
+.odpo-l b{display:block;font-weight:600;overflow-wrap:anywhere}.odpo-l li div span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}.odpo-l li.on b{color:var(--sun)}:root[data-theme="light"] .odpo-l li.on b{color:#8A5A00}
+@media (max-width:620px){.odpo-l li{grid-template-columns:1fr}.odpo-l .pl-a{justify-content:flex-start}}
 .odpo-h{margin:0 .9rem .7rem;font-size:.8rem;color:var(--mute)}
 @media (max-width:620px){.pl li{grid-template-columns:1fr auto}.pl-c{grid-column:1/-1;grid-row:2}.pl-a{grid-column:1/-1;justify-content:flex-start}.pen-t button{font-size:.88rem;padding:.7rem .3rem}}
 .akt-n{margin-bottom:1.3rem}
@@ -2944,6 +2948,7 @@ function viewModal(){
   if(modal.type==='pracaKoniec')return viewPracaKoniec();
   if(modal.type==='kalendar')return viewKalendar();
   if(modal.type==='zrusena')return viewZrusena();
+  if(modal.type==='odpo')return viewOdpo();
   if(modal.type==='fhNie')return viewFhNie();
   if(modal.type==='zmazUcet')return viewZmazUcet();
   const j=modal.job;
@@ -4100,7 +4105,22 @@ const UK={
  'Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Компанія вже підтвердила цю зміну, тому день, години й компанію змінити не можна.',
  'Neuložené: Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Не збережено: компанія вже підтвердила цю зміну, тому день, години й компанію змінити не можна.',
  'Hotové odpovede':'Готові відповіді',
- 'Text sa vloží po slovensky, aby mu firma rozumela.':'Текст вставиться словацькою, щоб компанія його зрозуміла.',
+ 'Pripravené odpovede sú po slovensky, aby im firma rozumela.':'Готові відповіді словацькою, щоб компанія їх зрозуміла.',
+ '+ Vlastná':'+ Своя',
+ 'Moje odpovede':'Мої відповіді',
+ 'Ulož si správu, ktorú píšeš často. Potom ju vložíš jedným ťuknutím.':'Збережіть повідомлення, яке часто пишете. Потім вставите його одним дотиком.',
+ 'Názov tlačidla':'Назва кнопки',
+ 'Text správy':'Текст повідомлення',
+ 'napr. Kedy môžem':'напр. Коли я можу',
+ 'napr. Dobrý deň, pracovať môžem v pondelok až stredu od 14:00.':'напр. Dobrý deň, pracovať môžem v pondelok až stredu od 14:00.',
+ 'Uložiť odpoveď':'Зберегти відповідь',
+ 'Naozaj zmazať?':'Справді видалити?',
+ 'Doplň názov aj text.':'Додайте назву й текст.',
+ 'Uložiť sa nepodarilo. Skús to znova.':'Не вдалося зберегти. Спробуйте ще раз.',
+ 'Zmazať sa nepodarilo. Skús to znova.':'Не вдалося видалити. Спробуйте ще раз.',
+ 'Odpoveď je uložená':'Відповідь збережено',
+ 'Odpoveď je zmazaná':'Відповідь видалено',
+ 'Vlastných odpovedí môžeš mať najviac 20. Niektorú najprv zmaž.':'Своїх відповідей може бути щонайбільше 20. Спершу видаліть якусь.',
  'Kedy môžem prísť':'Коли прийти',
  'Čo priniesť':'Що взяти',
  'Meškám':'Запізнююся',
@@ -4545,7 +4565,22 @@ const EN={
  'Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'The company has already confirmed this shift, so the day, hours and company can’t be changed.',
  'Neuložené: Túto zmenu už firma potvrdila. Deň, hodiny ani firmu preto nemožno zmeniť.':'Not saved: the company has already confirmed this shift, so the day, hours and company can’t be changed.',
  'Hotové odpovede':'Quick replies',
- 'Text sa vloží po slovensky, aby mu firma rozumela.':'The text is inserted in Slovak so the company understands it.',
+ 'Pripravené odpovede sú po slovensky, aby im firma rozumela.':'The ready-made replies are in Slovak so the company understands them.',
+ '+ Vlastná':'+ Your own',
+ 'Moje odpovede':'My replies',
+ 'Ulož si správu, ktorú píšeš často. Potom ju vložíš jedným ťuknutím.':'Save a message you write often. Then add it with one tap.',
+ 'Názov tlačidla':'Button name',
+ 'Text správy':'Message text',
+ 'napr. Kedy môžem':'e.g. When I’m free',
+ 'napr. Dobrý deň, pracovať môžem v pondelok až stredu od 14:00.':'e.g. Hello, I can work Monday to Wednesday from 2 pm.',
+ 'Uložiť odpoveď':'Save reply',
+ 'Naozaj zmazať?':'Really delete?',
+ 'Doplň názov aj text.':'Fill in the name and the text.',
+ 'Uložiť sa nepodarilo. Skús to znova.':'Couldn’t save. Please try again.',
+ 'Zmazať sa nepodarilo. Skús to znova.':'Couldn’t delete. Please try again.',
+ 'Odpoveď je uložená':'Reply saved',
+ 'Odpoveď je zmazaná':'Reply deleted',
+ 'Vlastných odpovedí môžeš mať najviac 20. Niektorú najprv zmaž.':'You can have at most 20 replies of your own. Delete one first.',
  'Kedy môžem prísť':'When can I come',
  'Čo priniesť':'What to bring',
  'Meškám':'Running late',
@@ -4937,7 +4972,7 @@ window.act.jazyk=jazykPrepni;
    5) Anonymná prihláška      — firma vidí profil bez mena, kým neklikne „Mám záujem“
    Databáza: supabase-nastavenie.sql, časti 13–17. */
 const FN={hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,
-  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:''};
+  pen:null,penUl:null,penDoh:{},penVy:{},penErr:'',penForm:'zmena',penVsetko:false,hod:{typ:'',firma:'',edit:false},penRok:new Date().getFullYear(),penBusy:false,busy:false,odpoved:null,ok:{},penEdit:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:'',odp:undefined};
 /* overené čísla: Sociálna poisťovňa (odvodová úľava 200 € → 300 € od 1. 1. 2027),
    Finančná správa SR (daňové priznanie nad 2 983,37 € za rok 2026; 2025: 2 876,90 €;
    2027: polovica nezdaniteľnej časti 6 199,62 € = 3 099,81 €) */
@@ -5613,9 +5648,29 @@ function odpoZoz(){
   if(!me)return [];if(me.role!=='admin')return ODPO[me.role]||[];
   const c=(R.contacts||[]).find(x=>x.id===chatWith);return c&&ODPO['admin_'+c.role]||[];
 }
+/* vlastné odpovede: uložené v účte, najnovšia je prvá */
+function odpNacitaj(){
+  if(FN.odp!==undefined||!me||!me.real)return;
+  FN.odp=null;sb.from('vlastne_odpovede').select('id,nazov,text').order('id',{ascending:false}).then(({data,error})=>{FN.odp=error?[]:data||[];if(me&&tab==='chat')render();});
+}
 function odpoPanel(){
-  const o=odpoZoz();if(!o.length)return '';
-  return `<div class="odpo" role="group" aria-label="Hotové odpovede">${o.map((x,i)=>`<button type="button" title="${esc(x[1])}" onclick="act.odpo(${i})">${x[0]}</button>`).join('')}</div>${uaOn()?'<p class="odpo-h">Text sa vloží po slovensky, aby mu firma rozumela.</p>':''}`;
+  odpNacitaj();const o=odpoZoz(),v=FN.odp||[];
+  return `<div class="odpo" role="group" aria-label="Hotové odpovede"><button class="odpo-p" type="button" onclick="act.odpoMoje()" ${FN.odp?'':'disabled'}>+ Vlastná</button>${
+    v.map(x=>`<button class="odpo-v" type="button" data-nt title="${esc(x.text)}" onclick="act.odpoV(${x.id})">${esc(x.nazov)}</button>`).join('')}${
+    o.map((x,i)=>`<button type="button" title="${esc(x[1])}" onclick="act.odpo(${i})">${x[0]}</button>`).join('')}</div>${uaOn()&&o.length?'<p class="odpo-h">Pripravené odpovede sú po slovensky, aby im firma rozumela.</p>':''}`;
+}
+const ODPO_PR={company:['napr. Adresa a čas','napr. Príď v pondelok o 9:00 na Hlavnú 12 v Nitre a pýtaj si Janu.'],worker:['napr. Kedy môžem','napr. Dobrý deň, pracovať môžem v pondelok až stredu od 14:00.'],admin:['napr. Ako pridať ponuku','napr. Ponuku pridáte v časti Moje ponuky, tlačidlom Nová ponuka.']};
+function viewOdpo(){
+  const v=FN.odp||[],u=v.find(x=>x.id===modal.id),pr=ODPO_PR[me.role]||ODPO_PR.worker;
+  return `<div class="modal-bg" onclick="if(event.target===this)act.closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="od-h">
+    <h3 id="od-h">Moje odpovede</h3><p class="hint">Ulož si správu, ktorú píšeš často. Potom ju vložíš jedným ťuknutím.</p>
+    <form onsubmit="act.odpoUloz(event)">
+      <label for="od-n">Názov tlačidla</label><input id="od-n" maxlength="30" required autocomplete="off" placeholder="${pr[0]}" value="${esc(u?u.nazov:'')}">
+      <label for="od-t">Text správy</label><textarea id="od-t" maxlength="1000" rows="4" required placeholder="${pr[1]}">${esc(u?u.text:modal.text||'')}</textarea>
+      <div class="ot-a"><button class="btn p" type="submit" ${FN.busy?'disabled':''}>${u?'Uložiť zmeny':'Uložiť odpoveď'}</button><button class="btn g" type="button" onclick="${u?'act.odpoUprav(null)':'act.closeModal()'}">Zrušiť</button></div>
+    </form>
+    ${v.length?`<ul class="odpo-l">${v.map(x=>`<li${x.id===modal.id?' class="on"':''}><div data-nt><b>${esc(x.nazov)}</b><span>${esc(x.text)}</span></div>
+      <span class="pl-a"><button class="btn g s" type="button" onclick="act.odpoUprav(${x.id})">Upraviť</button><button class="btn g s" type="button" onclick="act.odpoZmaz(${x.id})">${modal.zmaz===x.id?'Naozaj zmazať?':'Zmazať'}</button></span></li>`).join('')}</ul>`:''}</div></div>`;
 }
 
 /* ---------- uložené ponuky na prehľade ---------- */
@@ -6433,10 +6488,32 @@ Object.assign(window.act,{
     fhLudia((FN.fh||[]).filter(r=>r.stav==='ano'&&r.datum.slice(0,7)===m)).forEach(x=>{x.r.forEach(r=>l.push([x.meno,hodD(r.datum).toLocaleDateString('sk-SK'),r.cas||'',String(r.hodiny).replace('.',',')].map(q).join(';')));l.push([x.meno+' spolu','','',String(x.h).replace('.',',')].map(q).join(';'));});
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='jobsy-hodiny-'+m+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   },
-  odpo(i){
-    const o=odpoZoz(),x=o[i],c=$('#c-inp');if(!x||!c)return;
+  odpo(i){const x=odpoZoz()[i];if(x)act.odpoVloz(x[1]);},
+  odpoV(id){const x=(FN.odp||[]).find(y=>y.id===id);if(x)act.odpoVloz(x.text);},
+  odpoVloz(t){
+    const c=$('#c-inp');if(!c)return;t=t.replace(/\s*\n\s*/g,' ');
     /* rozpísanú správu neprepíše, len inú hotovú odpoveď */
-    const v=c.value.trim();c.value=v&&!o.some(y=>y[1].trim()===v)?v+' '+x[1]:x[1];c.focus();c.setSelectionRange(c.value.length,c.value.length);
+    const v=c.value.trim(),hot=odpoZoz().map(y=>y[1]).concat((FN.odp||[]).map(y=>y.text.replace(/\s*\n\s*/g,' '))).some(y=>y.trim()===v);
+    c.value=v&&!hot?v+' '+t:t;c.focus();c.setSelectionRange(c.value.length,c.value.length);
+  },
+  /* čo je rozpísané v správe, ponúkneme rovno na uloženie */
+  odpoMoje(){
+    const v=(($('#c-inp')||{}).value||'').trim(),hot=odpoZoz().some(y=>y[1].trim()===v)||(FN.odp||[]).some(y=>y.text===v);
+    modal={type:'odpo',id:null,text:hot?'':v};render();const n=$('#od-n');if(n)n.focus({preventScroll:true});
+  },
+  odpoCisti(){['od-n','od-t'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});},
+  odpoUprav(id){act.odpoCisti();modal={type:'odpo',id};render();const n=$('#od-n'),m=$('.modal');if(m)m.scrollTop=0;if(n)n.focus({preventScroll:true});},
+  async odpoUloz(e){
+    e.preventDefault();if(FN.busy)return;const nazov=$('#od-n').value.trim(),text=$('#od-t').value.trim(),id=modal.id;
+    if(!nazov||!text){toast('Doplň názov aj text.',true);return;}
+    FN.busy=true;const q=sb.from('vlastne_odpovede'),{data,error}=await (id?q.update({nazov,text}).eq('id',id):q.insert({nazov,text})).select('id,nazov,text').single();FN.busy=false;
+    if(error){toast(/najviac 20/.test(error.message)?error.message:'Uložiť sa nepodarilo. Skús to znova.',true);return;}
+    FN.odp=id?FN.odp.map(x=>x.id===id?data:x):[data,...(FN.odp||[])];modal=null;render();const p=$('.odpo');if(p)p.scrollLeft=0;toast('Odpoveď je uložená');
+  },
+  async odpoZmaz(id){
+    if(modal.zmaz!==id){modal.zmaz=id;render();return;}
+    const {error}=await sb.from('vlastne_odpovede').delete().eq('id',id);if(error){toast('Zmazať sa nepodarilo. Skús to znova.',true);return;}
+    FN.odp=(FN.odp||[]).filter(x=>x.id!==id);if(modal){modal.zmaz=null;if(modal.id===id){act.odpoCisti();modal.id=null;}}render();toast('Odpoveď je zmazaná');
   }
 });
 addEventListener('jobsy-ulozene',()=>{if(me&&me.real&&me.role==='worker'&&!modal&&(tab==='jobs'||tab==='overview'))render();});
@@ -6744,7 +6821,7 @@ async function loadRealProfile(user){
       icoReq:prof&&prof.ico_req?new Date(prof.ico_req).getTime():0};
   try{localStorage.setItem('jobsy_ja',JSON.stringify({id:me.id,n:me.name,r:me.role}));}catch(e){}
   OV.edit=false;OV.vysl=null;OV.ico='';
-  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:''});
+  Object.assign(FN,{hodn:null,skusky:null,moje:null,mojeRec:null,firmaSk:null,surne:null,recFirma:null,adminRec:null,pen:null,penUl:null,penErr:'',odpoved:null,email:null,penEdit:null,penPre:null,praca:null,pr:{firma:'',uprav:false},ulV:false,akt:undefined,penTab:'zmeny',plan:null,planF:false,planV:false,planPrip:null,ciel:undefined,cielE:false,potvr:null,fh:undefined,fhM:'',odp:undefined});
   err='';tab='overview';
   try{const qt=new URLSearchParams(location.search).get('tab');
     if(qt){if((TABS[me.role]||[]).some(t=>t[0]===qt)||(qt==='penazenka'&&me.role==='worker')||(qt==='hodiny'&&me.role==='company'))tab=qt;history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}

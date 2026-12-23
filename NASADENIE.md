@@ -559,3 +559,8 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **Vek pri ponuke** — `jobs.od_veku` (15 / 16 / 18). Na `ponuky*.html` ho pridáva `python3 tools/index2/patch11.py` (po patch10); filter „Do 18 rokov“ sa ukáže, až keď je aspoň jedna taká ponuka.
 - **Hotové odpovede** v Správach — zoznam `ODPO`, text sa vždy vkladá po slovensky. Správca má dva zoznamy podľa toho, komu píše: `admin_company` a `admin_worker`. Rozpísaný text ostáva, odpoveď sa pridá za neho.
 - **Kontrola dohody** — `/dohoda` (`dohoda.html`, `dohoda.js`), `?typ=dobps|dopc|dovp|sezon`, `?lang=en|uk`. Body a otázky pre firmu sú v poli `B`. Minimálna mzda je v `MIN`, na nový rok ju doplň.
+
+## 37. Vlastné odpovede v Správach (SQL časť 28)
+- Tlačidlo „+ Vlastná“ je prvé v rade nad políčkom na písanie. Otvorí okno, kde si človek odpoveď pridá, upraví alebo zmaže. Rozpísaná správa sa ponúkne rovno na uloženie.
+- Tabuľka `vlastne_odpovede`: každý vidí len svoje, najviac 20, názov do 30 a text do 1000 znakov. S účtom sa zmažú.
+- V aplikácii: `odpNacitaj`, `odpoPanel`, `viewOdpo`, `act.odpoMoje / odpoUloz / odpoUprav / odpoZmaz`. Platí pre firmu, brigádnika aj správcu.
