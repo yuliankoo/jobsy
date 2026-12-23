@@ -557,5 +557,5 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - **Potvrdenie hodín** — brigádnik pošle hodiny len firme, ktorá ho prijala cez Jobsy (`jobsy_hodiny_posli`), firma ich na Prehľade potvrdí alebo vráti (`jobsy_hodiny_rozhodni`). Potvrdenú zmenu už brigádnik nezmení.
   Firma nevidí hodinovku ani zárobok. Výkaz za mesiac si stiahne ako CSV.
 - **Vek pri ponuke** — `jobs.od_veku` (15 / 16 / 18). Na `ponuky*.html` ho pridáva `python3 tools/index2/patch11.py` (po patch10); filter „Do 18 rokov“ sa ukáže, až keď je aspoň jedna taká ponuka.
-- **Hotové odpovede** v Správach — zoznam `ODPO`, text sa vždy vkladá po slovensky.
+- **Hotové odpovede** v Správach — zoznam `ODPO`, text sa vždy vkladá po slovensky. Správca má dva zoznamy podľa toho, komu píše: `admin_company` a `admin_worker`. Rozpísaný text ostáva, odpoveď sa pridá za neho.
 - **Kontrola dohody** — `/dohoda` (`dohoda.html`, `dohoda.js`), `?typ=dobps|dopc|dovp|sezon`, `?lang=en|uk`. Body a otázky pre firmu sú v poli `B`. Minimálna mzda je v `MIN`, na nový rok ju doplň.

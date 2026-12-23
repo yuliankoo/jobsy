@@ -1071,10 +1071,10 @@ img,svg,video,canvas{max-width:100%}
 .potv{display:inline-block;margin-top:.25rem;font-size:.8rem;color:var(--mute)}.potv.ano{color:var(--ok)}.potv.nie{color:var(--sun)}
 :root[data-theme="light"] .potv.nie{color:#8A5A00}
 /* hotové odpovede */
-.odpo{display:flex;gap:.4rem;overflow-x:auto;padding:.7rem .9rem 0;scrollbar-width:none}.odpo::-webkit-scrollbar{display:none}
+.odpo{display:flex;gap:.4rem;overflow-x:auto;padding:.7rem .9rem;scrollbar-width:none}.odpo::-webkit-scrollbar{display:none}
 .odpo button{flex:0 0 auto;padding:.5rem .85rem;border:1px solid var(--rule);border-radius:100px;font-size:.84rem;color:var(--mute);white-space:nowrap}
 .odpo button:hover{color:var(--paper);border-color:var(--mute)}
-.odpo-h{margin:.4rem .9rem 0;font-size:.8rem;color:var(--mute)}
+.odpo-h{margin:0 .9rem .7rem;font-size:.8rem;color:var(--mute)}
 @media (max-width:620px){.pl li{grid-template-columns:1fr auto}.pl-c{grid-column:1/-1;grid-row:2}.pl-a{grid-column:1/-1;justify-content:flex-start}.pen-t button{font-size:.88rem;padding:.7rem .3rem}}
 .akt-n{margin-bottom:1.3rem}
 .akt-d{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .9rem;margin:.7rem 0 0 .2rem;font-size:.9rem;color:var(--mute)}
@@ -5601,9 +5601,20 @@ const ODPO={
     ['Obsadené','Ďakujeme za záujem, toto miesto je už obsadené. Prajeme ti veľa šťastia pri hľadaní.']],
   worker:[['Kedy môžem prísť','Dobrý deň, kedy môžem prísť na pohovor alebo skúšobnú zmenu?'],['Zmluva','Dobrý deň, akú zmluvu alebo dohodu dostanem a kedy ju podpíšeme?'],
     ['Čo priniesť','Dobrý deň, čo si mám priniesť v prvý deň?'],['Výplata','Dobrý deň, v ktorý deň v mesiaci chodí výplata?'],['Meškám','Dobrý deň, dnes budem meškať. Ozvem sa, keď budem na ceste.'],
-    ['Nemôžem prísť','Dobrý deň, dnes, žiaľ, nemôžem prísť. Dá sa zmena presunúť?']]};
+    ['Nemôžem prísť','Dobrý deň, dnes, žiaľ, nemôžem prísť. Dá sa zmena presunúť?']],
+  /* správca píše firme aj brigádnikovi, preto dva zoznamy */
+  admin_company:[['Pozrieme sa na to','Dobrý deň, ďakujeme za správu. Pozrieme sa na to a ozveme sa.'],['Vyriešené','Dobrý deň, je to vyriešené. Keby ešte niečo nesedelo, napíšte nám.'],
+    ['Chýba mzda','Dobrý deň, pri vašej ponuke chýba mzda. Doplňte ju, prosím, v časti Moje ponuky.'],['Opraviť ponuku','Dobrý deň, vo vašej ponuke treba opraviť: '],
+    ['Čakajú uchádzači','Dobrý deň, na vašu ponuku sa prihlásili ľudia a čakajú na odpoveď. Nájdete ich v časti Moje ponuky.'],['Overenie firmy','Dobrý deň, ak chcete mať pri ponukách odznak Overená firma, zadajte v Prehľade IČO. Údaje potom skontrolujeme.']],
+  admin_worker:[['Pozrieme sa na to','Ahoj, ďakujeme za správu. Pozrieme sa na to a ozveme sa.'],['Vyriešené','Ahoj, je to vyriešené. Keby ešte niečo nesedelo, napíš nám.'],
+    ['Poslať screenshot','Ahoj, pošli nám, prosím, screenshot na info@jobsy.sk a napíš, či si na mobile alebo na počítači.'],['Nahlásená ponuka','Ahoj, ďakujeme za nahlásenie. Ponuku preveríme a dáme ti vedieť.'],
+    ['Doplniť profil','Ahoj, v profile ti ešte niečo chýba. Doplň si ho v časti Profil, firmy sa podľa neho rozhodujú.']]};
+function odpoZoz(){
+  if(!me)return [];if(me.role!=='admin')return ODPO[me.role]||[];
+  const c=(R.contacts||[]).find(x=>x.id===chatWith);return c&&ODPO['admin_'+c.role]||[];
+}
 function odpoPanel(){
-  const o=me&&ODPO[me.role];if(!o)return '';
+  const o=odpoZoz();if(!o.length)return '';
   return `<div class="odpo" role="group" aria-label="Hotové odpovede">${o.map((x,i)=>`<button type="button" title="${esc(x[1])}" onclick="act.odpo(${i})">${x[0]}</button>`).join('')}</div>${uaOn()?'<p class="odpo-h">Text sa vloží po slovensky, aby mu firma rozumela.</p>':''}`;
 }
 
@@ -6422,7 +6433,11 @@ Object.assign(window.act,{
     fhLudia((FN.fh||[]).filter(r=>r.stav==='ano'&&r.datum.slice(0,7)===m)).forEach(x=>{x.r.forEach(r=>l.push([x.meno,hodD(r.datum).toLocaleDateString('sk-SK'),r.cas||'',String(r.hodiny).replace('.',',')].map(q).join(';')));l.push([x.meno+' spolu','','',String(x.h).replace('.',',')].map(q).join(';'));});
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='jobsy-hodiny-'+m+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   },
-  odpo(i){const x=(ODPO[me.role]||[])[i],c=$('#c-inp');if(!x||!c)return;c.value=x[1];c.focus();}
+  odpo(i){
+    const o=odpoZoz(),x=o[i],c=$('#c-inp');if(!x||!c)return;
+    /* rozpísanú správu neprepíše, len inú hotovú odpoveď */
+    const v=c.value.trim();c.value=v&&!o.some(y=>y[1].trim()===v)?v+' '+x[1]:x[1];c.focus();c.setSelectionRange(c.value.length,c.value.length);
+  }
 });
 addEventListener('jobsy-ulozene',()=>{if(me&&me.real&&me.role==='worker'&&!modal&&(tab==='jobs'||tab==='overview'))render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.real&&FN.praca&&!modal&&(tab==='overview'||tab==='penazenka'))render();});
