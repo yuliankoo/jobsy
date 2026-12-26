@@ -61,11 +61,12 @@ var MZDA=(function(){
     var pred=t.slice(0,i).toLowerCase(),po=t.slice(i+len,i+len+44);
     if(!b&&/(^|\s)(od|from|min\.?|minim\S*)\s*$/.test(pred))odp=true;
     var j=jednotka(po)||(t.length<=44?jednotka(t):'');
-    return {od:a,do:b,j:j,dop:doplnok(t),odp:odp&&!b};
+    return {od:a,do:b,j:j,dop:doplnok(t),odp:odp&&!b,pu:/pln\S{0,3}\s+[úu]v[äa]z|full.?time/i.test(t)};
   }
   function zloz(x){
     var s=(x.odp?(EN?'from ':'od '):'')+pekne(x.od)+(x.do?' – '+pekne(x.do):'')+' '+(x.j?J[x.j]:'€');
     if(x.dop)s+=' + '+String(x.dop).slice(0,14);
+    if(x.pu&&x.j==='mes')s+=EN?' (full-time)':' (plný úväzok)';
     return s;
   }
   function kratko(p){
@@ -81,7 +82,8 @@ var MZDA=(function(){
   /* celý pôvodný text — len keď hovorí viac než krátky zápis */
   function plne(p){
     var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
-    return t.length>30&&t!==kratko(t)?t:'';
+    if(/^(od )?[\d\s,.–-]+€ \/ mes \(plný úväzok\)$/.test(t))return '';
+    return t.length>30&&t!==kratko(t).replace(/\s+/g,' ')?t:'';
   }
   /* hodinový ekvivalent — na radenie ponúk podľa mzdy (mesiac ≈ 173,3 h, deň = 8 h) */
   function naHodinu(p){

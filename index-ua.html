@@ -301,6 +301,7 @@ main,header,footer{position:relative;z-index:2}
 .vb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--ok,#63D7A6);color:#08150f;margin-left:.35rem;vertical-align:-2px}
 .vb svg{width:9px;height:9px;stroke:currentColor;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .jc p{color:var(--mute);font-size:.93rem;line-height:1.6}
+.pu{font-family:var(--body,inherit);font-size:.95rem;font-weight:500;letter-spacing:0;white-space:nowrap}
 .jc .pay{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:1.02;
   font-size:clamp(1.8rem,3.8vw,2.7rem);overflow-wrap:anywhere;max-width:100%}
 .jc .pay em{display:block;font-family:var(--body);font-style:normal;font-weight:400;font-size:.76rem;
@@ -1098,11 +1099,12 @@ var MZDA=window.JOBSY_MZDA=(function(){
     var pred=t.slice(0,i).toLowerCase(),po=t.slice(i+len,i+len+44);
     if(!b&&/(^|\s)(od|from|min\.?|minim\S*)\s*$/.test(pred))odp=true;
     var j=jednotka(po)||(t.length<=44?jednotka(t):'');
-    return {od:a,do:b,j:j,dop:doplnok(t),odp:odp&&!b};
+    return {od:a,do:b,j:j,dop:doplnok(t),odp:odp&&!b,pu:/pln\S{0,3}\s+[úu]v[äa]z|full.?time/i.test(t)};
   }
   function zloz(x){
     var s=(x.odp?(EN?'from ':'od '):'')+pekne(x.od)+(x.do?' – '+pekne(x.do):'')+' '+(x.j?J[x.j]:'€');
     if(x.dop)s+=' + '+String(x.dop).slice(0,14);
+    if(x.pu&&x.j==='mes')s+=' (повна ставка)';
     return s;
   }
   function kratko(p){
@@ -1118,7 +1120,8 @@ var MZDA=window.JOBSY_MZDA=(function(){
   /* celý pôvodný text — len keď hovorí viac než krátky zápis */
   function plne(p){
     var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
-    return t.length>30&&t!==kratko(t)?t:'';
+    if(/^(od )?[\d\s,.–-]+€ \/ mes \(plný úväzok\)$/.test(t))return '';
+    return t.length>30&&t!==kratko(t).replace(/\s+/g,' ')?t:'';
   }
   /* hodinový ekvivalent — na radenie ponúk podľa mzdy (mesiac ≈ 173,3 h, deň = 8 h) */
   function naHodinu(p){
@@ -1127,7 +1130,9 @@ var MZDA=window.JOBSY_MZDA=(function(){
     var v=x.do?(x.od+x.do)/2:x.od,j=x.j||(v<40?'h':v<300?'den':'mes');
     return j==='h'?v:j==='den'?v/8:v/173.3;
   }
-  return {rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,naHodinu:naHodinu,J:J};
+  /* „(plný úväzok)“ menším písmom, aby na karte vynikla suma */
+  function mzdaHtml(p,esc){return esc(kratko(p)).replace(/ (\([^()]*\))$/,' <small class="pu">$1</small>');}
+  return {html:mzdaHtml,rozober:rozober,zloz:zloz,kratko:kratko,plne:plne,pekne:pekne,cislo:cislo,naHodinu:naHodinu,J:J};
 })();
 
 /* ===== NETTO — orientačná čistá mzda (SR) =====
@@ -1483,7 +1488,7 @@ function karta(j,i){
       (j.descr?'<p>'+esc(String(j.descr).replace(/\s+/g,' ').trim().slice(0,215))+'…</p>':'')+
     '</div>'+
     '<div class="R">'+
-      (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'<em>брутто</em></div>':'')+
+      (j.pay?'<div class="pay">'+MZDA.html(j.pay,esc)+'<em>брутто</em></div>':'')+
       '<div class="facts">'+fakty+'</div>'+
       '<a class="go" href="'+esc(odkazJ(j))+'">Переглянути '+SIP+'</a>'+
     '</div>';
@@ -1508,7 +1513,7 @@ function nakukni(rows){
     el.innerHTML='<div class="r1"><div class="av" style="background:'+FARBY[i%FARBY.length]+'">'+
       esc(inicialy(j.company_name||j.title))+'</div><div><div class="t">'+esc(j.title)+'</div>'+
       '<div class="s">'+esc(j.company_name||'')+(j.city?' · '+esc(j.city):'')+'</div></div></div>'+
-      (j.pay?'<div class="pay">'+esc(MZDA.kratko(j.pay))+'</div>':'')+
+      (j.pay?'<div class="pay">'+MZDA.html(j.pay,esc)+'</div>':'')+
       '<div class="tg"><span>'+esc(j.type||'робота')+'</span>'+
       (j.when_txt?'<span>'+esc(j.when_txt)+'</span>':'')+'</div>';
     peek.appendChild(el);

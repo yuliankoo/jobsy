@@ -564,3 +564,9 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Tlačidlo „+ Vlastná“ je prvé v rade nad políčkom na písanie. Otvorí okno, kde si človek odpoveď pridá, upraví alebo zmaže. Rozpísaná správa sa ponúkne rovno na uloženie.
 - Tabuľka `vlastne_odpovede`: každý vidí len svoje, najviac 20, názov do 30 a text do 1000 znakov. S účtom sa zmažú.
 - V aplikácii: `odpNacitaj`, `odpoPanel`, `viewOdpo`, `act.odpoMoje / odpoUloz / odpoUprav / odpoZmaz`. Platí pre firmu, brigádnika aj správcu.
+
+## 38. Mzda uvedená pri plnom úväzku
+- Zápis „od 1 054,50 € / mes (plný úväzok)“ sa na karte, v detaile aj na `/ponuka/…` ukáže celý, dodatok menším písmom. V EN a UA sa preloží.
+- Ak je práca na kratší úväzok, z takej sumy sa neráta čistá mzda a neposiela sa Googlu ako mzda ponuky.
+- Do kópií `MZDA` to pridal `tools/plny-uvazok.py`; `MZDA.html` a štýl `.pu` sú pridané ručne v `index*.html` a `ponuky*.html`.
+- Popis ponuky v detaile zachová riadky tak, ako ich firma napísala.

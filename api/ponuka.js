@@ -64,8 +64,8 @@ const NAZVY = {
 const js = x => JSON.stringify(String(x)).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
 const nazov = (L, x) => (NAZVY[L] && NAZVY[L][x]) || x;
 const JEDN = {
-  en: [[/€ \/ mes\b/g, '€ / mo'], [/€ \/ deň\b/g, '€ / day'], [/€ jednorazovo/g, '€ one-off'], [/^od (?=\d)/, 'from '], [/\+ provízia\b/g, '+ commission']],
-  uk: [[/€ \/ mes\b/g, '€ / міс'], [/€ \/ h\b/g, '€ / год'], [/€ \/ deň\b/g, '€ / день'], [/€ jednorazovo/g, '€ разово'], [/^od (?=\d)/, 'від '], [/\+ provízia\b/g, '+ комісія']]
+  en: [[/€ \/ mes\b/g, '€ / mo'], [/€ \/ deň\b/g, '€ / day'], [/€ jednorazovo/g, '€ one-off'], [/^od (?=\d)/, 'from '], [/\+ provízia\b/g, '+ commission'], [/\(plný úväzok\)/, '(full-time)']],
+  uk: [[/€ \/ mes\b/g, '€ / міс'], [/€ \/ h\b/g, '€ / год'], [/€ \/ deň\b/g, '€ / день'], [/€ jednorazovo/g, '€ разово'], [/^od (?=\d)/, 'від '], [/\+ provízia\b/g, '+ комісія'], [/\(plný úväzok\)/, '(повна ставка)']]
 };
 const mzdaL = (L, x) => (JEDN[L] || []).reduce((a, [re, to]) => a.replace(re, to), String(x || ''));
 const KRAJ = { 'Bratislava': 'Bratislavský kraj', 'Trnava': 'Trnavský kraj', 'Trenčín': 'Trenčiansky kraj', 'Nitra': 'Nitriansky kraj',
@@ -76,7 +76,7 @@ const datum = d => { const x = new Date(d); return isNaN(x) ? '' : x.getDate() +
 
 function mzdaLd(pay) {
   const x = MZDA.rozober(pay);
-  if (!x || x.j === 'jedn') return null;
+  if (!x || x.j === 'jedn' || x.pu) return null; /* suma za plný úväzok nie je mzda na túto prácu */
   const unit = { mes: 'MONTH', h: 'HOUR', den: 'DAY' }[x.j] || (x.od < 40 ? 'HOUR' : x.od < 300 ? 'DAY' : 'MONTH');
   const v = { '@type': 'QuantitativeValue', unitText: unit };
   if (x.do) { v.minValue = x.od; v.maxValue = x.do; } else if (x.odp) { v.minValue = x.od; } else { v.value = x.od; }
@@ -165,6 +165,7 @@ h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.7rem,5vw
 .facts .v{font-weight:500;margin-top:.2rem;overflow-wrap:anywhere}
 .sect{margin-top:2rem}
 .sect h2{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:.7rem}
+.pu{font-family:'Space Grotesk',system-ui,sans-serif;font-size:1rem;font-weight:500;letter-spacing:0;white-space:nowrap}
 .sect p{white-space:pre-line;overflow-wrap:anywhere}
 .sect ul{list-style:none;display:flex;flex-direction:column;gap:.45rem}
 .sect li{padding-left:1.2rem;position:relative;overflow-wrap:anywhere}
@@ -350,7 +351,7 @@ module.exports = async (req, res) => {
   <div class="tags">${kt ? `<span class="tag a">${esc(nazov(L, kt))}</span>` : ''}${j.type ? `<span class="tag">${esc(nazov(L, j.type))}</span>` : ''}${j.city ? `<span class="tag">${esc(nazov(L, j.city))}</span>` : ''}</div>
   <h1>${esc(j.title)}</h1>
   <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? T.jobsy : T.overena}</span>` : ''}${hodnZnak}</div>
-  ${kratko ? `<div class="pay">${esc(kratko)}<small>${T.hruba}</small></div>` : ''}
+  ${kratko ? `<div class="pay">${esc(kratko).replace(/ (\([^()]*\))$/, ' <span class="pu">$1</span>')}<small>${T.hruba}</small></div>` : ''}
   ${plne && plne !== kratkoSk ? `<p class="note"><b>${T.mzdaFirmy}</b> ${esc(plne)}</p>` : ''}
   ${j.pay ? `<div id="panel">${TRH.html(j, L === 'sk' ? false : L === 'en' ? true : 'uk')}</div>` : ''}
   ${fakty ? `<div class="facts">${fakty}</div>` : ''}
