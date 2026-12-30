@@ -578,4 +578,11 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Firma si fajku sama nedá. Keď zmení obsah ponuky, fajka zmizne (spúšťač `jobs_tim_ochrana`).
 - Neoverenej firme ostáva pri ponuke upozornenie, aj keď má fajku.
 - Verejné stránky: `python3 tools/index2/patch12.py` (po patch11).
-- **Schvaľovanie:** firma s účtom zverejní ponuku hneď po potvrdení e-mailu, IČO na to netreba. IČO overuje správca a dáva len odznak „Overená firma“. Ponuka z `/pre-firmy` bez účtu čaká na správcu v Admin → Nástroje.
+- Schvaľovanie ponúk: časť 40.
+
+## 40. Kontrola prvej ponuky (SQL časť 30)
+- **Overená firma (IČO)** zverejňuje hneď. **Neoverenej** skontroluje správca prvú ponuku, ďalšie idú hneď. Podozrivý text (`jobs.flags`) neoverenej firmy čaká vždy, aj keď ho pridá pri úprave. Firmy, ktoré už ponuku na webe mali, nečakajú (`doverene_firmy`).
+- Pravidlá sú v databáze: spúšťač `jobs_schvalenie`, stĺpec `jobs.schvalenie` (ok / caka / nie). Čakajúcu ponuku vidí len jej firma a správca (`jobs_len_schvalene`), dôvod vrátenia je v `ponuky_kontrola`.
+- Správca: Prehľad → Treba riešiť, Ponuky → „Na kontrolu“ alebo tlačidlo v e-maile (`/app.html?tab=jobs&kontrola=ID`). Overením IČO sa čakajúce ponuky firmy zverejnia samy.
+- E-maily posiela `/api/navrh`: `nova` (na info@jobsy.sk pri každej novej ponuke, najviac 10 za deň od jednej firmy) a `rozhodnutie` (firme). Ku každej udalosti raz.
+- Firmu vyradíš z dôveryhodných: `delete from public.doverene_firmy where company_id = '…';`

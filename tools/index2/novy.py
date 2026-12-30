@@ -49,7 +49,7 @@ T = {
  'a3p': ("Firma odpovie a všetko dohodnete v Správach. Zmluvu podpisuješ priamo s ňou.", "The company replies and you sort everything out in Messages. You sign the contract directly with them.", "Компанія відповідає, і ви все домовляєтеся в Повідомленнях. Договір підписуєте безпосередньо з нею."),
  'ak_n': ("Zadarmo, bez reklám, bez poplatkov.", "Free. No ads, no fees.", "Безкоштовно. Без реклами і платежів."),
  # firmy
- 'f_p': ("Inzerát zverejníte za pár minút a je zadarmo.", "Publish a listing in minutes, for free.", "Вакансію можна опублікувати за кілька хвилин, безкоштовно."),
+ 'f_p': ("Inzerát pridáte za pár minút a je zadarmo.", "Add a listing in minutes, for free.", "Вакансію можна додати за кілька хвилин, безкоштовно."),
  'f1': ("Bez kreditov, balíčkov a viazanosti", "No credits, packages or contracts", "Без кредитів, пакетів і зобов’язань"),
  'f2': ("Profily uchádzačov aj so vzdialenosťou", "Applicant profiles with distance", "Профілі кандидатів із відстанню"),
  'f3': ("Súrna výzva ľuďom v okolí na zajtra", "Urgent call to people nearby for tomorrow", "Терміновий запит людям поруч на завтра"),

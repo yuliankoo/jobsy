@@ -1813,7 +1813,7 @@ select public.jobsy_stats() as kontrola,
            and c.relname in ('jobs', 'applications', 'profiles', 'messages', 'reports', 'signup_blocked_domains', 'worker_profiles', 'job_alerts', 'jobsy_tajne', 'push_subs', 'push_sent',
                              'penazenka', 'penazenka_ulava', 'skusky', 'skusky_rez', 'surne', 'surne_poslane', 'recenzie',
                              'upozornenia_nastavenia', 'email_odoslane', 'odbery', 'navrhy_ponuk', 'penazenka_dohody', 'praca_teraz', 'ulozene', 'ponuky_overenie',
-                             'plan_zmien', 'penazenka_ciel', 'hodiny_potvrdenie', 'vlastne_odpovede')) as ochrana_tabuliek;
+                             'plan_zmien', 'penazenka_ciel', 'hodiny_potvrdenie', 'vlastne_odpovede', 'doverene_firmy', 'ponuky_kontrola')) as ochrana_tabuliek;
 
 -- ------------------------------------------------------------
 -- 21) Strážca ponúk bez registrácie (len e-mail) a návrhy ponúk od firiem bez účtu
@@ -2831,3 +2831,183 @@ end $$;
 drop trigger if exists jobs_tim_ochrana on public.jobs;
 create trigger jobs_tim_ochrana before insert or update on public.jobs
   for each row execute function public.jobsy_tim_ochrana();
+
+-- ------------------------------------------------------------
+-- 30) Kontrola prvej ponuky neoverenej firmy
+-- ------------------------------------------------------------
+-- Overená firma (IČO) zverejňuje hneď. Neoverenej skontroluje správca prvú ponuku, ďalšie idú hneď.
+-- Podozrivý text (jobs.flags) neoverenej firmy čaká vždy. Ponuky správcu nečakajú.
+-- jobs.schvalenie: ok = smie byť na webe, caka = čaká na správcu, nie = vrátená firme.
+alter table public.jobs add column if not exists schvalenie text not null default 'ok';
+alter table public.jobs drop constraint if exists jobs_schvalenie_check;
+alter table public.jobs add constraint jobs_schvalenie_check check (schvalenie in ('ok', 'caka', 'nie'));
+alter table public.jobs add column if not exists schvalene_at timestamptz;
+
+create table if not exists public.doverene_firmy (
+  company_id uuid primary key references public.profiles(id) on delete cascade,
+  od timestamptz not null default now()
+);
+alter table public.doverene_firmy enable row level security;
+drop policy if exists doverene_firmy_admin on public.doverene_firmy;
+create policy doverene_firmy_admin on public.doverene_firmy for select to authenticated using ((select public.jobsy_is_admin()));
+revoke all on public.doverene_firmy from anon, authenticated;
+grant select on public.doverene_firmy to authenticated;
+-- firmy, ktoré už ponuku na webe majú, čakať nebudú
+insert into public.doverene_firmy(company_id)
+select distinct p.id from public.jobs j join public.profiles p on p.id = j.company_id
+ where p.role = 'company' and not coalesce(p.blocked, false) and j.schvalenie = 'ok'
+on conflict do nothing;
+
+-- dôvod vrátenia a to, či sme už poslali e-mail (vidí firma a správca)
+create table if not exists public.ponuky_kontrola (
+  job_id bigint primary key references public.jobs(id) on delete cascade,
+  dovod text check (dovod is null or char_length(dovod) <= 400),
+  rozhodnute_at timestamptz,
+  admin_oznam_at timestamptz,
+  firma_oznam_at timestamptz
+);
+alter table public.ponuky_kontrola enable row level security;
+drop policy if exists ponuky_kontrola_vidim on public.ponuky_kontrola;
+create policy ponuky_kontrola_vidim on public.ponuky_kontrola for select to authenticated
+  using ((select public.jobsy_is_admin()) or exists (select 1 from public.jobs j where j.id = job_id and j.company_id = auth.uid()));
+revoke all on public.ponuky_kontrola from anon, authenticated;
+grant select on public.ponuky_kontrola to authenticated;
+
+-- ponuku, ktorá neprešla kontrolou, vidí len jej firma a správca
+drop policy if exists jobs_len_schvalene on public.jobs;
+create policy jobs_len_schvalene on public.jobs as restrictive for select
+  using (schvalenie = 'ok' or company_id = (select auth.uid()) or (select public.jobsy_is_admin()));
+
+create or replace function public.jobsy_schvalenie() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare ja uuid := auth.uid(); overena boolean; doverena boolean; podozrive boolean; zmena boolean;
+begin
+  if ja is null or public.jobsy_is_admin() then
+    if tg_op = 'INSERT' then
+      new.schvalenie := 'ok';
+      new.schvalene_at := now();
+      return new;
+    end if;
+    -- správca zverejní ponuku = schváli ju a firme už veríme
+    if ja is not null and new.active and not old.active and old.schvalenie <> 'ok' then
+      new.schvalenie := 'ok';
+    end if;
+    if new.schvalenie = 'ok' and old.schvalenie <> 'ok' then
+      if old.schvalene_at is null then new.created_at := now(); end if;
+      new.schvalene_at := now();
+      insert into public.doverene_firmy(company_id) select id from public.profiles where id = new.company_id and role = 'company' on conflict do nothing;
+      insert into public.ponuky_kontrola(job_id, rozhodnute_at) values (new.id, now())
+      on conflict (job_id) do update set rozhodnute_at = now(), dovod = null, firma_oznam_at = null;
+    end if;
+    if new.schvalenie <> 'ok' then new.active := false; end if;
+    return new;
+  end if;
+
+  overena := exists (select 1 from public.profiles where id = ja and ico_ok and not coalesce(blocked, false));
+  doverena := overena or exists (select 1 from public.doverene_firmy where company_id = ja);
+  podozrive := coalesce(cardinality(new.flags), 0) > 0;
+  if tg_op = 'INSERT' then
+    new.schvalenie := case when overena or (doverena and not podozrive) then 'ok' else 'caka' end;
+    new.schvalene_at := case when new.schvalenie = 'ok' then now() end;
+  else
+    zmena := row(new.title, new.descr, new.tasks, new.req, new.perks, new.pay, new.company_name, new.when_txt, new.start_txt)
+             is distinct from row(old.title, old.descr, old.tasks, old.req, old.perks, old.pay, old.company_name, old.when_txt, old.start_txt);
+    new.schvalenie := old.schvalenie;
+    new.schvalene_at := old.schvalene_at;
+    if old.schvalenie = 'nie' and zmena then
+      new.schvalenie := 'caka';
+    elsif old.schvalenie = 'caka' and (overena or (doverena and not podozrive)) then
+      new.schvalenie := 'ok';
+      new.active := true;
+      if old.schvalene_at is null then new.created_at := now(); end if;
+      new.schvalene_at := now();
+    elsif old.schvalenie = 'ok' and not overena and zmena and podozrive and not (new.flags <@ coalesce(old.flags, '{}')) then
+      new.schvalenie := 'caka';
+      new.schvalene_at := coalesce(old.schvalene_at, old.created_at);
+    end if;
+    if new.schvalenie = 'caka' and old.schvalenie <> 'caka' then
+      update public.ponuky_kontrola set dovod = null, rozhodnute_at = null, admin_oznam_at = null, firma_oznam_at = null where job_id = new.id;
+    end if;
+  end if;
+  if new.schvalenie <> 'ok' then new.active := false; end if;
+  return new;
+end $$;
+revoke all on function public.jobsy_schvalenie() from public, anon, authenticated;
+-- názov začína na „jobs_s“, aby bežal až po jobs_flags (podozrivý text)
+drop trigger if exists jobs_schvalenie on public.jobs;
+create trigger jobs_schvalenie before insert or update on public.jobs
+  for each row execute function public.jobsy_schvalenie();
+
+-- pôjde nová ponuka prihlásenej firmy na web hneď?
+create or replace function public.jobsy_moja_dovera() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'overena', exists (select 1 from public.profiles where id = auth.uid() and ico_ok and not coalesce(blocked, false)),
+    'hned', exists (select 1 from public.profiles where id = auth.uid() and ico_ok and not coalesce(blocked, false))
+         or exists (select 1 from public.doverene_firmy where company_id = auth.uid()));
+$$;
+revoke all on function public.jobsy_moja_dovera() from public, anon;
+grant execute on function public.jobsy_moja_dovera() to authenticated;
+
+-- správca: zverejniť alebo vrátiť s dôvodom
+create or replace function public.jobsy_ponuka_rozhodni(p_id bigint, p_ano boolean, p_dovod text default null) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare d text := nullif(left(btrim(coalesce(p_dovod, '')), 400), ''); n int;
+begin
+  if not public.jobsy_is_admin() then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  if p_ano then
+    update public.jobs set active = true where id = p_id and schvalenie <> 'ok';
+    get diagnostics n = row_count;
+    return n > 0;
+  end if;
+  if d is null then raise exception 'Napíš firme, čo má upraviť.'; end if;
+  update public.jobs set schvalenie = 'nie', active = false where id = p_id and schvalenie = 'caka';
+  get diagnostics n = row_count;
+  if n > 0 then
+    insert into public.ponuky_kontrola(job_id, dovod, rozhodnute_at) values (p_id, d, now())
+    on conflict (job_id) do update set dovod = excluded.dovod, rozhodnute_at = now(), firma_oznam_at = null;
+  end if;
+  return n > 0;
+end $$;
+revoke all on function public.jobsy_ponuka_rozhodni(bigint, boolean, text) from public, anon;
+grant execute on function public.jobsy_ponuka_rozhodni(bigint, boolean, text) to authenticated;
+
+-- e-mail správcovi o novej ponuke: volá firma, ku každej ponuke raz, najviac 10 za deň
+create or replace function public.jobsy_ponuka_nova(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare j public.jobs; p public.profiles; em text;
+begin
+  select * into j from public.jobs where id = p_id and company_id = auth.uid();
+  if not found then return jsonb_build_object('ok', false); end if;
+  if (select count(*) from public.ponuky_kontrola k join public.jobs x on x.id = k.job_id
+       where x.company_id = auth.uid() and k.admin_oznam_at > now() - interval '24 hours') >= 10 then
+    return jsonb_build_object('ok', false);
+  end if;
+  insert into public.ponuky_kontrola(job_id, admin_oznam_at) values (p_id, now())
+  on conflict (job_id) do update set admin_oznam_at = now() where ponuky_kontrola.admin_oznam_at is null;
+  if not found then return jsonb_build_object('ok', false); end if;
+  select * into p from public.profiles where id = auth.uid();
+  select email into em from auth.users where id = auth.uid();
+  return jsonb_build_object('ok', true, 'id', j.id, 'stav', j.schvalenie, 'title', j.title, 'firma', coalesce(j.company_name, p.name), 'city', j.city,
+    'type', j.type, 'cat', j.cat, 'pay', j.pay, 'descr', j.descr, 'flags', j.flags, 'email', em, 'ico', p.ico, 'overena', coalesce(p.ico_ok, false));
+end $$;
+revoke all on function public.jobsy_ponuka_nova(bigint) from public, anon;
+grant execute on function public.jobsy_ponuka_nova(bigint) to authenticated;
+
+-- e-mail firme o rozhodnutí: volá správca, ku každému rozhodnutiu raz
+create or replace function public.jobsy_ponuka_firme(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare j public.jobs; d text; em text;
+begin
+  if not public.jobsy_is_admin() then raise exception 'Zakázané.' using errcode = '42501'; end if;
+  select * into j from public.jobs where id = p_id;
+  if not found then return jsonb_build_object('ok', false); end if;
+  select u.email into em from auth.users u join public.profiles p on p.id = u.id where u.id = j.company_id and p.role = 'company';
+  if em is null then return jsonb_build_object('ok', false); end if;
+  update public.ponuky_kontrola set firma_oznam_at = now()
+   where job_id = p_id and rozhodnute_at is not null and firma_oznam_at is null returning dovod into d;
+  if not found then return jsonb_build_object('ok', false); end if;
+  return jsonb_build_object('ok', true, 'id', j.id, 'stav', j.schvalenie, 'title', j.title, 'firma', j.company_name, 'email', em, 'dovod', d);
+end $$;
+revoke all on function public.jobsy_ponuka_firme(bigint) from public, anon;
+grant execute on function public.jobsy_ponuka_firme(bigint) to authenticated;
