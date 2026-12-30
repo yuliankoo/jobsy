@@ -61,7 +61,7 @@ function potvrdzovaci(d, token) {
 
 function preAdmina(x) {
   const r = [['Firma', x.firma], ['IČO', x.ico], ['Kontakt', x.kontakt], ['E-mail', x.email], ['Telefón', x.telefon],
-    ['Pozícia', x.title], ['Kategória', x.cat], ['Mesto', x.city], ['Typ', x.type], ['Mzda', x.pay], ['Pracovný čas', x.when_txt]]
+    ['Pozícia', x.title], ['Kategória', x.cat], ['Mesto', x.city], ['Typ', x.type], [/živnos/i.test(x.type || '') ? 'Odmena na faktúru' : 'Hrubá mzda', x.pay], ['Pracovný čas', x.when_txt]]
     .filter(z => z[1]).map(z => `<tr><td style="color:${E.FARBA.tlmena};padding:3px 12px 3px 0;font-size:14px;vertical-align:top">${esc(z[0])}</td>` +
       `<td style="color:${E.FARBA.text};padding:3px 0;font-size:14px">${esc(z[1])}</td></tr>`).join('');
   return {

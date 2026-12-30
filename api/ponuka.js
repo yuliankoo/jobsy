@@ -10,7 +10,7 @@ const JAZ = {
   sk: { zoznam: '/ponuky.html', vsetky: 'Všetky ponuky', pridat: 'Pridať ponuku', ponuky: 'Ponuky', typ: 'Typ', kedy: 'Kedy', nastup: 'Nástup',
     miesta: 'Voľné miesta', vek: 'Vek', vekO: 'od {n} rokov', pridane: 'Pridané', hruba: 'v hrubom', mzdaFirmy: 'Mzda podľa firmy:', o: 'O pozícii', robit: 'Čo budeš robiť',
     potrebujes: 'Čo potrebuješ', mas: 'Čo z toho máš', box: '<b>Koľko dostaneš na ruku?</b> Prepočet na čistú mzdu, odpoveď firmy do 7 dní a prihláška jedným klikom sú v detaile ponuky.',
-    cta: 'Mám záujem — zobraziť a prihlásiť sa →', podobne: 'Podobné ponuky', jobsy: 'spravuje Jobsy', overena: 'Overená firma',
+    cta: 'Mám záujem — zobraziť a prihlásiť sa →', podobne: 'Podobné ponuky', jobsy: 'spravuje Jobsy tím', faktura: 'na faktúru', overena: 'Overená firma',
     neaktivna: 'ponuka už nie je aktívna', nenasla: 'Ponuka sa nenašla', neaktivnaB: 'Táto ponuka už nie je aktívna.',
     neaktivnaT: 'Firma ju stiahla alebo je už obsadená. Pozri si podobné nižšie alebo <a href="{z}">všetky ponuky</a>.',
     neaktivnaP: 'Táto ponuka už nie je aktívna. Pozri si podobné ponuky na Jobsy.sk.', nenaslaT: 'Pozri si <a href="{z}">všetky aktuálne ponuky</a>.',
@@ -23,7 +23,7 @@ const JAZ = {
   en: { zoznam: '/ponuky-en.html', vsetky: 'All jobs', pridat: 'Post a job', ponuky: 'Jobs', typ: 'Type', kedy: 'When', nastup: 'Start',
     miesta: 'Open spots', vek: 'Age', vekO: 'from {n} years', pridane: 'Posted', hruba: 'gross', mzdaFirmy: 'Pay as stated by the employer:', o: 'About the job', robit: 'What you will do',
     potrebujes: 'What you need', mas: 'What you get', box: '<b>How much will you take home?</b> The take-home estimate, a company reply within 7 days and one-click applying are in the job details.',
-    cta: 'I’m interested — view and apply →', podobne: 'Similar jobs', jobsy: 'listed by Jobsy', overena: 'Verified company',
+    cta: 'I’m interested — view and apply →', podobne: 'Similar jobs', jobsy: 'managed by the Jobsy team', faktura: 'invoiced', overena: 'Verified company',
     neaktivna: 'this job is no longer active', nenasla: 'Job not found', neaktivnaB: 'This job is no longer active.',
     neaktivnaT: 'The company withdrew it or it has been filled. See similar jobs below or <a href="{z}">all jobs</a>.',
     neaktivnaP: 'This job is no longer active. See similar jobs on Jobsy.sk.', nenaslaT: 'See <a href="{z}">all current jobs</a>.',
@@ -36,7 +36,7 @@ const JAZ = {
   uk: { zoznam: '/ponuky-ua.html', vsetky: 'Усі вакансії', pridat: 'Додати вакансію', ponuky: 'Вакансії', typ: 'Тип', kedy: 'Коли', nastup: 'Початок',
     miesta: 'Вільні місця', vek: 'Вік', vekO: 'від {n} років', pridane: 'Додано', hruba: 'брутто', mzdaFirmy: 'Зарплата за даними роботодавця:', o: 'Про роботу', robit: 'Що ви будете робити',
     potrebujes: 'Що потрібно', mas: 'Що ви отримаєте', box: '<b>Скільки ви отримаєте на руки?</b> Розрахунок суми на руки, відповідь компанії протягом 7 днів і відгук одним кліком — у деталях вакансії.',
-    cta: 'Мене цікавить — переглянути й відгукнутися →', podobne: 'Схожі вакансії', jobsy: 'розміщує Jobsy', overena: 'Перевірена компанія',
+    cta: 'Мене цікавить — переглянути й відгукнутися →', podobne: 'Схожі вакансії', jobsy: 'веде команда Jobsy', faktura: 'за рахунком', overena: 'Перевірена компанія',
     neaktivna: 'вакансія вже неактивна', nenasla: 'Вакансію не знайдено', neaktivnaB: 'Ця вакансія вже неактивна.',
     neaktivnaT: 'Компанія зняла її або місце вже зайняте. Перегляньте схожі нижче або <a href="{z}">усі вакансії</a>.',
     neaktivnaP: 'Ця вакансія вже неактивна. Перегляньте схожі вакансії на Jobsy.sk.', nenaslaT: 'Перегляньте <a href="{z}">усі актуальні вакансії</a>.',
@@ -276,7 +276,8 @@ module.exports = async (req, res) => {
   }
 
   const firma = j.company_name || T.firma;
-  const ov = overene.find(o => o && o.c === j.company_id);
+  const ovF = overene.find(o => o && o.c === j.company_id), ov = j.jobsy_tim ? Object.assign({}, ovF, { j: true }) : ovF;
+  const hruba = /živnos/i.test(j.type || '') ? T.faktura : T.hruba;
   const [hodn, skus] = await Promise.all([
     j.company_id ? sb('/rest/v1/rpc/jobsy_recenzie_firmy', { p_company: j.company_id }).catch(() => null) : null,
     sb('/rest/v1/rpc/jobsy_skusky', { p_job: j.id }).catch(() => [])
@@ -312,7 +313,7 @@ module.exports = async (req, res) => {
   const remote = /remote|z domu|home ?office/i.test(String(j.city || ''));
   const zoz = (n, p) => p.length ? `<section class="sect"><h2>${n}</h2><ul>${p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '';
   const kanon = WEB + spravny;
-  const popis = [j.title, firma, nazov(L, j.city), kratko && kratko + ' ' + T.hruba, String(j.descr || '').replace(/\s+/g, ' ').slice(0, 110)]
+  const popis = [j.title, firma, nazov(L, j.city), kratko && kratko + ' ' + hruba, String(j.descr || '').replace(/\s+/g, ' ').slice(0, 110)]
     .filter(Boolean).join(' · ').slice(0, 158);
 
   const ldPopis = [j.descr ? `<p>${esc(j.descr)}</p>` : '',
@@ -351,7 +352,7 @@ module.exports = async (req, res) => {
   <div class="tags">${kt ? `<span class="tag a">${esc(nazov(L, kt))}</span>` : ''}${j.type ? `<span class="tag">${esc(nazov(L, j.type))}</span>` : ''}${j.city ? `<span class="tag">${esc(nazov(L, j.city))}</span>` : ''}</div>
   <h1>${esc(j.title)}</h1>
   <div class="firm">${esc(firma)}${j.city ? ' · ' + esc(nazov(L, j.city)) : ''}${ov ? `<span class="ver"><i>✓</i>${ov.j ? T.jobsy : T.overena}</span>` : ''}${hodnZnak}</div>
-  ${kratko ? `<div class="pay">${esc(kratko).replace(/ (\([^()]*\))$/, ' <span class="pu">$1</span>')}<small>${T.hruba}</small></div>` : ''}
+  ${kratko ? `<div class="pay">${esc(kratko).replace(/ (\([^()]*\))$/, ' <span class="pu">$1</span>')}<small>${hruba}</small></div>` : ''}
   ${plne && plne !== kratkoSk ? `<p class="note"><b>${T.mzdaFirmy}</b> ${esc(plne)}</p>` : ''}
   ${j.pay ? `<div id="panel">${TRH.html(j, L === 'sk' ? false : L === 'en' ? true : 'uk')}</div>` : ''}
   ${fakty ? `<div class="facts">${fakty}</div>` : ''}

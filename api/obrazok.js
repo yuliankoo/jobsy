@@ -69,7 +69,7 @@ function og(j) {
   s += karta(72, 448, 1056, 132, 28);
   const m = zmesti(d.mzda || 'Mzda v ponuke', 'U8', 62, 30, 700, 1, -.035);
   s += text(m.r[0], 108, 514 + m.v * .36, 'U8', m.v, F.sun, -.035);
-  const p = [d.hruba ? 'v hrubom' : '', d.typ].filter(Boolean), f = nacitajPisma().S5;
+  const p = [d.hruba && !/živnos/i.test(d.typ) ? 'v hrubom' : '', d.typ].filter(Boolean), f = nacitajPisma().S5;
   p.forEach((t, i) => { t = cisti(t, f); s += text(t, 1092 - f.getAdvanceWidth(t, 28), 514 + (p.length === 1 ? 10 : i ? 32 : -8), 'S5', 28, F.mute); });
   return svg(1200, 630, s);
 }
@@ -79,7 +79,7 @@ function story(j) {
   for (const r of n.r) { s += text(r, X, y, 'U8', n.v, F.ink, -.04); y += n.v * 1.14; }
   const fi = zmesti(d.firma, 'S5', 44, 34, S, 2, 0); y += 4;
   for (const r of fi.r) { s += text(r, X, y, 'S5', fi.v, F.mute); y += fi.v * 1.3; }
-  const info = [d.kde, d.typ, d.hruba ? 'mzda v hrubom' : ''].filter(Boolean), kh = 230 + info.length * 58, ky = Math.max(y + 20, 1420 - kh);
+  const info = [d.kde, d.typ, d.hruba && !/živnos/i.test(d.typ) ? 'mzda v hrubom' : ''].filter(Boolean), kh = 230 + info.length * 58, ky = Math.max(y + 20, 1420 - kh);
   s += karta(X, ky, S, kh, 44);
   const m = zmesti(d.mzda || 'Mzda v ponuke', 'U8', 104, 44, S - 104, 1, -.04);
   s += text(m.r[0], X + 52, ky + 92 + m.v * .36, 'U8', m.v, F.sun, -.04);

@@ -2805,3 +2805,29 @@ begin
 end $$;
 drop trigger if exists vlastne_odpovede_limit on public.vlastne_odpovede;
 create trigger vlastne_odpovede_limit before insert on public.vlastne_odpovede for each row execute function public.jobsy_odpovede_limit();
+
+-- ------------------------------------------------------------
+-- 29) Fajka „spravuje Jobsy tím“ pri ponuke
+-- ------------------------------------------------------------
+-- Dáva a berie ju len správca. Ponuka ostáva firme aj s prihláškami.
+-- Keď firma sama zmení obsah ponuky, fajka zmizne, aby neostala pri texte, ktorý Jobsy nevidel.
+alter table public.jobs add column if not exists jobsy_tim boolean not null default false;
+
+create or replace function public.jobsy_tim_ochrana() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.jobsy_is_admin() then
+    if tg_op = 'INSERT' then
+      new.jobsy_tim := false;
+    else
+      new.jobsy_tim := old.jobsy_tim and
+        row(new.company_id, new.company_name, new.title, new.pay, new.city, new.type, new.descr, new.tasks, new.req, new.perks, new.when_txt, new.start_txt)
+        is not distinct from
+        row(old.company_id, old.company_name, old.title, old.pay, old.city, old.type, old.descr, old.tasks, old.req, old.perks, old.when_txt, old.start_txt);
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists jobs_tim_ochrana on public.jobs;
+create trigger jobs_tim_ochrana before insert or update on public.jobs
+  for each row execute function public.jobsy_tim_ochrana();

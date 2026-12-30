@@ -1469,7 +1469,7 @@ function miesta(j){
 }
 function karta(j,i){
   var el=document.createElement('article');el.className='jc';
-  if(j.company_id)el.dataset.c=j.company_id;
+  if(j.company_id)el.dataset.c=j.company_id;if(j.jobsy_tim)el.dataset.m='1';
   el.dataset.j=j.id;(window.JOBSY_J=window.JOBSY_J||{})[j.id]=j;
   el.style.setProperty('--acc',FARBY[i%FARBY.length]);
   var f=cerstvost(j),m=miesta(j),fakty='';
@@ -1488,7 +1488,7 @@ function karta(j,i){
       (j.descr?'<p>'+esc(String(j.descr).replace(/\s+/g,' ').trim().slice(0,215))+'…</p>':'')+
     '</div>'+
     '<div class="R">'+
-      (j.pay?'<div class="pay">'+MZDA.html(j.pay,esc)+'<em>брутто</em></div>':'')+
+      (j.pay?'<div class="pay">'+MZDA.html(j.pay,esc)+'<em>'+(/živnos|contractor/i.test(j.type||'')?'за рахунком':'брутто')+'</em></div>':'')+
       '<div class="facts">'+fakty+'</div>'+
       '<a class="go" href="'+esc(odkazJ(j))+'">Переглянути '+SIP+'</a>'+
     '</div>';
@@ -1737,9 +1737,10 @@ function statistiky(sb,pocetPonuk){
 var OVERENE={};
 function oznacOverene(){
   [].forEach.call(document.querySelectorAll('.jc[data-c]'),function(el){
-    if(!OVERENE[el.dataset.c]||el.querySelector('.vb'))return;
+    var o=el.dataset.m?{j:true}:OVERENE[el.dataset.c];
+    if(!o||el.querySelector('.vb'))return;
     var f=el.querySelector('.firm');
-    var t=OVERENE[el.dataset.c].j?'розміщує Jobsy':'Перевірена компанія';
+    var t=o.j?'веде команда Jobsy':'Перевірена компанія';
     if(f)f.insertAdjacentHTML('beforeend','<span class="vb" title="'+t+'" aria-label="'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>');
   });
 }
@@ -1946,7 +1947,7 @@ try{
       '<h3>'+esc(j.title)+'</h3>'+
       '<div class="pk-f"><span>'+esc(j.company_name||'')+'</span>'+(ov&&!ov.j?FAJKA:'')+
         (h&&h.pocet?'<span class="hz" title="'+TX.hodn+'"><b>★</b> '+cis(h.priemer)+' ('+h.pocet+')</span>':'')+'</div>'+
-      (j.pay?'<div class="pk-p"><b>'+esc(M?M.kratko(j.pay):j.pay)+'</b><small>'+TX.g+'</small></div>':'<div class="pk-p"></div>')+
+      (j.pay?'<div class="pk-p"><b>'+esc(M?M.kratko(j.pay):j.pay)+'</b><small>'+(/živnos|contractor/i.test(j.type||'')?'за рахунком':TX.g)+'</small></div>':'<div class="pk-p"></div>')+
       (cm?'<div class="pk-c">'+HORE+'<span>'+esc(cm)+'</span></div>':'')+
       '<div class="pk-b"><span>'+esc(dole)+'</span><span class="pk-go">'+SIP+'</span></div></a>';
   }

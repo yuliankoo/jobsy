@@ -52,6 +52,7 @@
 .f legend i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--onSun);background:var(--sun);border-radius:100px;
   width:22px;height:22px;display:grid;place-items:center}
 .f hr{border:0;border-top:1px solid var(--edge);margin:.6rem 0}
+.mzda-h{font-size:.9rem;color:var(--mute);line-height:1.5}#mzdaA,#mzdaB{font-style:normal}
 .mzda-n{font-family:var(--mono);font-size:.8rem;color:var(--mute)}
 .mzda-n b{color:var(--ink);font-weight:500}
 .poc{font-family:var(--mono);font-size:.74rem;color:var(--mute);text-align:right;margin-top:-.5rem}
@@ -196,16 +197,17 @@ aside .btn{width:100%;margin-top:1.1rem}
               </div>
               <label id="ineL" hidden><span>Názov mesta</span><input name="city_ine" maxlength="40" placeholder="napr. Poprad"></label>
               <div class="r3" data-p="pay">
-                <label><span>Mzda od <em>*</em></span><input name="od" inputmode="decimal" maxlength="9" placeholder="napr. 7,50"></label>
-                <label><span>Mzda do</span><input name="do" inputmode="decimal" maxlength="9" placeholder="nepovinné"></label>
+                <label><span><i id="mzdaA">Hrubá mzda</i> od <em>*</em></span><input name="od" inputmode="decimal" maxlength="9" placeholder="napr. 7,50"></label>
+                <label><span><i id="mzdaB">Hrubá mzda</i> do</span><input name="do" inputmode="decimal" maxlength="9" placeholder="nepovinné"></label>
                 <label><span>Za</span><select name="jed"><option value="h">hodinu</option><option value="mes">mesiac</option><option value="den">deň</option><option value="jedn">jednorazovo</option></select></label>
               </div>
+              <p class="mzda-h" id="mzdaH">Suma pred odvodmi a daňou, tak ako bude v zmluve alebo dohode. Čistú mzdu uchádzačom orientačne vypočítame my.</p>
               <div class="mzda-n" id="mzdaN" aria-live="polite">Uchádzači uvidia: <b>—</b></div>
               <label><span>Pracovný čas</span><input name="when_txt" maxlength="120" placeholder="napr. Po – Pi 8:00 – 16:00, alebo víkendy podľa dohody"></label>
               <label data-p="descr"><span>Popis práce <em>*</em></span><textarea name="descr" maxlength="4000" required placeholder="Čo bude človek robiť, čo by mal vedieť, čo ponúkate navyše (strava, doprava, bonusy) a kedy môže nastúpiť."></textarea></label>
               <div class="poc" id="poc">0 / 4000</div>
             </fieldset>
-            <label class="chk" data-p="suhlas"><input type="checkbox" name="suhlas"> <span>Súhlasím s <a href="podmienky.html" target="_blank" rel="noopener">podmienkami</a> a beriem na vedomie <a href="sukromie.html" target="_blank" rel="noopener">ochranu súkromia</a>. Ponuka je skutočná a mzda zodpovedá tomu, čo firma vyplatí.</span></label>
+            <label class="chk" data-p="suhlas"><input type="checkbox" name="suhlas"> <span>Súhlasím s <a href="podmienky.html" target="_blank" rel="noopener">podmienkami</a> a beriem na vedomie <a href="sukromie.html" target="_blank" rel="noopener">ochranu súkromia</a>. Ponuka je skutočná a uvedená hrubá mzda platí.</span></label>
             <label class="chk"><input type="checkbox" name="pytat"> <span>Raz za 30 dní sa ma e-mailom opýtajte, či ponuka ešte platí. Nepovinné, vypnete to odkazom v e-maile.</span></label>
             <div class="hp" aria-hidden="true"><label>Web <input name="web" tabindex="-1" autocomplete="off"></label></div>
             <div class="msg err" id="err" role="alert"></div>
@@ -252,7 +254,7 @@ aside .btn{width:100%;margin-top:1.1rem}
         <details><summary>Prečo musím potvrdiť e-mail?</summary><div class="a"><p>Aby sme vedeli, že ponuku posiela skutočná firma a nikto nezneužil vašu adresu. Bez potvrdenia ponuku nezverejníme a po 14 dňoch ju zmažeme.</p></div></details>
         <details><summary>Ako dostanem prihlášky?</summary><div class="a"><p>Pri ponuke pridanej cez tento formulár vám prihlášky pošleme e-mailom. Ak chcete vidieť profily uchádzačov a písať si s nimi priamo, vytvorte si bezplatný firemný účet a napíšte nám — ponuku vám naň presunieme.</p></div></details>
         <details><summary>Ako skontrolujem hodiny brigádnikov?</summary><div class="a"><p>S bezplatným firemným účtom. Brigádnik, ktorého ste prijali cez Jobsy, vám pošle odrobené zmeny a vy ich jedným ťuknutím potvrdíte alebo vrátite s poznámkou. Na konci mesiaca si stiahnete výkaz ako tabuľku.</p></div></details>
-        <details><summary>Prečo je mzda povinná?</summary><div class="a"><p>Na Jobsy má mzdu každá ponuka. Uchádzači sa podľa nej rozhodujú a vy dostanete prihlášky od ľudí, ktorým výška mzdy vyhovuje. Môžete zadať rozpätie, napríklad 1 200 – 1 500 € mesačne.</p></div></details>
+        <details><summary>Prečo je mzda povinná?</summary><div class="a"><p>Na Jobsy má mzdu každá ponuka. Uchádzači sa podľa nej rozhodujú a vy dostanete prihlášky od ľudí, ktorým výška mzdy vyhovuje. Zadávate hrubú mzdu, čistú im orientačne vypočítame my. Môžete zadať aj rozpätie, napríklad 1 200 – 1 500 € mesačne.</p></div></details>
         <details><summary>Môžem ponuku neskôr upraviť alebo zrušiť?</summary><div class="a"><p>Áno. Napíšte nám na <a class="hl" href="mailto:info@jobsy.sk">info@jobsy.sk</a> z adresy, z ktorej ste ponuku poslali. S firemným účtom si ponuky upravujete sami.</p></div></details>
         <details><summary>Akú ponuku nezverejníme?</summary><div class="a"><p>Ponuku bez skutočnej práce alebo mzdy, ponuky, za ktoré by mal uchádzač platiť, a všetko, čo je v rozpore s <a class="hl" href="podmienky.html">podmienkami</a>. O zamietnutí vám dáme vedieť.</p></div></details>
       </div>
@@ -289,7 +291,7 @@ aside .btn{width:100%;margin-top:1.1rem}
  {"@type":"Question","name":"Koľko stojí zverejnenie ponuky na Jobsy.sk?","acceptedAnswer":{"@type":"Answer","text":"Nič. Zverejnenie ponuky je zadarmo — cez formulár aj s firemným účtom."}},
  {"@type":"Question","name":"Potrebujem na pridanie ponuky registráciu?","acceptedAnswer":{"@type":"Answer","text":"Nie. Stačí vyplniť formulár pre firmy a potvrdiť e-mail. Ponuku potom skontrolujeme a zverejníme."}},
  {"@type":"Question","name":"Ako dostanem prihlášky?","acceptedAnswer":{"@type":"Answer","text":"Pri ponuke pridanej cez formulár vám prihlášky pošleme e-mailom. S bezplatným firemným účtom vidíte profily uchádzačov a píšete si s nimi priamo."}},
- {"@type":"Question","name":"Prečo je mzda povinná?","acceptedAnswer":{"@type":"Answer","text":"Na Jobsy má mzdu každá ponuka. Môžete zadať aj rozpätie, napríklad 1 200 – 1 500 € mesačne."}}
+ {"@type":"Question","name":"Prečo je mzda povinná?","acceptedAnswer":{"@type":"Answer","text":"Na Jobsy má mzdu každá ponuka. Zadávate hrubú mzdu, čistú uchádzačom orientačne vypočítame my. Môžete zadať aj rozpätie, napríklad 1 200 – 1 500 € mesačne."}}
 ]}
 </script>
 <script>
@@ -339,8 +341,14 @@ aside .btn{width:100%;margin-top:1.1rem}
     if(!od)return '';
     return pekne(od)+(dv&&dv>od?' – '+pekne(dv):'')+' '+J[f.jed.value];
   }
-  function nahlad(){$('#mzdaN b').textContent=mzda()||'—';}
-  ['input','change'].forEach(function(ev){f.od.addEventListener(ev,nahlad);f.do.addEventListener(ev,nahlad);f.jed.addEventListener(ev,nahlad);});
+  /* pri živnosti nejde o hrubú mzdu, ale o sumu na faktúre */
+  function nahlad(){
+    var z=f.type.value==='na živnosť',m=mzda();
+    $('#mzdaA').textContent=$('#mzdaB').textContent=z?'Odmena':'Hrubá mzda';
+    $('#mzdaH').textContent=z?'Suma, ktorú vám živnostník vyfakturuje. Odvody a daň si z nej platí sám.':'Suma pred odvodmi a daňou, tak ako bude v zmluve alebo dohode. Čistú mzdu uchádzačom orientačne vypočítame my.';
+    $('#mzdaN b').textContent=m?m+(z?' na faktúru':' v hrubom'):'—';
+  }
+  ['input','change'].forEach(function(ev){f.od.addEventListener(ev,nahlad);f.do.addEventListener(ev,nahlad);f.jed.addEventListener(ev,nahlad);f.type.addEventListener(ev,nahlad);});
   f.city.addEventListener('change',function(){$('#ineL').hidden=f.city.value!=='Iné mesto';});
   f.descr.addEventListener('input',function(){$('#poc').textContent=f.descr.value.length+' / 4000';});
   f.addEventListener('input',function(e){var l=e.target.closest('[data-p]');if(l)l.classList.remove('zle');});

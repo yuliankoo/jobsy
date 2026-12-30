@@ -570,3 +570,12 @@ raz ročne (v marci, keď ŠÚ SR zverejní priemer za predošlý rok) ich treba
 - Ak je práca na kratší úväzok, z takej sumy sa neráta čistá mzda a neposiela sa Googlu ako mzda ponuky.
 - Do kópií `MZDA` to pridal `tools/plny-uvazok.py`; `MZDA.html` a štýl `.pu` sú pridané ručne v `index*.html` a `ponuky*.html`.
 - Popis ponuky v detaile zachová riadky tak, ako ich firma napísala.
+
+## 39. Hrubá mzda vo formulároch a fajka „spravuje Jobsy tím“ (SQL časť 29)
+- Formulár v aplikácii aj na `/pre-firmy` pýta **hrubú mzdu**. Pod sumou je vidno, ako sa ukáže na webe, v aplikácii aj odhad čistej. Pri „na živnosť“ je to „Odmena na faktúru“ a na webe „na faktúru“ namiesto „v hrubom“.
+- Pri skrátenom úväzku sa dá označiť, že suma je za plný úväzok (`#j-pu`).
+- Fajka: stĺpec `jobs.jobsy_tim`. Admin → Ponuky: tlačidlo s fajkou pri ponuke, hromadne po označení, alebo v úprave ponuky. Filter „Jobsy tím“. Ponuka ostáva firme aj s prihláškami.
+- Firma si fajku sama nedá. Keď zmení obsah ponuky, fajka zmizne (spúšťač `jobs_tim_ochrana`).
+- Neoverenej firme ostáva pri ponuke upozornenie, aj keď má fajku.
+- Verejné stránky: `python3 tools/index2/patch12.py` (po patch11).
+- **Schvaľovanie:** firma s účtom zverejní ponuku hneď po potvrdení e-mailu, IČO na to netreba. IČO overuje správca a dáva len odznak „Overená firma“. Ponuka z `/pre-firmy` bez účtu čaká na správcu v Admin → Nástroje.
