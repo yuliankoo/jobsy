@@ -1703,6 +1703,25 @@ function cislo(el,n){
     if(p<1)requestAnimationFrame(up);
   })(t0);
 }
+/* počet aktívnych ponúk: jedno číslo pre odznak hore aj pre štatistiku pod vyhľadávaním */
+var POCET=null;
+function ukazPocet(n){
+  if(typeof n!=='number'||n===POCET)return;
+  var od=POCET||0;POCET=n;
+  var c=document.getElementById('liveCount'),w=document.getElementById('liveWord'),s=document.querySelector('#stats [data-k="jobs"]');
+  if(s&&!s.hidden)s.querySelector('b').textContent=n.toLocaleString('sk-SK');
+  if(!c||!w)return;
+  if(!n){c.textContent='New';w.textContent='jobs added every week'; return;}
+  w.textContent=(n===1?'job is open':'jobs are open')+' right now';
+  if(REDUCED){c.textContent=n;return;}
+  var t0=performance.now();
+  (function up(now){
+    if(POCET!==n)return;
+    var p=Math.max(0,Math.min(1,(now-t0)/750));
+    c.textContent=Math.round(od+(n-od)*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(up);
+  })(t0);
+}
 function statistiky(sb,pocetPonuk){
   var box=document.getElementById('stats');
   if(!box)return;
@@ -1713,7 +1732,7 @@ function statistiky(sb,pocetPonuk){
     sb.rpc('jobsy_stats').then(function(r){
       var d=r&&!r.error?r.data:null;
       if(d&&typeof d==='object'){
-        cislo(el('jobs'),+d.jobs);cislo(el('users'),+d.users);cislo(el('firms'),+d.firms);
+        if(!POCET)ukazPocet(+d.jobs);cislo(el('jobs'),POCET);cislo(el('users'),+d.users);cislo(el('firms'),+d.firms);
       }else priamo();
     },priamo);
   }catch(e){priamo();}
@@ -1751,20 +1770,13 @@ function oznacOverene(){
     if(done)return;done=true;
     if(rows)rows.forEach(function(r){r.cat=kat(r.cat);});
     vykresli(rows);oznacOverene();
-    var c=document.getElementById('liveCount'),w=document.getElementById('liveWord');
-    var n=rows?rows.length:0;
-    if(c&&n){
-      w.textContent=(n===1?'job is open':'jobs are open')+' right now';
-      if(REDUCED)c.textContent=n;
-      else{var t0=performance.now();
-        (function up(now){var p=Math.min(1,(now-t0)/750);
-          c.textContent=Math.round(n*(1-Math.pow(1-p,3)));
-          if(p<1)requestAnimationFrame(up);})(t0);}
-    }else if(c){c.textContent='New';w.textContent='jobs added every week';}
+    var kariet=rows?rows.length:0;
+    /* menej kariet, než je limit = poznáme presný počet; inak počkáme na počet z databázy */
+    if(POCET===null&&kariet<MAX_KARIET)ukazPocet(kariet);
   };
   if(typeof DEMO!=='undefined'&&DEMO){
     fin(DEMO);
-    statistiky(null,DEMO.length);      // len počet ponúk, ostatné bez dát nezobrazíme
+    ukazPocet(DEMO.length);statistiky(null,DEMO.length);      // len počet ponúk, ostatné bez dát nezobrazíme
     return;
   }
   setTimeout(function(){fin(null);},4000);
@@ -1779,8 +1791,15 @@ function oznacOverene(){
       .order('created_at',{ascending:false}).limit(MAX_KARIET)
       .then(function(res){fin(res&&!res.error?res.data:null);},function(){fin(null);});
     /* presný počet aktívnych ponúk, nielen tých zobrazených */
-    sb.from(TAB.ponuky).select('*',{count:'exact',head:true}).eq('active',true)
-      .then(function(r){statistiky(sb,r&&!r.error?r.count:null);},function(){statistiky(sb,null);});
+    var spocitaj=function(){return sb.from(TAB.ponuky).select('id',{count:'exact',head:true}).eq('active',true)
+      .then(function(r){var n=r&&!r.error&&typeof r.count==='number'?r.count:null;if(n!==null)ukazPocet(n);return n;},function(){return null;});};
+    spocitaj().then(function(n){statistiky(sb,n);});
+    setTimeout(function(){if(POCET===null)ukazPocet(0);},6000);   // počet neprišiel: radšej text bez čísla
+    /* nová ponuka sa do čísla premietne sama: raz za minútu a vždy, keď sa človek na stránku vráti */
+    var naposledy=Date.now(),obnov=function(){if(document.hidden||Date.now()-naposledy<5000)return;naposledy=Date.now();spocitaj();};
+    setInterval(obnov,60000);
+    document.addEventListener('visibilitychange',obnov);
+    window.addEventListener('pageshow',function(e){if(e.persisted)obnov();});
   }catch(e){fin(null);}
 })();
 
